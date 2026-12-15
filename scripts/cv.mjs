@@ -22,7 +22,8 @@ const data = {
     role: 'Desarrollador Full Stack',
     location: 'Argentina · Remoto · Programando desde 2021',
     webPath: '',
-    h: { profile: 'Perfil', skills: 'Habilidades técnicas', exp: 'Experiencia', products: 'Productos propios', oss: 'Código abierto', more: 'Otros proyectos', langs: 'Idiomas' },
+    h: { profile: 'Perfil', skills: 'Habilidades técnicas', exp: 'Experiencia', products: 'Productos propios', oss: 'Código abierto', more: 'Otros proyectos', langs: 'Idiomas', edu: 'Formación' },
+    edu: { org: 'Coderhouse', title: 'Carrera de Desarrollo Full Stack (cursada parcial)', when: '2021', detail: 'Desarrollo Web, JavaScript, React JS y Node JS.' },
     langs: 'Español: nativo · Inglés: intermedio',
     profile:
       'Desarrollador full stack, programando desde 2021. Trabajo de punta a punta: relevamiento con el cliente, modelo de datos, backend, frontend, deploy y mantenimiento. Construyo SaaS multi-tenant, sistemas de gestión para PyMEs, integraciones de pagos y facturación, y productos con IA aplicada (salidas estructuradas, agentes y evaluaciones de modelos). Trabajo con tipado estricto, tests donde importan y deploys reproducibles. Mi portfolio reúne 21 proyectos con casos de estudio y 20 demos interactivas.',
@@ -67,7 +68,8 @@ const data = {
     role: 'Full Stack Developer',
     location: 'Argentina · Remote · Coding since 2021',
     webPath: '/en/',
-    h: { profile: 'Profile', skills: 'Technical skills', exp: 'Experience', products: 'Own products', oss: 'Open source', more: 'Other projects', langs: 'Languages' },
+    h: { profile: 'Profile', skills: 'Technical skills', exp: 'Experience', products: 'Own products', oss: 'Open source', more: 'Other projects', langs: 'Languages', edu: 'Education' },
+    edu: { org: 'Coderhouse', title: 'Full Stack Development program (partially completed)', when: '2021', detail: 'Web Development, JavaScript, React JS and Node JS.' },
     langs: 'Spanish: native · English: intermediate',
     profile:
       'Full stack developer, coding since 2021. I work end to end: requirements with the client, data model, backend, frontend, deploy and maintenance. I build multi-tenant SaaS, management systems for small and medium businesses, payment and invoicing integrations, and products with applied AI (structured outputs, agents and model evaluations). I work with strict typing, tests where they matter and reproducible deploys. My portfolio covers 21 projects with case studies and 20 interactive demos.',
@@ -174,6 +176,10 @@ ${d.products.map(([t, tag, p]) => `<div class="item"><span class="t">${esc(t)}</
 
 <h2>${d.h.oss} · <span class="mono" style="text-transform:none;letter-spacing:0">github.com/TomasRiat</span></h2>
 ${d.oss.map(([t, p]) => `<div class="item"><span class="mono">${t}</span><p>${esc(p)}</p></div>`).join('')}
+
+<h2>${d.h.edu}</h2>
+<div class="job"><h3>${d.edu.org} · ${d.edu.title}</h3><span>${d.edu.when}</span></div>
+<p class="lead">${d.edu.detail}</p>
 
 <h2>${d.h.langs}</h2>
 <p class="lead">${d.langs}</p>
