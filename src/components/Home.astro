@@ -4,7 +4,6 @@ import Hero from '@/components/Hero.astro';
 import Sections from '@/components/Sections.astro';
 import Contact from '@/components/Contact.astro';
 import ProjectGrid from '@/components/ProjectGrid';
-import DemoStage from '@/components/DemoStage';
 import { getProjects, getStats, toCards } from '@/lib/projects';
 import { routes, useTranslations, type Lang } from '@/i18n/ui';
 
@@ -16,19 +15,6 @@ const t = useTranslations(lang);
 const other: Lang = lang === 'es' ? 'en' : 'es';
 const cards = await toCards(await getProjects(), lang);
 const stats = await getStats();
-const stageItems = cards
-  .filter((c) => c.demo)
-  .map((c) => ({ slug: c.slug, title: c.title, tagline: c.tagline, demo: c.demo!, href: c.href, accent: c.accent, categoryLabel: c.categoryLabel }));
-const stageLabels = {
-  desktop: t('demo.desktop'),
-  mobile: t('demo.mobile'),
-  newtab: t('demo.newtab'),
-  loading: t('demo.loading'),
-  note: t('demo.note'),
-  case: t('live.case'),
-  click: t('live.click'),
-};
-
 const labels = {
   all: t('work.all'),
   featured: t('work.featured'),
@@ -60,20 +46,6 @@ const labels = {
 
 <Base lang={lang} alternate={routes.home[other]}>
   <Hero lang={lang} stats={stats} />
-
-  <section id="demos" class="scroll-mt-24 border-t border-line py-28 md:py-32" aria-labelledby="demos-title">
-    <div class="container-x">
-      <div class="reveal mb-12 max-w-2xl">
-        <p class="eyebrow mb-5 flex items-center gap-3">
-          <span class="relative flex size-2"><span class="absolute inline-flex size-full animate-ping rounded-full bg-volt opacity-60"></span><span class="relative inline-flex size-2 rounded-full bg-volt"></span></span>
-          {t('live.eyebrow')}
-        </p>
-        <h2 id="demos-title" class="text-4xl font-semibold md:text-6xl">{t('live.title')}</h2>
-        <p class="mt-5 text-lg text-paper/65">{t('live.lead')}</p>
-      </div>
-      <DemoStage client:visible items={stageItems} labels={stageLabels} lang={lang} />
-    </div>
-  </section>
 
   <section id="proyectos" class="scroll-mt-24 border-t border-line py-28 md:py-36" aria-labelledby="work-title">
     <div class="container-x">

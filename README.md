@@ -28,7 +28,7 @@ npm run preview
 
 ```
 src/content/projects/   one YAML per project (es/en)
-src/components/         Hero, DemoStage, ProjectGrid, ProjectPage...
+src/components/         Hero, ProjectGrid, DemoModal, ProjectPage...
 src/i18n/ui.ts          UI strings
 public/demos/<slug>/    self-contained static demos with sample data
 scripts/                headless Chrome checks and screenshots

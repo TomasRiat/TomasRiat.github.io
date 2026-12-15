@@ -8,7 +8,6 @@ const { lang, alternate } = Astro.props;
 const t = useTranslations(lang);
 const home = routes.home[lang];
 const links = [
-  { href: `${home}#demos`, label: 'Demos' },
   { href: `${home}#proyectos`, label: t('nav.work') },
   { href: `${home}#sobre-mi`, label: t('nav.about') },
   { href: `${home}#stack`, label: t('nav.stack') },
