@@ -2,14 +2,14 @@ export const languages = { es: 'Español', en: 'English' } as const;
 export type Lang = keyof typeof languages;
 export const defaultLang: Lang = 'es';
 
-/** Datos personales. Lo que falta queda marcado con [COMPLETAR] para no inventar. */
+/** Datos personales. */
 export const profile = {
   name: 'Tomás Riat',
   github: 'https://github.com/TomasRiat',
   githubUser: 'TomasRiat',
-  linkedin: '', // [COMPLETAR: URL de LinkedIn]
-  email: '', // [COMPLETAR: mail de contacto profesional]
-  cv: '', // [COMPLETAR: ruta a /cv-es.pdf y /cv-en.pdf]
+  linkedin: 'https://www.linkedin.com/in/tomasriat/',
+  email: 'tomasiriat@gmail.com',
+  cv: { es: '/cv/tomas-riat-cv-es.pdf', en: '/cv/tomas-riat-cv-en.pdf' },
 };
 
 export const ui = {

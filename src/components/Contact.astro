@@ -37,7 +37,7 @@ const links = [
             </a>
           ))
         }
-        {profile.cv && <a href={profile.cv} class="chip !px-4 !py-2.5 !text-sm">{t('contact.cv')} ↓</a>}
+        {profile.cv && <a href={profile.cv[lang]} download class="chip !px-4 !py-2.5 !text-sm">{t('contact.cv')} ↓</a>}
       </div>
     </div>
   </div>
