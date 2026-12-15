@@ -1,0 +1,18 @@
+order: 18
+category: desktop
+kind: client
+status: production
+year: "2026"
+accent: "#34d399"
+demo: "/demos/gestion-escritorio/index.html"
+gallery: ["../../assets/shots/gestion-escritorio-1.png", "../../assets/shots/gestion-escritorio-2.png", "../../assets/shots/gestion-escritorio-3.png", "../../assets/shots/gestion-escritorio-4.png"]
+title: { es: "App de escritorio offline para gimnasio", en: "Offline desktop app for a gym" }
+tagline: { es: "Reemplazo de un Excel con macros: socios, rutinas, avisos, impresión y backups.", en: "Replacing a macro-heavy Excel: members, routines, alerts, printing and backups." }
+summary: { es: "Aplicación de escritorio para un gimnasio en una PC sin internet: gestión de socios, rutinas, fotos, avisos de vencimiento, impresión de tarjetas y gráficos de dinamometría.", en: "Desktop application for a gym running on a PC without internet: member management, routines, photos, expiry alerts, card printing and dynamometry charts." }
+challenge: { es: "El gimnasio dependía de una planilla con macros frágil y la PC no tenía conexión: nada en la nube era opción.", en: "The gym depended on a fragile macro spreadsheet and the PC had no connection: nothing cloud-based was an option." }
+solution: { es: "App en Python con CustomTkinter y SQLite, migración automática desde el .xlsm original, backups rotativos e impresión de tarjetas en el formato exacto. Empaquetada como ejecutable con PyInstaller.", en: "Python app with CustomTkinter and SQLite, automatic migration from the original .xlsm, rotating backups and card printing in the exact format. Packaged as an executable with PyInstaller." }
+highlights:
+  es: ["Migración automática desde Excel con macros", "100 % offline con SQLite y backups rotativos", "Impresión de tarjetas en formato exacto", "Ejecutable para Windows con PyInstaller"]
+  en: ["Automatic migration from a macro-enabled Excel", "100% offline with SQLite and rotating backups", "Card printing in the exact format", "Windows executable built with PyInstaller"]
+role: { es: "Desarrollo completo", en: "Full development" }
+stack: ["Python", "CustomTkinter", "SQLite", "openpyxl", "PyInstaller"]

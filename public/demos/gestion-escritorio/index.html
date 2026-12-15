@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101614">
+<title>Centro Brío · Gestión de socios · Demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2334d399'/%3E%3Cpath d='M7 13h3v6H7zM22 13h3v6h-3zM10 11h3v10h-3zM19 11h3v10h-3zM13 15h6v2h-6z' fill='%23102019'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="desk" id="desk">
+  <div class="win" id="win">
+    <header class="titlebar">
+      <svg class="t-ico" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--acc)"/><path d="M7 13h3v6H7zM22 13h3v6h-3zM10 11h3v10h-3zM19 11h3v10h-3zM13 15h6v2h-6z" fill="#102019"/></svg>
+      <span class="t-name" id="winTitle">Centro Brío — Gestión de socios</span>
+      <div class="t-tools">
+        <div class="seg lang" role="group" aria-label="Idioma">
+          <button type="button" data-action="lang" data-lang="es">ES</button>
+          <button type="button" data-action="lang" data-lang="en">EN</button>
+        </div>
+        <button class="tbtn" type="button" data-action="reset">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i="reset">Reiniciar demo</span>
+        </button>
+      </div>
+      <div class="w-ctrl" aria-hidden="true">
+        <button type="button" tabindex="-1" data-action="winMin">&#x2500;</button>
+        <button type="button" tabindex="-1" data-action="winMax">&#x25A1;</button>
+        <button type="button" tabindex="-1" class="x" data-action="winClose">&#x2715;</button>
+      </div>
+    </header>
+    <div class="body">
+      <aside class="side">
+        <div class="logo">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="none" stroke="var(--acc)" stroke-width="2"/><path d="M9 17h3v6H9zM28 17h3v6h-3zM12 14h3v12h-3zM25 14h3v12h-3zM15 19h10v2H15z" fill="var(--acc)"/></svg>
+          <div><strong>Centro Brío</strong><span data-i="logoSub">Gimnasio · gestión</span></div>
+        </div>
+        <nav class="nav" id="nav" aria-label="Secciones"></nav>
+        <div class="side-foot">
+          <span class="mode"><i></i><span data-i="mode">Modo oscuro · Windows</span></span>
+          <span class="ver">v2.4 · SQLite</span>
+        </div>
+      </aside>
+      <main class="main" id="main">
+        <div id="view"></div>
+      </main>
+    </div>
+    <footer class="status" id="status"></footer>
+  </div>
+</div>
+<div class="overlay" id="overlay" hidden></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="tip" id="tip" hidden></div>
+<div class="stamp" id="stamp">Demo recreada · datos de ejemplo</div>
+<script src="app.js"></script>
+</body>
+</html>

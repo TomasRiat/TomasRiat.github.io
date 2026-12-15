@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Ingresar · Carnes Del Valle</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<style>
+  body{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;background:var(--bg)}
+  .hero{position:relative;overflow:hidden;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between;background:
+    radial-gradient(900px 500px at 15% 10%,rgba(232,100,63,.28),transparent 60%),
+    radial-gradient(700px 600px at 90% 100%,rgba(168,31,27,.35),transparent 60%),#120d0f;border-right:1px solid var(--line)}
+  .hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(180deg,#000,transparent 85%);pointer-events:none}
+  .hero>*{position:relative;z-index:1}
+  .hero h1{font-size:clamp(30px,3.6vw,48px);line-height:1.06;letter-spacing:-.04em;font-weight:800;max-width:13em;margin:40px 0 16px}
+  .hero h1 em{font-style:normal;background:linear-gradient(90deg,#FF8A5C,#F1E3C8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--text2);font-size:15.5px;max-width:34em}
+  .feat{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px;max-width:560px}
+  .feat>div{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);font-size:13px;color:var(--text2)}
+  .feat svg{color:#ffb39b;margin-top:1px}
+  .feat b{display:block;color:var(--text);font-size:13.5px}
+  .tiny{font-size:12px;color:var(--muted)}
+  .side-r{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+  .login{width:min(440px,100%)}
+  .login h2{font-size:24px;font-weight:800;letter-spacing:-.03em}
+  .login .sub{color:var(--muted);margin:4px 0 22px}
+  .rol{width:100%;display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:15px;background:var(--card);border:1px solid var(--line);margin-bottom:10px;transition:border-color .15s,transform .15s,background .15s}
+  .rol:hover{border-color:rgba(232,100,63,.55);transform:translateY(-1px);background:#201b22}
+  .rol .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--card2);color:#ffb39b;flex:none}
+  .rol b{display:block;font-size:15px}
+  .rol span{display:block;font-size:12.5px;color:var(--muted);line-height:1.4}
+  .rol .go{margin-left:auto;color:var(--muted)}
+  .note{display:flex;gap:10px;align-items:center;margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px dashed var(--line2);font-size:12.5px;color:var(--muted)}
+  @media (max-width:900px){
+    body{grid-template-columns:1fr;height:auto}
+    .hero{padding:28px 20px 30px;border-right:0;border-bottom:1px solid var(--line)}
+    .hero h1{margin:26px 0 12px}
+    .feat{grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}
+    .feat>div{padding:10px;font-size:12px}
+    .hero .tiny{margin-top:20px}
+    .side-r{padding:28px 16px 40px}
+  }
+  @media (max-width:520px){.feat{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <section class="hero">
+    <div class="brand"><div class="mark" id="mk"></div><div><b>DEL VALLE</b><small>Carnicería · Mayorista y minorista</small></div></div>
+    <div>
+      <h1>Precios, pedidos y depósito, <em>en un solo lugar.</em></h1>
+      <p>Cambiás el costo de la media res y se actualizan todos los cortes relacionados. Cargás el pedido, el depósito lo arma pesando en la balanza y nada sale de la cámara sin quedar registrado. Todo trabaja junto a SisGes, el sistema de facturación, que sigue siendo el sistema central.</p>
+      <div class="feat" id="feat"></div>
+    </div>
+    <div class="tiny">Demo de portfolio · Los datos son ficticios, de ejemplo.</div>
+  </section>
+  <section class="side-r">
+    <div class="login">
+      <h2>Ingresar</h2>
+      <p class="sub">Elegí con qué usuario querés recorrer la demo. Cada uno ve lo que necesita para su trabajo.</p>
+      <div id="roles"></div>
+      <div class="note"><span id="ic-lock"></span>En el sistema real cada persona entra con su usuario y contraseña.</div>
+    </div>
+  </section>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script>
+  const { I, MARK } = M;
+  document.getElementById('mk').innerHTML = MARK;
+  document.getElementById('ic-lock').innerHTML = I('lock');
+  document.getElementById('feat').innerHTML = [
+    ['tag', 'Precios encadenados', 'Costo base, cortes relacionados y dos listas.'],
+    ['clip', 'Carga de pedidos', 'Mayoristas y minoristas, con su lista.'],
+    ['scale', 'Armado con balanza', 'Peso real, hoja de carga y stock al día.'],
+    ['door', 'Control de salidas', 'Nada sale de la cámara sin registro.'],
+  ].map(([i, t, s]) => `<div>${I(i)}<div><b>${t}</b>${s}</div></div>`).join('');
+  // Usuarios y permisos salen del estado de la demo: si los dueños cambian algo, se refleja acá.
+  window.S = M.load() || M.init(); M.save();
+  const ICONOS = { duenios: 'users', ventas: 'clip', deposito: 'box', porton: 'door', encargado: 'lock' };
+  const nombres = Object.fromEntries(M.MODULOS.map(([k, n]) => [k, n]));
+  document.getElementById('roles').innerHTML = Object.entries(S.usuarios).filter(([, u]) => u.activo !== false).map(([id, u]) => {
+    const mods = M.modulos(id);
+    const d = id === 'admin' ? 'ven todo y manejan los permisos' : 've ' + mods.map((m) => nombres[m].toLowerCase().replace('sisges', 'SisGes')).join(', ');
+    return `<button class="rol" data-r="${id}"><div class="ic">${I(ICONOS[u.plantilla] || 'user')}</div><div><b>${u.nombre}</b><span>${u.rol} · ${d}</span></div><span class="go">${I('arrow')}</span></button>`;
+  }).join('');
+  document.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => {
+    try { localStorage.setItem('demo-carniceria-precios-rol', b.dataset.r); } catch (e) {}
+    location.href = 'app.html#' + (M.modulos(b.dataset.r)[0] || 'panel');
+  });
+</script>
+</body>
+</html>

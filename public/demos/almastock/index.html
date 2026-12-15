@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta charset="utf-8">
+<title>almastock · MVP</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  :root { --tinta:#0f1720; --tinta2:#18303a; --lima:#c6f432; --verde:#0e7c74; --papel:#f6f7f4; --gris:#5b6472; --rojo:#c8102e; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #2a2f35; }
+  body { font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--tinta); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .s { width: 13.333in; height: 7.5in; position: relative; overflow: hidden; page-break-after: always; break-after: page; background: var(--papel); padding: .7in .8in; }
+  .s:last-child { page-break-after: auto; }
+  @media screen { .s { margin: 24px auto; box-shadow: 0 20px 60px rgba(0,0,0,.4); } }
+  .oscura { color: #fff; background:
+      radial-gradient(7in 4in at 100% 0%, rgba(198,244,50,.25), transparent 65%),
+      radial-gradient(6in 4in at 0% 100%, rgba(14,124,116,.55), transparent 70%),
+      linear-gradient(135deg, #0f1720, #18303a); }
+  .clara { background:
+      radial-gradient(8in 3.5in at 95% -1in, rgba(198,244,50,.28), transparent 70%),
+      radial-gradient(6in 3in at 25% -1.2in, rgba(14,124,116,.12), transparent 70%), var(--papel); }
+  h1, h2, h3, .display { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -.02em; }
+  h2 { font-size: 40px; font-weight: 900; line-height: 1.05; }
+  .kicker { display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--verde); background: #e3f4f2; padding: 6px 12px; border-radius: 999px; margin-bottom: 18px; }
+  .oscura .kicker { color: var(--lima); background: rgba(255,255,255,.1); }
+  .lima { color: var(--lima); }
+  .verde { color: var(--verde); }
+  p, li { font-size: 19px; line-height: 1.45; }
+  .gris { color: var(--gris); }
+  .pie { position: absolute; left: .8in; right: .8in; bottom: .35in; display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; }
+  .oscura .pie { color: rgba(255,255,255,.45); }
+  .marca { display: flex; align-items: center; gap: 12px; }
+  .marca b { font-family: "Segoe UI Variable Display", "Segoe UI"; font-weight: 900; font-size: 30px; letter-spacing: -.02em; }
+  .card { background: #fff; border: 1px solid #e3e7e1; border-radius: 18px; padding: 22px 24px; box-shadow: 0 12px 32px -20px rgba(15,23,32,.35); }
+  .oscura .card { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); box-shadow: none; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .ico { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; font-weight: 900; font-size: 22px; margin-bottom: 12px; }
+  .card h3 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  .fila { display: grid; grid-template-columns: 46px 1fr; gap: 18px; align-items: start; }
+  .fila .ico { margin-bottom: 0; }
+  .card p { font-size: 16.5px; }
+  .shot { position: absolute; right: .5in; top: .75in; width: 8.25in; border-radius: 16px; box-shadow: 0 30px 70px -25px rgba(15,23,32,.55), 0 0 0 1px rgba(15,23,32,.08); }
+  .lado { position: absolute; left: .7in; top: .85in; width: 3.55in; }
+  .lado h2 { font-size: 34px; margin-bottom: 16px; }
+  .lado ul { list-style: none; }
+  .lado li { font-size: 16.5px; padding: 9px 0 9px 30px; position: relative; border-top: 1px solid #e3e7e1; }
+  .lado li::before { content: "✓"; position: absolute; left: 0; top: 8px; width: 20px; height: 20px; border-radius: 6px; background: var(--lima); font-size: 12px; font-weight: 900; display: grid; place-items: center; }
+  .check { list-style: none; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px 22px; margin-top: 26px; }
+  .check li { font-size: 16.5px; padding: 14px 16px 14px 48px; position: relative; background: #fff; border: 1px solid #e3e7e1; border-radius: 14px; }
+  .check li::before { content: "✓"; position: absolute; left: 14px; top: 13px; width: 24px; height: 24px; border-radius: 7px; background: var(--lima); font-weight: 900; font-size: 14px; display: grid; place-items: center; }
+  .check b { display: block; font-size: 17px; }
+  .check span { color: var(--gris); font-size: 14.5px; }
+  .flujo { display: grid; grid-template-columns: 1fr 70px 1.25fr 70px 1fr; align-items: center; margin-top: 34px; }
+  .flecha { text-align: center; font-size: 34px; color: var(--verde); font-weight: 900; }
+  .caja { border-radius: 18px; padding: 20px 22px; }
+  .caja h3 { font-size: 20px; margin-bottom: 8px; }
+  .caja li { font-size: 15.5px; list-style: none; padding: 3px 0; }
+  .centro { background: var(--tinta); color: #fff; box-shadow: 0 24px 50px -20px rgba(15,23,32,.6); }
+  .chip { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin: 3px 4px 0 0; }
+  .num { font-family: "Segoe UI Variable Display", "Segoe UI"; font-weight: 900; font-size: 44px; line-height: 1; }
+  .paso { display: grid; grid-template-columns: 54px 1fr; gap: 16px; align-items: start; padding: 14px 0; border-top: 1px solid rgba(255,255,255,.12); }
+  .paso .n { width: 42px; height: 42px; border-radius: 12px; background: var(--lima); color: var(--tinta); font-weight: 900; font-size: 20px; display: grid; place-items: center; }
+  .paso h3 { font-size: 20px; margin-bottom: 2px; }
+  .paso p { font-size: 15.5px; color: rgba(255,255,255,.7); }
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@media screen { html, body { overflow-x: hidden; } .s { zoom: var(--z, 1); } }</style>
+<script>
+  // Las diapositivas miden 1280 px: en pantallas angostas se achican para entrar enteras.
+  (function () {
+    function ajustar() {
+      var w = document.documentElement.clientWidth;
+      document.documentElement.style.setProperty("--z", Math.min(1, (w - 24) / 1280));
+    }
+    ajustar();
+    addEventListener("resize", ajustar);
+  })();
+</script>
+</head>
+<body>
+
+<!-- 1. Portada -->
+<section class="s oscura">
+  <div class="marca" style="margin-top:.2in">
+    <svg viewBox="0 0 64 48" width="92" aria-hidden="true"><g transform="rotate(-8 32 24)"><path d="M9 8H55a5 5 0 0 1 5 5v6a5 5 0 0 0 0 10v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-6a5 5 0 0 0 0-10v-6a5 5 0 0 1 5-5Z" fill="#c6f432"/><path d="M45.5 11.5v25" stroke="#0f1720" stroke-width="1.8" stroke-dasharray="2.4 2.6" stroke-linecap="round" opacity=".55"/><path d="M27 13.5v21" stroke="#0f1720" stroke-width="3" stroke-linecap="round"/><path d="M32.6 18.4c-1.4-1.7-4-2.4-6-2.1-2.4.3-3.8 1.8-3.8 3.7 0 4.4 10.2 3 10.2 8 0 2.2-1.9 3.8-4.6 3.9-2.3.1-4.5-.8-5.9-2.4" fill="none" stroke="#0f1720" stroke-width="3" stroke-linecap="round"/></g></svg>
+    <b style="font-size:42px">alma<span class="lima">stock</span></b>
+  </div>
+  <h1 class="display" style="font-size:78px;font-weight:900;line-height:1;margin-top:.75in;max-width:9in">
+    Tus precios al día,<br><span class="lima">en góndola y en caja.</span>
+  </h1>
+  <p style="font-size:24px;margin-top:28px;max-width:5.9in;color:rgba(255,255,255,.75)">
+    Gestor de precios para comercios sin ERP, con etiquetas electrónicas de góndola. Presentación del MVP funcionando.
+  </p>
+  <img src="capturas/06-etiquetas.webp" alt="" style="position:absolute;right:-1.2in;bottom:-.9in;width:7.4in;border-radius:18px;transform:rotate(-6deg);opacity:.92;box-shadow:0 40px 80px rgba(0,0,0,.5)">
+  <div class="pie"><span>almastock · MVP</span><span>1</span></div>
+</section>
+
+<!-- 2. Problema -->
+<section class="s clara">
+  <span class="kicker">El problema</span>
+  <h2 style="max-width:10in">En un autoservicio, mantener los precios al día<br>es un trabajo de todas las semanas.</h2>
+  <div class="grid2" style="margin-top:.4in">
+    <div class="card fila"><div class="ico" style="background:#fff4db;color:#b45309">⇪</div><div><h3>Listas en todos los formatos</h3><p class="gris">Cada proveedor manda su lista en Excel, PDF o por WhatsApp, con sus códigos y sus columnas. Cruzarlas con lo que hay en góndola es a mano.</p></div></div>
+    <div class="card fila"><div class="ico" style="background:#fdecea;color:#c8102e">✎</div><div><h3>Remarcar a mano</h3><p class="gris">Cada aumento significa reimprimir y cambiar carteles. Mientras tanto, el precio de la góndola y el de la caja no coinciden.</p></div></div>
+    <div class="card fila"><div class="ico" style="background:#e3f4f2;color:#0e7c74">§</div><div><h3>Lo que pide la norma</h3><p class="gris">La Res. 4/2025 pide que góndola y caja coincidan, el precio por unidad de medida y el precio sin impuestos nacionales en cada etiqueta.</p></div></div>
+    <div class="card fila"><div class="ico" style="background:#0f1720;color:#c6f432">▭</div><div><h3>Etiquetas electrónicas cerradas</h3><p class="gris">Ya existen, pero vienen con el software de cada fabricante y no hablan con los sistemas de caja que usa el comercio chico.</p></div></div>
+  </div>
+  <div class="pie"><span>almastock · MVP</span><span>2</span></div>
+</section>
+
+<!-- 3. Solución -->
+<section class="s oscura">
+  <span class="kicker">La solución</span>
+  <h2 style="max-width:10in">Un solo lugar para el precio:<br><span class="lima">se carga una vez y llega a todos lados.</span></h2>
+  <div class="grid3" style="margin-top:.55in">
+    <div class="card"><div class="ico" style="background:#c6f432;color:#0f1720">$</div><h3>Precios</h3><p style="color:rgba(255,255,255,.72)">Listas de proveedores, aumentos masivos, márgenes y redondeos por rubro, ofertas con fecha. Todo con historial y deshacer.</p></div>
+    <div class="card"><div class="ico" style="background:#e3f4f2;color:#0e7c74">▭</div><h3>Góndola</h3><p style="color:rgba(255,255,255,.72)">El precio nuevo va a las etiquetas electrónicas, de cualquier marca. Mapa del local con zonas, antenas y cobertura.</p></div>
+    <div class="card"><div class="ico" style="background:#ede9fe;color:#6d28d9">⇩</div><h3>Caja</h3><p style="color:rgba(255,255,255,.72)">El mismo precio sale para el sistema de caja. Góndola y caja salen de la misma fuente y siempre coinciden.</p></div>
+  </div>
+  <p style="margin-top:.45in;color:rgba(255,255,255,.7);font-size:18px">Para el que <b class="lima">no tiene ERP</b>: este es su sistema de precios. Para el que ya tiene uno, el próximo paso es un conector que lea los precios del ERP.</p>
+  <div class="pie"><span>almastock · MVP</span><span>3</span></div>
+</section>
+
+<!-- 4. Qué funciona -->
+<section class="s clara">
+  <span class="kicker">Lo que ya funciona</span>
+  <h2>El MVP corre de punta a punta.</h2>
+  <ul class="check">
+    <li><b>Importar listas</b><span>Excel o CSV de cualquier proveedor: muestra solo lo que cambió.</span></li>
+    <li><b>Aumentos masivos</b><span>Por rubro, proveedor o marca, con simulación antes de aplicar.</span></li>
+    <li><b>Precio desde el costo</b><span>Margen, IVA y redondeo por rubro (terminado en 90, 99…).</span></li>
+    <li><b>Ofertas con fecha</b><span>Se prenden y se apagan solas, por sucursal.</span></li>
+    <li><b>Res. 4/2025</b><span>Precio por unidad y sin impuestos nacionales, calculados solos.</span></li>
+    <li><b>Historial y deshacer</b><span>Quién cambió qué y cuándo; se vuelve atrás una tanda.</span></li>
+    <li><b>Exportación a caja</b><span>CSV con el precio vigente, completo o solo lo que cambió.</span></li>
+    <li><b>Etiquetas electrónicas</b><span>Simulador: cómo se ve cada etiqueta y su estado.</span></li>
+    <li><b>Mapa del local</b><span>Zonas, antenas, cobertura y recorrido del repositor.</span></li>
+  </ul>
+  <div class="pie"><span>almastock · MVP</span><span>4</span></div>
+</section>
+
+<!-- 5. Inicio -->
+<section class="s clara">
+  <div class="lado">
+    <span class="kicker">Pantalla de inicio</span>
+    <h2>Todo lo que pasa con los precios, de un vistazo.</h2>
+    <ul>
+      <li>Cuántos precios cambiaron y cuántas etiquetas falta actualizar.</li>
+      <li>Aviso cuando un producto quedó por debajo de su margen.</li>
+      <li>Accesos directos a las tareas de todos los días.</li>
+    </ul>
+  </div>
+  <img class="shot" src="capturas/01-inicio.webp" alt="Pantalla de inicio">
+  <div class="pie"><span>almastock · MVP</span><span>5</span></div>
+</section>
+
+<!-- 6. Importar -->
+<section class="s clara">
+  <div class="lado">
+    <span class="kicker">Listas de proveedores</span>
+    <h2>Subís el Excel y ves solo lo que cambió.</h2>
+    <ul>
+      <li>Reconoce las columnas aunque cada proveedor use otro formato.</li>
+      <li>Cruza por código de barras o código del proveedor.</li>
+      <li>Avisa los productos nuevos y los que dejaron de venir.</li>
+    </ul>
+  </div>
+  <img class="shot" src="capturas/03b-importar-revision.webp" alt="Revisión de una lista de proveedor">
+  <div class="pie"><span>almastock · MVP</span><span>6</span></div>
+</section>
+
+<!-- 7. Aumentos -->
+<section class="s clara">
+  <div class="lado">
+    <span class="kicker">Aumentos masivos</span>
+    <h2>+8 % a todo un rubro, sin sorpresas.</h2>
+    <ul>
+      <li>Primero la simulación: precio anterior, nuevo y variación.</li>
+      <li>Se destildan los productos que no se quieren tocar.</li>
+      <li>Si hubo un error, se deshace desde el historial.</li>
+    </ul>
+  </div>
+  <img class="shot" src="capturas/04b-aumentos-simulacion.webp" alt="Simulación de un aumento">
+  <div class="pie"><span>almastock · MVP</span><span>7</span></div>
+</section>
+
+<!-- 8. Etiquetas -->
+<section class="s clara">
+  <div class="lado">
+    <span class="kicker">Etiquetas electrónicas</span>
+    <h2>Lo que muestra cada góndola, en tiempo real.</h2>
+    <ul>
+      <li>Precio, oferta, precio por unidad y sin impuestos.</li>
+      <li>Estado de cada etiqueta: al día, por actualizar o con error.</li>
+      <li>Tocando una etiqueta se edita su precio y se envía al momento; un botón sincroniza todo el local.</li>
+    </ul>
+  </div>
+  <img class="shot" src="capturas/06-etiquetas.webp" alt="Simulador de etiquetas electrónicas">
+  <div class="pie"><span>almastock · MVP</span><span>8</span></div>
+</section>
+
+<!-- 9. Mapa -->
+<section class="s clara">
+  <div class="lado">
+    <span class="kicker">Mapa del local</span>
+    <h2>Dónde está cada etiqueta y hasta dónde llega la señal.</h2>
+    <ul>
+      <li>Zonas y antenas: se acomodan arrastrando.</li>
+      <li>Muestra qué zonas quedan sin señal: sirve para cotizar la instalación.</li>
+      <li>Arma el recorrido del repositor por las góndolas.</li>
+    </ul>
+  </div>
+  <img class="shot" src="capturas/07b-mapa-zona.webp" alt="Mapa del local con una zona sin señal">
+  <div class="pie"><span>almastock · MVP</span><span>9</span></div>
+</section>
+
+<!-- 10. Cómo encaja -->
+<section class="s clara">
+  <span class="kicker">Cómo encaja</span>
+  <h2>El software en el centro, el hardware enchufable.</h2>
+  <div class="flujo">
+    <div class="caja card"><h3>Entra</h3><ul><li>Listas de proveedores (Excel, CSV)</li><li>Carga manual y aumentos</li><li>Más adelante: ERP y cajas</li></ul></div>
+    <div class="flecha">→</div>
+    <div class="caja centro"><div class="marca" style="margin-bottom:10px"><b style="font-size:26px">alma<span class="lima">stock</span></b></div>
+      <ul style="color:rgba(255,255,255,.8)"><li>Catálogo único multi-sucursal</li><li>Reglas de precio por rubro</li><li>Ofertas, historial y deshacer</li><li>Mapa del local</li></ul></div>
+    <div class="flecha">→</div>
+    <div class="caja card"><h3>Sale</h3><ul><li>Caja: CSV con el precio vigente</li><li>Góndola: etiquetas electrónicas</li></ul>
+      <div style="margin-top:10px"><span class="chip" style="background:#c6f432">Simulador ✓</span><span class="chip" style="background:#eef1f4">Fabricante A</span><span class="chip" style="background:#eef1f4">Fabricante B</span><span class="chip" style="background:#eef1f4">Fabricante C</span></div></div>
+  </div>
+  <p class="gris" style="margin-top:.5in;max-width:11in;font-size:17px">Cada marca de etiquetas se conecta con un adaptador propio, así que el resto del sistema no depende de un fabricante. Para enchufar una marca real solo hace falta su kit de prueba y la documentación de su API.</p>
+  <div class="pie"><span>almastock · MVP</span><span>10</span></div>
+</section>
+
+<!-- 11. Qué es de ejemplo -->
+<section class="s clara">
+  <span class="kicker">Para ser claros</span>
+  <h2>Qué es real y qué es de ejemplo en este MVP.</h2>
+  <div class="grid2" style="margin-top:.45in">
+    <div class="card"><div class="ico" style="background:#c6f432;color:#0f1720">✓</div><h3>Real y funcionando</h3><p class="gris">Toda la lógica de precios: importación, aumentos, márgenes, redondeos, ofertas, normativa, historial, exportación a caja y mapa del local. Cuentas con registro, ingreso y roles (dueño, encargado, repositor), invitaciones al equipo y página de venta. Probado con clics de punta a punta.</p></div>
+    <div class="card"><div class="ico" style="background:#fff4db;color:#b45309">◐</div><h3>De ejemplo o simulado</h3><p class="gris">El comercio, los productos y las listas son inventados. Las etiquetas son un simulador: todavía no hay hardware conectado. Los mails salen a un archivo hasta conectar el envío real. Corre en una computadora, no en la nube.</p></div>
+  </div>
+  <div class="pie"><span>almastock · MVP</span><span>11</span></div>
+</section>
+
+<!-- 12. Próximos pasos -->
+<section class="s oscura">
+  <span class="kicker">Próximos pasos</span>
+  <h2 style="margin-bottom:.3in">De MVP a piloto en un comercio real.</h2>
+  <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:.6in">
+    <div>
+      <div class="paso"><div class="n">1</div><div><h3>Kits de prueba de fabricantes</h3><p>Pedir cotización y kit a 2 o 3 marcas; conectar el primer adaptador real.</p></div></div>
+      <div class="paso"><div class="n">2</div><div><h3>2 o 3 comercios piloto</h3><p>Usar almastock con sus listas reales, primero sin etiquetas y después con un lote chico.</p></div></div>
+      <div class="paso"><div class="n">3</div><div><h3>Producto para salir</h3><p>Base en la nube, mails reales, precios por sucursal y plantillas para las cajas más usadas.</p></div></div>
+      <div class="paso" style="border-bottom:1px solid rgba(255,255,255,.12)"><div class="n">4</div><div><h3>Conectores con ERP</h3><p>Para los comercios que ya tienen sistema: leer sus precios y mandarlos a la góndola.</p></div></div>
+    </div>
+    <div class="card" style="align-self:start;padding:28px">
+      <h3 style="font-size:24px;margin-bottom:10px">Lo que necesitamos para el piloto</h3>
+      <p style="color:rgba(255,255,255,.75);font-size:17px">Los kits de prueba de los fabricantes y un <b class="lima">primer lote de etiquetas</b> para instalar en los comercios piloto.</p>
+      <p style="margin-top:18px;color:rgba(255,255,255,.75);font-size:17px">La condición para comprar stock grande es que <b class="lima">2 de 3 pilotos paguen</b>.</p>
+    </div>
+  </div>
+  <div class="pie"><span>almastock · MVP</span><span>12</span></div>
+</section>
+
+</body>
+</html>

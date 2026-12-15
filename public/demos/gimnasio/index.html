@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Vértice — Demo del panel de gestión</title>
+<style>
+  :root{
+    --carbon:#0B0D17; --carbon2:#151A30; --ember:#4C6EF5; --ember-dark:#3B5BDB;
+    --blue:#3B5BDB; --bg:#F3F4F6; --card:#FFFFFF; --ink:#1C232B; --muted:#66707A;
+    --hair:#E4E7EB; --good-t:#1E7E39; --good-b:#E7F5EB; --warn-t:#9A6700; --warn-b:#FFF4D6;
+    --bad-t:#C92A2A; --bad-b:#FDECEC;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,sans-serif;background:radial-gradient(1000px 500px at 100% -10%,#E3E9FF 0%,transparent 55%),radial-gradient(800px 500px at -10% 110%,#EDE7FF 0%,transparent 55%),var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  html{scrollbar-width:thin;scrollbar-color:#C3CCDD transparent}
+  ::-webkit-scrollbar{width:10px;height:9px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:#C9D2E0;border-radius:8px}
+  ::-webkit-scrollbar-thumb:hover{background:#AAB6CB}
+  button{font-family:inherit;cursor:pointer}
+  /* ---------- LOGIN ---------- */
+  #login{position:fixed;inset:0;background:radial-gradient(900px 520px at 75% -10%,#25307A 0%,transparent 55%),radial-gradient(700px 520px at 8% 108%,#3A2E6E 0%,transparent 55%),var(--carbon);z-index:100;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:34px;padding:20px}
+  .logo-marca{font-size:52px;font-weight:900;font-style:italic;letter-spacing:4px;line-height:1;display:inline-block;background:linear-gradient(180deg,#FFFFFF 20%,#C3D0FF 55%,#4C6EF5 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 8px rgba(59,91,219,.5))}
+  .logo-marca em{font-style:italic;color:inherit}
+  .tagline{color:#9AA3AD;letter-spacing:5px;font-size:12px;text-transform:uppercase;text-align:center;margin-top:10px}
+  .login-card{background:#fff;border-radius:22px;padding:32px 36px;width:min(370px,92vw);box-shadow:0 30px 80px rgba(0,0,0,.55);animation:fadeUp .5s ease both}
+  .login-card h2{font-size:16px;margin-bottom:4px}
+  .login-card p{color:var(--muted);font-size:12.5px;margin-bottom:18px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:5px;font-weight:600}
+  .field input,.field select{width:100%;padding:10px 12px;border:1.5px solid var(--hair);border-radius:8px;font-size:14px;font-family:inherit;background:#fff}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--ember)}
+  .btn{background:linear-gradient(135deg,#4C6EF5 0%,#3B5BDB 55%,#8B5CF6 130%);color:#fff;border:none;border-radius:11px;padding:11px 20px;font-weight:700;font-size:14px;width:100%;letter-spacing:.3px;box-shadow:0 5px 16px rgba(59,91,219,.32);transition:filter .15s,transform .15s}
+  .btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--hair);width:auto}
+  .btn.sm{width:auto;padding:7px 14px;font-size:12.5px}
+  .demo-note{color:#7B848E;font-size:12px;text-align:center}
+  /* ---------- SHELL ---------- */
+  #app{display:none;min-height:100vh}
+  #app.on{display:grid;grid-template-columns:232px 1fr}
+  aside{background:var(--carbon);color:#C6CCD3;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+  .side-logo{padding:22px 22px 18px;border-bottom:1px solid #232948;position:relative}
+  .navclose{display:none;position:absolute;top:20px;right:16px;background:#1D2233;border:1px solid #2A3152;color:#C6CCD3;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:13px;line-height:1}
+  .side-logo .logo-marca{font-size:26px;letter-spacing:2px}
+  .side-logo .tagline{letter-spacing:3px;font-size:9.5px;margin-top:4px;text-align:left}
+  nav{padding:14px 12px;flex:1;overflow-y:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{display:flex;align-items:center;gap:11px;width:100%;background:none;border:none;color:#C6CCD3;padding:10px 12px;border-radius:8px;font-size:13.5px;text-align:left;margin-bottom:2px}
+  nav button svg{flex:0 0 auto}
+  nav button:hover{background:var(--carbon2);color:#fff}
+  nav button.act{background:linear-gradient(135deg,#4C6EF5 0%,#3B5BDB 60%,#8B5CF6 140%);color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(59,91,219,.45)}
+  .side-foot{padding:16px 18px;border-top:1px solid #232948;font-size:12px}
+  .side-foot a{color:var(--ember);text-decoration:none;font-weight:700}
+  main{padding:0 28px 40px;min-width:0}
+  .topbar{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--hair);margin-bottom:22px;flex-wrap:wrap}
+  .hamb{display:none;background:#fff;border:1.5px solid var(--hair);border-radius:10px;width:40px;height:40px;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;padding:0}
+  .hamb svg{width:19px;height:19px;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+  #navov{position:fixed;inset:0;background:rgba(16,18,22,.5);z-index:94;display:none}
+  #navov.on{display:block}
+  .topbar h1{font-size:19px;font-weight:800;letter-spacing:-.2px;margin-right:auto}
+  .demo-badge{background:var(--carbon);color:#fff;font-size:10.5px;letter-spacing:1.5px;padding:4px 10px;border-radius:20px;font-weight:700}
+  .suc-sel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .suc-sel select{padding:7px 10px;border:1.5px solid var(--hair);border-radius:8px;font-family:inherit;font-size:13px;background:#fff}
+  .userchip{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--hair);border-radius:30px;padding:5px 14px 5px 5px;font-size:12.5px;font-weight:600}
+  .avatar{width:28px;height:28px;border-radius:50%;background:var(--ember);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+  section{display:none}
+  section.act{display:block;animation:fadeUp .3s ease both}
+  /* ---------- COMPONENTES ---------- */
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+  .kpi{background:var(--card);border:1px solid #ECEFF6;border-radius:18px;padding:16px 18px;box-shadow:0 8px 24px rgba(23,32,90,.06);transition:transform .18s,box-shadow .18s}
+  .kpi:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(23,32,90,.1)}
+  .kpi .k{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600}
+  .kpi .v{font-size:30px;font-weight:800;letter-spacing:-1px;margin-top:2px}
+  .kpi .s{font-size:12px;color:var(--muted)}
+  .kpi.alerta .v{color:var(--bad-t)}
+  .grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:start}
+  .grid2eq{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .panel{background:var(--card);border:1px solid #ECEFF6;border-radius:18px;padding:18px 20px;min-width:0;box-shadow:0 8px 24px rgba(23,32,90,.06)}
+  .panel h3{font-size:14px;font-weight:800;margin-bottom:4px}
+  .panel .sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-bottom:10px}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+  th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:0 10px 8px;border-bottom:2px solid var(--ink);white-space:nowrap}
+  td{padding:10px;border-bottom:1px solid var(--hair);vertical-align:middle;white-space:nowrap}
+  td.wrap{white-space:normal}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:20px}
+  .chip.ok{color:var(--good-t);background:var(--good-b)}
+  .chip.warn{color:var(--warn-t);background:var(--warn-b)}
+  .chip.bad{color:var(--bad-t);background:var(--bad-b)}
+  .feed{list-style:none}
+  .feed li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--hair);font-size:13px;align-items:baseline}
+  .feed .h{font-family:Consolas,monospace;color:var(--muted);font-size:12px;flex:0 0 44px}
+  .feed .sede{margin-left:auto;font-size:11px;color:var(--muted)}
+  .searchrow{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .searchrow input{flex:1;min-width:200px;padding:9px 12px;border:1.5px solid var(--hair);border-radius:8px;font-family:inherit;font-size:13.5px}
+  .tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--hair);scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{background:none;border:none;padding:9px 16px;font-size:13.5px;font-weight:600;color:var(--muted);border-bottom:2.5px solid transparent;margin-bottom:-1px}
+  .tabs button.act{color:var(--ember-dark);border-bottom-color:var(--ember)}
+  .tab-body{display:none}.tab-body.act{display:block}
+  .tabc-body{display:none}.tabc-body.act{display:block}
+  .ov{position:fixed;inset:0;background:rgba(16,18,22,.55);z-index:90;display:none;align-items:center;justify-content:center;padding:16px}
+  .ov.on{display:flex}
+  table.resumen{width:100%;font-size:13px;min-width:0}
+  table.resumen td.num{text-align:right}
+  table.cc{min-width:480px}
+  table.compact{min-width:0}
+  table.resumen td{padding:5px 0;border-bottom:1px dashed var(--hair)}
+  table.resumen tr:last-child td{border-bottom:none}
+  .log-chip{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;background:#EEF1FF;color:#3B5BDB;white-space:nowrap}
+  .cel-susp{color:var(--warn-t);font-style:italic}
+  .inf{display:none}.inf.act{display:block}
+  table small{font-size:11.5px;color:var(--muted)}
+  table td.wrap small{color:inherit}
+  .alertbar{display:flex;align-items:center;gap:10px;background:var(--warn-b);color:var(--warn-t);border-radius:10px;padding:11px 16px;font-size:13px;font-weight:600;margin-bottom:14px}
+  .prodgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .prod{border:1.5px solid var(--hair);border-radius:10px;padding:12px;text-align:center}
+  .prod .n{font-weight:700;font-size:12.5px;min-height:34px}
+  .prod .p{color:var(--muted);font-size:12.5px;margin:4px 0 8px}
+  .ticket{list-style:none;font-size:13px;margin-bottom:12px}
+  .ticket li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--hair)}
+  .ticket-total{display:flex;justify-content:space-between;font-weight:800;font-size:16px;padding:10px 0;margin-bottom:12px}
+  .vigencia-hero{background:radial-gradient(400px 200px at 90% 0%,rgba(76,110,245,.35),transparent 65%),linear-gradient(120deg,var(--carbon) 0%,#1B2145 100%);color:#fff;border-radius:18px;padding:22px 26px;display:flex;gap:20px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;box-shadow:0 14px 36px rgba(11,13,23,.3)}
+  .vigencia-hero h3{font-size:15px;margin-bottom:3px}
+  .vigencia-hero p{font-size:12.5px;color:#B8C0C9;max-width:520px}
+  .vigencia-hero .btn{width:auto;flex:0 0 auto}
+  /* charts */
+  .chart svg{display:block;width:100%;height:auto}
+  #tooltip{position:fixed;z-index:200;background:var(--carbon);color:#fff;font-size:12px;padding:7px 11px;border-radius:8px;pointer-events:none;display:none;box-shadow:0 6px 20px rgba(0,0,0,.3);line-height:1.5}
+  #tooltip b{color:#9DB1FF}
+  /* modal */
+  #overlay{position:fixed;inset:0;background:rgba(16,18,22,.55);z-index:90;display:none;align-items:center;justify-content:center;padding:16px}
+  #overlay.on{display:flex}
+  .modal{background:#fff;border-radius:14px;width:min(430px,94vw);padding:26px 28px;box-shadow:0 24px 70px rgba(0,0,0,.4)}
+  .modal h3{font-size:16px;margin-bottom:2px}
+  .modal .sub{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+  .newdate{background:var(--good-b);color:var(--good-t);border-radius:8px;padding:10px 14px;font-size:13px;font-weight:700;margin-bottom:16px}
+  .modal .row{display:flex;gap:10px;justify-content:flex-end}
+  /* toast */
+  #toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;background:#12172B;border:1px solid rgba(118,146,255,.4);color:#EDF0F7;padding:13px 16px;border-radius:16px;font-size:13.5px;font-weight:600;line-height:1.45;box-shadow:0 16px 44px rgba(0,0,0,.5),0 0 24px rgba(76,110,245,.16);transition:transform .32s cubic-bezier(.2,.9,.3,1.25),opacity .22s;z-index:300;max-width:min(440px,92vw);display:flex;align-items:flex-start;gap:11px}
+  #toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+  #toast .ticon{flex:0 0 auto;width:27px;height:27px;border-radius:9px;background:linear-gradient(135deg,#4C6EF5,#8B5CF6);display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 4px 12px rgba(76,110,245,.45)}
+  #toast b{color:#5BE3AE}
+  .foot-demo{grid-column:1 / -1;background:var(--carbon);color:#9AA3AD;font-size:12px;padding:14px 28px;display:flex;align-items:center;gap:10px;justify-content:center}
+  .foot-demo b{color:#13B57C;font-family:Consolas,monospace;font-style:italic;letter-spacing:2px}
+  @media (max-width:960px){
+    #app.on{grid-template-columns:1fr}
+    aside{position:fixed;left:-280px;top:0;bottom:0;width:258px;height:100%;z-index:95;transition:left .28s cubic-bezier(.2,.8,.3,1);box-shadow:20px 0 60px rgba(0,0,0,.35)}
+    aside.open{left:0}
+    .hamb{display:flex}
+    .navclose{display:block}
+    .cards{grid-template-columns:1fr 1fr}
+    .grid2,.grid2eq{grid-template-columns:1fr}
+    main{padding:0 18px 30px}
+  }
+  @media (max-width:600px){
+    .cards{gap:10px}
+    .kpi{padding:13px 14px}
+    .kpi .v{font-size:24px}
+    .topbar{gap:8px;padding:12px 0}
+    .topbar h1{font-size:16px}
+    .userchip{display:none}
+    .demo-badge{font-size:9px;padding:3px 8px}
+    .suc-sel{width:100%}
+    .suc-sel select{flex:1}
+    .prodgrid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+    .vigencia-hero{padding:16px 18px}
+    .vigencia-hero .btn{width:100%}
+    .searchrow .btn.sm{width:100%}
+  }
+  /* móvil: las tablas se vuelven tarjetas apiladas */
+  @media (max-width:720px){
+    .tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+    .tabs button{white-space:nowrap;flex:0 0 auto}
+    .alertbar{font-size:12px}
+    .rtable{min-width:0!important;font-size:13px}
+    .rtable thead{display:none}
+    .rtable tbody,.rtable tr,.rtable td{display:block;width:100%}
+    .rtable tr{background:#fff;border:1px solid var(--hair);border-radius:14px;margin-bottom:10px;padding:5px 14px;box-shadow:0 3px 10px rgba(23,32,90,.05)}
+    .rtable tr:last-child{margin-bottom:2px}
+    .rtable td{border:none;border-bottom:1px dashed var(--hair);padding:8px 0;white-space:normal;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right}
+    .rtable td:last-child{border-bottom:none}
+    .rtable td:empty{display:none}
+    .rtable td[data-l]::before{content:attr(data-l);font-size:9.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700;flex:0 0 auto;text-align:left}
+    .rtable td:not([data-l]){justify-content:flex-end;flex-wrap:wrap;gap:8px;padding-top:11px}
+    .rtable td:not([data-l]) .btn{flex:1;min-width:120px}
+    .panel:has(.rtable){background:transparent;border:none;box-shadow:none;padding:0}
+    .panel:has(.rtable)>h3,.panel:has(.rtable) .sub{padding:0 4px}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div style="text-align:center">
+    <div class="logo-marca">V<em>É</em>RTICE</div>
+    <div class="tagline">Deportes de Combate</div>
+  </div>
+  <div class="login-card">
+    <h2>Panel de gestión</h2>
+    <p>Sede Centro · Sede Norte</p>
+    <div class="field"><label>Usuario</label><input value="recepcion@vertice.demo"></div>
+    <div class="field"><label>Contraseña</label><input type="password" value="demo1234"></div>
+    <button class="btn" onclick="entrar()">Ingresar</button>
+  </div>
+  <div class="demo-note">Demo navegable — ingresá con cualquier dato</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div id="navov" onclick="cerrarNav()"></div>
+  <aside>
+    <div class="side-logo">
+      <button class="navclose" onclick="cerrarNav()" aria-label="Cerrar menú">✕</button>
+      <div class="logo-marca">V<em>É</em>RTICE</div>
+      <div class="tagline">Deportes de Combate</div>
+    </div>
+    <nav id="nav">
+      <button class="act" data-s="dashboard"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>Dashboard</button>
+      <button data-s="socios"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3 3-4.5 6-4.5s6 1.5 6 4.5z"/></svg>Socios</button>
+      <button data-s="asistencia"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.5l4 4 8-9"/></svg>Asistencia</button>
+      <button data-s="pagos"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="10" rx="2"/><rect x="1" y="6" width="14" height="2.4" fill="#14161A"/></svg>Pagos y vigencias</button>
+      <button data-s="caja"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="4" width="13" height="8.5" rx="1.8"/><circle cx="8" cy="8.2" r="2.2"/><path d="M4 1.5h8"/></svg>Caja</button>
+      <button data-s="contable"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="1.5" width="12" height="13" rx="2"/><path d="M5 5h6M5 8h2.5M5 11h2.5M9.5 8h1.5M9.5 11h1.5"/></svg>Contable</button>
+      <button data-s="stock"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l6 3v8l-6 3-6-3V4z" opacity=".5"/><path d="M8 1l6 3-6 3-6-3z"/></svg>Stock y productos</button>
+      <button data-s="avisos"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 15a2 2 0 002-2H6a2 2 0 002 2zM13 10V7A5 5 0 103 7v3l-1.5 2h13z"/></svg>Avisos</button>
+      <button data-s="stats"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="9" width="3.4" height="6" rx="1"/><rect x="6.3" y="5" width="3.4" height="10" rx="1"/><rect x="11.6" y="1" width="3.4" height="14" rx="1"/></svg>Estadísticas</button>
+      <button data-s="usuarios"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="6" cy="5" r="2.8"/><path d="M1 13.5c0-2.7 2.4-4 5-4s5 1.3 5 4z"/><path d="M12.2 4.5l.6-1.3 1.3.6-.2 1.4 1.1.9-.7 1.2-1.4-.3-.9 1-1.2-.7.4-1.4-1-.9.8-1.1z" opacity=".85"/></svg>Usuarios</button>
+    </nav>
+    <div class="side-foot">📱 <a href="app-socio.html">Ver app de socios →</a></div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <button class="hamb" onclick="abrirNav()" aria-label="Abrir menú"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <h1 id="title">Dashboard</h1>
+      <span class="demo-badge">DEMO · DATOS DE EJEMPLO</span>
+      <div class="suc-sel">Sede
+        <select id="sucsel" onchange="cambiarSede()">
+          <option value="todas">Todas</option>
+          <option value="centro">Sede Centro</option>
+          <option value="norte">Sede Norte</option>
+        </select>
+      </div>
+      <div class="userchip" id="uchip"><span class="avatar">M</span> Dirección · Marcos</div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section id="s-dashboard" class="act">
+      <div class="cards">
+        <div class="kpi"><div class="k">Socios activos</div><div class="v" id="k1">512</div><div class="s" id="k1s">293 Centro · 219 Norte</div></div>
+        <div class="kpi"><div class="k">Asistencias hoy</div><div class="v" id="k2">168</div><div class="s">pico 19:00–21:00</div></div>
+        <div class="kpi"><div class="k">Cuotas por vencer · 7 días</div><div class="v" id="k3">37</div><div class="s">aviso por WhatsApp enviado</div></div>
+        <div class="kpi alerta"><div class="k">Aptos médicos vencidos</div><div class="v" id="k4">14</div><div class="s">bloqueo de acceso opcional</div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <h3>Asistencias — últimos 7 días</h3>
+          <div class="sub">Total de accesos por día y sede</div>
+          <div class="legend"><span><span class="dot" style="background:#3B5BDB"></span>Centro</span><span><span class="dot" style="background:#D6336C"></span>Norte</span></div>
+          <div class="chart" id="ch-asistencias"></div>
+        </div>
+        <div>
+          <div class="panel" style="margin-bottom:14px">
+            <h3>Últimos check-ins</h3>
+            <div class="sub">En vivo, ambas sedes</div>
+            <ul class="feed">
+              <li><span class="h">10:41</span> Martina López · Kickboxing <span class="sede">Centro</span></li>
+              <li><span class="h">10:38</span> Bruno Díaz · Musculación <span class="sede">Norte</span></li>
+              <li><span class="h">10:32</span> Valentina Ruiz · Muay Thai <span class="chip ok" style="font-size:10px">Clase 7 de 12</span> <span class="sede">Centro</span></li>
+              <li><span class="h">10:27</span> Julián Pereyra · Boxeo <span class="chip ok" style="font-size:10px">Clase 7 de 12</span> <span class="sede">Norte</span></li>
+              <li><span class="h">10:19</span> Sofía Cabrera · BJJ <span class="sede">Centro</span></li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Avisos activos</h3>
+            <div class="sub">Publicados en la app</div>
+            <ul class="feed">
+              <li class="wrap" style="white-space:normal">🔔 Feriado 17/8 — horarios especiales <span class="sede">Todos</span></li>
+              <li class="wrap" style="white-space:normal">🥋 Seminario de BJJ con invitado <span class="sede">BJJ</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOCIOS -->
+    <section id="s-socios">
+      <div class="searchrow">
+        <input placeholder="Buscar por nombre o DNI — con o sin puntos…" oninput="filtrarSocios(this.value)">
+        <button class="btn sm">+ Nuevo socio</button>
+      </div>
+      <div class="panel">
+        <div class="tablewrap">
+        <table id="tsocios">
+          <thead><tr><th>Socio</th><th>DNI</th><th>Plan</th><th>Sede habitual</th><th>Vigente hasta</th><th>Apto médico</th><th>Estado</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><b>Martina López</b></td><td>34.512.887</td><td>Pase Libre</td><td>Centro</td><td>27/08/2026</td><td><span class="chip ok">✓ Vigente</span></td><td><span class="chip ok">Activo</span></td><td><button class="btn sec sm" onclick="abrirVigencia('Martina López','27/08/2026')">Cambiar vigencia</button> <button class="btn sec sm" onclick="abrirCC(this.closest('tr').querySelector('b').textContent,this.closest('tr').children[2].textContent+' · '+this.closest('tr').children[3].textContent,'$ 0','0')">Cta. cte.</button></td></tr>
+            <tr><td><b>Julián Pereyra</b></td><td>38.204.115</td><td>12 clases · Boxeo</td><td>Norte</td><td>09/08/2026</td><td><span class="chip ok">✓ Vigente</span></td><td><span class="chip warn">Por vencer</span></td><td><button class="btn sec sm" onclick="abrirVigencia('Julián Pereyra','09/08/2026')">Cambiar vigencia</button> <button class="btn sec sm" onclick="abrirCC(this.closest('tr').querySelector('b').textContent,this.closest('tr').children[2].textContent+' · '+this.closest('tr').children[3].textContent,'$ 0','0')">Cta. cte.</button></td></tr>
+            <tr><td><b>Sofía Cabrera</b></td><td>41.877.230</td><td>Pase Libre</td><td>Centro</td><td>15/08/2026</td><td><span class="chip warn">Vence en 12 días</span></td><td><span class="chip ok">Activo</span></td><td><button class="btn sec sm" onclick="abrirVigencia('Sofía Cabrera','15/08/2026')">Cambiar vigencia</button> <button class="btn sec sm" onclick="abrirCC(this.closest('tr').querySelector('b').textContent,this.closest('tr').children[2].textContent+' · '+this.closest('tr').children[3].textContent,'$ 0','0')">Cta. cte.</button></td></tr>
+            <tr><td><b>Nahuel Giménez</b></td><td>36.990.412</td><td>Musculación</td><td>Norte</td><td>30/07/2026</td><td><span class="chip ok">✓ Vigente</span></td><td><span class="chip bad">Vencido</span></td><td><button class="btn sec sm" onclick="abrirVigencia('Nahuel Giménez','30/07/2026')">Cambiar vigencia</button> <button class="btn sec sm" onclick="abrirCC(this.closest('tr').querySelector('b').textContent,this.closest('tr').children[2].textContent+' · '+this.closest('tr').children[3].textContent,'$ 0','0')">Cta. cte.</button></td></tr>
+            <tr><td><b>Camila Torres</b></td><td>43.118.905</td><td>8 clases · Kickboxing</td><td>Centro</td><td>22/08/2026</td><td><span class="chip bad">✕ Vencido</span></td><td><span class="chip ok">Activo</span></td><td><button class="btn sec sm" onclick="abrirVigencia('Camila Torres','22/08/2026')">Cambiar vigencia</button> <button class="btn sec sm" onclick="abrirCC(this.closest('tr').querySelector('b').textContent,this.closest('tr').children[2].textContent+' · '+this.closest('tr').children[3].textContent,'$ 0','0')">Cta. cte.</button></td></tr>
+            <tr><td><b>Bruno Díaz</b></td><td>33.456.778</td><td>Pase Libre</td><td>Norte</td><td>03/09/2026</td><td><span class="chip ok">✓ Vigente</span></td><td><span class="chip ok">Activo</span></td><td><button class="btn sec sm" onclick="abrirVigencia('Bruno Díaz','03/09/2026')">Cambiar vigencia</button> <button class="btn sec sm" onclick="abrirCC(this.closest('tr').querySelector('b').textContent,this.closest('tr').children[2].textContent+' · '+this.closest('tr').children[3].textContent,'$ 0','0')">Cta. cte.</button></td></tr>
+            <tr><td><b>Valentina Ruiz</b></td><td>40.221.653</td><td>12 clases · Muay Thai</td><td>Centro</td><td>12/08/2026</td><td><span class="chip ok">✓ Vigente</span></td><td><span class="chip ok">Activo</span></td><td><button class="btn sec sm" onclick="abrirVigencia('Valentina Ruiz','12/08/2026')">Cambiar vigencia</button> <button class="btn sec sm" onclick="abrirCC(this.closest('tr').querySelector('b').textContent,this.closest('tr').children[2].textContent+' · '+this.closest('tr').children[3].textContent,'$ 0','0')">Cta. cte.</button></td></tr>
+            <tr><td><b>Ignacio Medina</b></td><td>39.874.001</td><td>8 clases · Taekwondo ITF</td><td>Norte</td><td>28/07/2026</td><td><span class="chip warn">Vence en 6 días</span></td><td><span class="chip bad">Vencido</span></td><td><button class="btn sec sm" onclick="abrirVigencia('Ignacio Medina','28/07/2026')">Cambiar vigencia</button> <button class="btn sec sm" onclick="abrirCC(this.closest('tr').querySelector('b').textContent,this.closest('tr').children[2].textContent+' · '+this.closest('tr').children[3].textContent,'$ 0','0')">Cta. cte.</button></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASISTENCIA -->
+    <section id="s-asistencia">
+      <div class="grid2eq">
+        <div>
+          <div class="panel" style="background:radial-gradient(420px 240px at 82% -10%,rgba(76,110,245,.4),transparent 65%),linear-gradient(150deg,#0B0D17,#151A30);border:none;margin-bottom:14px">
+            <div style="text-align:center;padding:14px 6px 10px">
+              <div class="logo-marca" style="font-size:30px">V<em>É</em>RTICE</div>
+              <div style="font-size:10.5px;letter-spacing:3px;color:#9AA3AD;text-transform:uppercase;margin:5px 0 18px">Check-in de autoservicio</div>
+              <div style="font-size:20px;font-weight:800;margin-bottom:14px;color:#fff">¡Hola! Registrá tu ingreso</div>
+              <input id="dni" placeholder="Tu DNI o tu nombre — con o sin puntos…" style="width:100%;max-width:340px;padding:14px 16px;border-radius:12px;border:none;font-size:15.5px;text-align:center;font-family:inherit">
+              <div style="margin-top:12px;display:flex;justify-content:center"><button class="btn" style="max-width:340px;width:100%;font-size:15px;padding:13px" onclick="checkin()">Registrar ingreso</button></div>
+              <div style="font-size:12px;color:#9AA3AD;margin:14px 0 4px">También podés acercar tu QR al lector — valida cuota y apto médico al instante · probá con <b style="color:#fff">Bruno Díaz</b> (ya ingresó hoy) o <b style="color:#fff">40221653</b> (plan por clases)</div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3 style="margin-bottom:2px">Hoy</h3>
+            <div class="sub">Recepción lo ve en vivo · si el socio ya ingresó hoy, salta un cartel antes de registrarlo de nuevo · en planes por clases se cuenta cada clase</div>
+            <ul class="feed" id="feed-checkin">
+            <li><span class="h">10:41</span> Martina López · Kickboxing <span class="chip ok" style="font-size:10px">BJJ nº 47 del año</span> <span class="sede">Centro</span></li>
+            <li><span class="h">10:38</span> Bruno Díaz · Musculación <span class="chip warn" style="font-size:10px">Ya ingresó 07:52</span> <span class="sede">Norte</span></li>
+            <li><span class="h">10:32</span> Valentina Ruiz · Muay Thai <span class="chip ok" style="font-size:10px">Clase 7 de 12</span> <span class="sede">Centro</span></li>
+            <li><span class="h">10:27</span> Julián Pereyra · Boxeo <span class="chip ok" style="font-size:10px">Clase 7 de 12</span> <span class="sede">Norte</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Ocupación por franja horaria</h3>
+          <div class="sub">Promedio de accesos — últimas 4 semanas</div>
+          <div class="chart" id="ch-franjas"></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h3>Clases de hoy — cupos y reservas</h3>
+        <div class="sub">Los socios reservan desde la app; recepción también puede anotar · <b>Musculación es de acceso libre, sin turno</b>: no aparece acá, se entra con el QR</div>
+        <div class="tablewrap">
+        <table>
+          <thead><tr><th>Hora</th><th>Clase</th><th>Sede</th><th>Cupo</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td>18:00</td><td><b>Boxeo</b></td><td>Norte</td><td>11 / 20</td><td><span class="chip ok">Disponible</span></td></tr>
+            <tr><td>19:00</td><td><b>Kickboxing</b></td><td>Centro</td><td>14 / 16</td><td><span class="chip ok">Disponible</span></td></tr>
+            <tr><td>20:00</td><td><b>BJJ</b></td><td>Centro</td><td>16 / 16</td><td><span class="chip warn">Completo · 3 en lista de espera</span></td></tr>
+            <tr><td>21:00</td><td><b>MMA</b></td><td>Norte</td><td>9 / 14</td><td><span class="chip ok">Disponible</span></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGOS -->
+    <section id="s-pagos">
+      <div class="vigencia-hero">
+        <div>
+          <h3>⚡ Cambios de vigencia sin dolores de cabeza</h3>
+          <p>Congelá una cuota por lesión o viaje, extendé días de cortesía o corregí un vencimiento: el sistema recalcula la fecha automáticamente y le avisa al socio por la app.</p>
+        </div>
+        <button class="btn" onclick="abrirVigencia('Martina López','27/08/2026')">Probar un cambio de vigencia</button>
+      </div>
+      <div class="grid2eq">
+        <div class="panel">
+          <h3>Registrar pago</h3>
+          <div class="sub">La vigencia se calcula sola según el plan</div>
+          <div class="field"><label>Socio</label><select onchange="if(this.selectedIndex===3)toast('<b>Alta rápida de socio</b> desde la misma pantalla de cobro — ficha, consentimiento digital y primer pago en un solo paso.','👤')"><option>Martina López — 34.512.887</option><option>Julián Pereyra — 38.204.115</option><option>Sofía Cabrera — 41.877.230</option><option>+ Nuevo socio — alta rápida desde acá</option></select></div>
+          <div class="grid2eq" style="gap:10px">
+            <div class="field"><label>Plan</label><select id="pg-plan" onchange="calcTotal()"><option>Pase Libre — $ 52.000</option><option>12 clases — $ 40.000</option><option>8 clases — $ 32.000</option><option>Musculación — $ 36.000 · acceso libre, sin turno</option></select></div>
+            <div class="field"><label>Medio de pago</label><select id="pg-medio" onchange="mostrarCuentaPago()"><option>Efectivo</option><option>Transferencia</option><option>Mercado Pago</option><option>Débito automático</option><option>Tarjeta (posnet)</option></select></div>
+          </div>
+          <div class="field"><label>Promo (predeterminadas por administración)</label>
+            <select id="pg-promo" onchange="calcTotal()">
+              <option>Sin promo</option>
+              <option>AMIGO10 — 10% por referido</option>
+              <option>VUELTA20 — 20% reactivación de inactivos</option>
+              <option>FAMILIA — 15% al 2ᵒ miembro del grupo familiar</option>
+            </select>
+          </div>
+          <div class="newdate">Nueva vigencia: 27/08 → 27/09/2026</div>
+          <div id="pg-total" style="background:var(--carbon);color:#fff;border-radius:12px;padding:12px 16px;margin:-6px 0 12px;display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="font-size:12px;color:#9AA3AD" id="pg-total-det">Pase Libre $ 52.000 · sin promo</span><span style="font-size:22px;font-weight:900" id="pg-total-v">$ 52.000</span></div>
+          <div id="pg-cta" style="font-size:12px;color:var(--muted);margin:-6px 0 14px">Se imputa a <b>Ingresos · Cuotas</b> y entra en <b>Caja Centro</b> (efectivo del turno).</div>
+          <button class="btn" id="pg-btn" onclick="toast('<b>Pago registrado por '+document.getElementById('pg-total-v').textContent+'.</b> Comprobante con el descuento detallado enviado a la app del socio e imputado en Contable.')">Registrar pago · $ 52.000</button>
+        </div>
+        <div class="panel">
+          <h3>Últimos pagos</h3>
+          <div class="sub">Ambas sedes</div>
+          <div class="tablewrap">
+          <table>
+            <thead><tr><th>Fecha</th><th>Socio</th><th>Plan</th><th>Medio</th><th>Importe</th></tr></thead>
+            <tbody>
+              <tr><td>05/08</td><td>Bruno Díaz</td><td>Pase Libre</td><td>Mercado Pago</td><td><b>$ 52.000</b></td></tr>
+              <tr><td>05/08</td><td>Valentina Ruiz</td><td>12 clases</td><td>Efectivo</td><td><b>$ 40.000</b></td></tr>
+              <tr><td>04/08</td><td>Sofía Cabrera</td><td>Pase Libre</td><td>Transferencia</td><td><b>$ 52.000</b></td></tr>
+              <tr><td>04/08</td><td>Camila Torres</td><td>8 clases</td><td>Débito automático</td><td><b>$ 32.000</b></td></tr>
+              <tr><td>03/08</td><td>Martina López</td><td>Pase Libre</td><td>Mercado Pago</td><td><b>$ 52.000</b></td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h3>Suscripciones — Mercado Pago</h3>
+        <div class="sub">Débito automático de cuotas · 148 socios adheridos · 96% cobrado este mes</div>
+        <div class="tablewrap">
+        <table>
+          <thead><tr><th>Socio</th><th>Plan</th><th>Próximo cobro</th><th>Estado</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><b>Martina López</b></td><td>Pase Libre</td><td>27/08</td><td><span class="chip ok">Al día</span></td><td></td></tr>
+            <tr><td><b>Bruno Díaz</b></td><td>Pase Libre</td><td>03/09</td><td><span class="chip ok">Al día</span></td><td></td></tr>
+            <tr><td><b>Camila Torres</b></td><td>8 clases</td><td>22/08</td><td><span class="chip warn">Reintento 2 de 3</span></td><td><button class="btn sec sm" onclick="toast('<b>Cobro reintentado.</b> Mercado Pago informará el resultado.')">Reintentar ahora</button></td></tr>
+            <tr><td><b>Ignacio Medina</b></td><td>8 clases</td><td>—</td><td><span class="chip bad">Rechazada</span></td><td><button class="btn sec sm" onclick="toast('<b>Link de pago enviado por WhatsApp</b> a Ignacio Medina.','💬')">Enviar link de pago</button></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h3>Deudores</h3>
+        <div class="sub">Socios con cuota vencida y sin pago · <b>9 socios · $ 318.000 en total</b> · el sistema les avisa solo a los 3, 7 y 15 días</div>
+        <div class="tablewrap">
+        <table>
+          <thead><tr><th>Socio</th><th>Plan · sede</th><th>Venció</th><th class="num">Atraso</th><th class="num">Deuda</th><th>Último contacto</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><b>Nahuel Giménez</b></td><td>Musculación · Norte</td><td>30/07</td><td class="num"><span class="chip bad">23 días</span></td><td class="num"><b>$ 36.000</b></td><td><small>Aviso WhatsApp 14/08 · leído</small></td><td><button class="btn sec sm" onclick="abrirCC('Nahuel Giménez','Musculación · Norte · vencido el 30/07/2026','$ 36.000','23')">Cta. cte.</button></td></tr>
+            <tr><td><b>Ignacio Medina</b></td><td>8 clases · Norte</td><td>28/07</td><td class="num"><span class="chip bad">25 días</span></td><td class="num"><b>$ 64.000</b></td><td><small>Débito rechazado 3 veces</small></td><td><button class="btn sec sm" onclick="abrirCC('Ignacio Medina','12 clases · Taekwondo ITF · Norte · vencido el 28/07/2026','$ 64.000','25')">Cta. cte.</button></td></tr>
+            <tr><td><b>Camila Torres</b></td><td>8 clases · Centro</td><td>22/08</td><td class="num"><span class="chip warn">1 día</span></td><td class="num"><b>$ 32.000</b></td><td><small>Reintento MP en curso</small></td><td><button class="btn sec sm" onclick="abrirCC('Camila Torres','12 clases · Kickboxing · Centro · vencido el 22/08/2026','$ 32.000','1')">Cta. cte.</button></td></tr>
+            <tr><td><b>Federico Sosa</b></td><td>Pase Libre · Centro</td><td>10/08</td><td class="num"><span class="chip bad">13 días</span></td><td class="num"><b>$ 52.000</b></td><td><small>Sin respuesta · 2 avisos</small></td><td><button class="btn sec sm" onclick="abrirCC('Federico Sosa','Pase Libre · Centro · vencido el 10/08/2026','$ 52.000','13')">Cta. cte.</button></td></tr>
+            <tr><td><b>Milagros Vera</b></td><td>12 clases · Norte</td><td>05/08</td><td class="num"><span class="chip bad">18 días</span></td><td class="num"><b>$ 40.000</b></td><td><small>Dijo que paga el viernes</small></td><td><button class="btn sec sm" onclick="abrirCC('Milagros Vera','3 días · Boxeo · Norte · vencido el 05/08/2026','$ 40.000','18')">Cta. cte.</button></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap">
+          <button class="btn sm" onclick="toast('<b>Recordatorio enviado a 9 deudores</b> por WhatsApp, con link de pago de Mercado Pago. Se registra el envío en cada cuenta corriente.','💬')">Enviar recordatorio a todos</button>
+          <button class="btn sec sm" onclick="toast('<b>Informe de morosidad exportado.</b> Por sede, por plan y por antigüedad de la deuda.','📤')">Exportar informe de morosidad</button>
+          <span style="font-size:12px;color:var(--muted)">Con deuda, el check-in avisa a recepción; el bloqueo de acceso es opcional y por sede.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAJA -->
+    <section id="s-caja">
+      <div class="vigencia-hero" style="margin-bottom:14px">
+        <div>
+          <h3>Caja Centro — Turno mañana</h3>
+          <p>Abierta a las 07:30 por Belén con fondo de cambio de $ 120.000. Cada cobro, ingreso, egreso o anulación queda registrado con su usuario responsable. <b>La caja es el efectivo físico del turno</b>: lo que se cobra por transferencia, Mercado Pago o débito no suma al arqueo, pero sí se imputa a su cuenta en Contable.</p>
+        </div>
+        <span class="chip ok" style="font-size:12.5px;padding:7px 16px" id="cj-estado">● Caja abierta</span>
+      </div>
+      <div class="cards">
+        <div class="kpi"><div class="k">Efectivo esperado en caja</div><div class="v" id="cj-saldo">$ 486.500</div><div class="s">fondo + cobros − egresos</div></div>
+        <div class="kpi"><div class="k">Ingresos del turno</div><div class="v" style="color:var(--good-t)">$ 428.500</div><div class="s">11 cobros y 2 ingresos manuales</div></div>
+        <div class="kpi"><div class="k">Egresos del turno</div><div class="v" style="color:var(--bad-t)">$ 62.000</div><div class="s">autorizados por Belén</div></div>
+        <div class="kpi"><div class="k">Último arqueo</div><div class="v">$ 0</div><div class="s">sin diferencia · ayer 21:40</div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <h3>Movimientos del turno</h3>
+          <div class="sub">Cobros, ingresos, egresos y anulaciones — todo con hora y responsable</div>
+          <div class="tablewrap">
+          <table style="min-width:640px">
+            <thead><tr><th>Hora</th><th>Movimiento</th><th>Medio</th><th>Cuenta</th><th class="num">Importe</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>10:38</td><td class="wrap"><b>Cobro cuota</b> — Bruno Díaz · Pase Libre</td><td>Efectivo</td><td class="wrap"><small>Ingresos · Cuotas</small></td><td class="num cj-imp" style="color:var(--good-t);font-weight:700">+ $ 52.000</td><td><button class="btn sec sm" onclick="anularPago(this)">Anular</button></td></tr>
+              <tr><td>10:12</td><td class="wrap"><b>Venta mostrador</b> — vendas ×2</td><td>Efectivo</td><td class="wrap"><small>Ingresos · Venta de productos</small></td><td class="num cj-imp" style="color:var(--good-t);font-weight:700">+ $ 24.000</td><td><button class="btn sec sm" onclick="anularPago(this)">Anular</button></td></tr>
+              <tr><td>09:47</td><td class="wrap"><b>Cobro cuota</b> — Valentina Ruiz · 12 clases</td><td>Mercado Pago</td><td class="wrap"><small>Ingresos · Cuotas <span style="color:var(--muted)">→ cta. MP</span></small></td><td class="num cj-imp" style="color:var(--good-t);font-weight:700">+ $ 40.000</td><td><button class="btn sec sm" onclick="anularPago(this)">Anular</button></td></tr>
+              <tr><td>09:30</td><td class="wrap"><b>Egreso</b> — insumos de limpieza</td><td>Efectivo</td><td class="wrap"><small>Gastos · Insumos de limpieza</small></td><td class="num cj-imp" style="color:var(--bad-t);font-weight:700">− $ 62.000</td><td></td></tr>
+              <tr style="opacity:.55"><td>08:55</td><td class="wrap"><b>Cobro cuota</b> — Sofía Cabrera <span style="font-size:11px;color:var(--muted)">· motivo: cobro duplicado</span></td><td>Efectivo</td><td class="wrap"><small>Ingresos · Cuotas</small></td><td class="num" style="text-decoration:line-through">+ $ 52.000</td><td><span class="chip bad">Anulado</span></td></tr>
+              <tr><td>07:30</td><td class="wrap"><b>Apertura</b> — fondo de cambio</td><td>Efectivo</td><td class="wrap"><small>Fondo fijo de caja</small></td><td class="num cj-imp" style="color:var(--good-t);font-weight:700">+ $ 120.000</td><td></td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+        <div>
+          <div class="panel" style="margin-bottom:14px">
+            <h3>Registrar movimiento de caja</h3>
+            <div class="sub">Entradas y salidas manuales del turno · cada movimiento se imputa a una cuenta del plan contable</div>
+            <div class="grid2eq" style="gap:10px">
+              <div class="field"><label>Tipo</label><select id="cjm-tipo" onchange="cargarConceptos('cjm')"><option>Ingreso</option><option>Egreso</option></select></div>
+              <div class="field"><label>Importe</label><input id="cjm-imp" type="number" placeholder="$"></div>
+            </div>
+            <div class="grid2eq" style="gap:10px">
+              <div class="field"><label>Medio de pago</label><select id="cjm-medio" onchange="sugerirCuenta('cjm')"><option>Efectivo</option><option>Transferencia</option><option>Mercado Pago</option><option>Débito automático</option><option>Tarjeta (posnet)</option></select></div>
+              <div class="field"><label>Cuenta de destino</label><select id="cjm-cta"><option>Caja Centro</option><option>Caja Norte</option><option>Caja fuerte</option><option>Banco Galicia CA</option><option>Banco Nación CTE</option><option>Mercado Pago</option></select></div>
+            </div>
+            <div class="field"><label>Concepto <span style="text-transform:none;letter-spacing:0;font-weight:500">(cuenta de ingreso o gasto del plan de cuentas)</span></label>
+              <select id="cjm-conc"></select></div>
+            <div class="field" style="margin-bottom:10px"><label>Detalle</label><input id="cjm-det" placeholder="Ej: cambio para el kiosco"></div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:12px">Los conceptos salen del <b>plan de cuentas</b> que se configura en Contable → Plan de cuentas. Recepción elige de la lista; no inventa conceptos.</div>
+            <button class="btn" onclick="registrarMovCaja()">Registrar en caja</button>
+          </div>
+          <div class="panel">
+            <h3>Arqueo y cierre</h3>
+            <div class="sub">Contá el efectivo — el sistema calcula la diferencia solo</div>
+            <div class="field"><label>Efectivo contado</label><input id="cj-cont" type="number" placeholder="$" oninput="calcArqueo()"></div>
+            <div class="newdate" id="cj-dif" style="display:none"></div>
+            <button class="btn" onclick="arqueo()">Registrar arqueo</button>
+            <button class="btn sec" style="width:100%;margin-top:8px" id="btn-cierre" onclick="abrirCierre()">Cerrar caja del turno</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTABLE -->
+    <section id="s-contable">
+      <div class="cards">
+        <div class="kpi"><div class="k">Disponibilidades hoy</div><div class="v">$ 19,5M</div><div class="s">cajas + bancos + Mercado Pago</div></div>
+        <div class="kpi"><div class="k">Ingresos del mes</div><div class="v">$ 19,1M</div><div class="s">cuotas, productos y otros conceptos</div></div>
+        <div class="kpi"><div class="k">Egresos del mes</div><div class="v">$ 6,4M</div><div class="s">reventa, insumos, servicios, honorarios</div></div>
+        <div class="kpi"><div class="k">Resultado del mes</div><div class="v" style="color:var(--good-t)">$ 12,7M</div><div class="s">agosto en curso</div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="act" onclick="tabc(this,'disp')">Disponibilidades</button>
+        <button onclick="tabc(this,'cuentas')">Plan de cuentas</button>
+        <button onclick="tabc(this,'movs')">Movimientos diarios</button>
+        <button onclick="tabc(this,'informes')">Informes</button>
+        <button onclick="tabc(this,'honorarios')">Honorarios de profesores</button>
+      </div>
+
+      <!-- DISPONIBILIDADES -->
+      <div class="tabc-body act" id="tc-disp">
+        <div class="panel">
+          <h3>Disponibilidades al día</h3>
+          <div class="sub">Según el modelo del Contador — cada fila es una <b>cuenta de disponibilidad</b> del plan de cuentas y se actualiza con cada cobro y movimiento</div>
+          <div class="tablewrap">
+          <table>
+            <thead><tr><th>Cuenta</th><th>Se alimenta de</th><th class="num">Centro</th><th class="num">Norte</th><th class="num">Total</th></tr></thead>
+            <tbody>
+              <tr><td><b>Caja (efectivo del turno)</b></td><td><small>Cobros en efectivo · movimientos de caja</small></td><td class="num">$ 486.500</td><td class="num">$ 312.900</td><td class="num"><b>$ 799.400</b></td></tr>
+              <tr><td><b>Caja fuerte</b></td><td><small>Retiros de caja al cierre de turno</small></td><td class="num">$ 7.019.050</td><td class="num">$ 1.730.000</td><td class="num"><b>$ 8.749.050</b></td></tr>
+              <tr><td><b>Banco Galicia · CA</b></td><td><small>Transferencias · débito automático · depósitos</small></td><td class="num">$ 6.287.025</td><td class="num">$ 1.537.317</td><td class="num"><b>$ 7.824.342</b></td></tr>
+              <tr><td><b>Banco Nación · CTE</b></td><td><small>Transferencias · pagos a proveedores</small></td><td class="num">—</td><td class="num">$ 724.821</td><td class="num"><b>$ 724.821</b></td></tr>
+              <tr><td><b>Mercado Pago a liquidar</b></td><td><small>Cobros con QR / link · suscripciones</small></td><td class="num">$ 986.400</td><td class="num">$ 432.300</td><td class="num"><b>$ 1.418.700</b></td></tr>
+              <tr><td><b>Disponibilidades totales</b></td><td></td><td class="num">$ 14.778.975</td><td class="num">$ 4.737.338</td><td class="num"><b style="color:var(--good-t)">$ 19.516.313</b></td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+        <div class="grid2eq" style="margin-top:14px">
+          <div class="panel">
+            <h3>Cómo llega la plata a cada cuenta</h3>
+            <div class="sub">El medio de pago elegido al cobrar define la cuenta de destino — se configura una vez y aplica en Pagos, Caja y Stock</div>
+            <div class="tablewrap">
+            <table>
+              <thead><tr><th>Medio de pago</th><th>Cuenta de destino</th><th>Quién lo edita</th></tr></thead>
+              <tbody>
+                <tr><td><b>Efectivo</b></td><td>Caja de la sede → Caja fuerte al cierre</td><td><span class="chip ok">Dirección</span></td></tr>
+                <tr><td><b>Transferencia</b></td><td>Banco Galicia CA (Centro) · Banco Nación CTE (Norte)</td><td><span class="chip ok">Dirección</span></td></tr>
+                <tr><td><b>Mercado Pago</b></td><td>Mercado Pago a liquidar → Banco al acreditarse</td><td><span class="chip ok">Dirección</span></td></tr>
+                <tr><td><b>Débito automático</b></td><td>Banco Galicia CA</td><td><span class="chip ok">Dirección</span></td></tr>
+                <tr><td><b>Tarjeta (posnet)</b></td><td>Banco Galicia CA (acreditación a 48 hs)</td><td><span class="chip ok">Dirección</span></td></tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Ingresos por disciplina</h3>
+            <div class="sub">Consolidado del mes, ambas sedes — en millones de ARS</div>
+            <div class="chart" id="ch-consolidado"></div>
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:14px">
+          <div class="panel">
+            <h3>Mercado Pago — liquidaciones</h3>
+            <div class="sub">Cada cobro por QR, link o suscripción queda "a liquidar" hasta que Mercado Pago lo acredita en el banco · la comisión se imputa sola a 5.1.07</div>
+            <div class="tablewrap">
+            <table>
+              <thead><tr><th>Cobros del</th><th class="num">Bruto</th><th class="num">Comisión MP</th><th class="num">Neto</th><th>Acreditación</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td>05/08</td><td class="num">$ 412.000</td><td class="num" style="color:var(--bad-t)">− $ 25.544</td><td class="num"><b>$ 386.456</b></td><td>19/08 · Galicia CA</td><td><span class="chip warn">A liquidar</span></td></tr>
+                <tr><td>04/08</td><td class="num">$ 596.000</td><td class="num" style="color:var(--bad-t)">− $ 36.952</td><td class="num"><b>$ 559.048</b></td><td>18/08 · Galicia CA</td><td><span class="chip warn">A liquidar</span></td></tr>
+                <tr><td>03/08</td><td class="num">$ 504.000</td><td class="num" style="color:var(--bad-t)">− $ 31.248</td><td class="num"><b>$ 472.752</b></td><td>17/08 · Galicia CA</td><td><span class="chip warn">A liquidar</span></td></tr>
+                <tr><td>22/07</td><td class="num">$ 638.000</td><td class="num" style="color:var(--bad-t)">− $ 39.556</td><td class="num"><b>$ 598.444</b></td><td>05/08 · Galicia CA</td><td><span class="chip ok">Acreditado</span></td></tr>
+                <tr><td>21/07</td><td class="num">$ 471.000</td><td class="num" style="color:var(--bad-t)">− $ 29.202</td><td class="num"><b>$ 441.798</b></td><td>04/08 · Galicia CA</td><td><span class="chip ok">Acreditado</span></td></tr>
+              </tbody>
+            </table>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:10px">Al acreditarse, el sistema mueve el neto de <b>Mercado Pago a liquidar</b> a <b>Banco Galicia CA</b> y registra la comisión como gasto. Plazo configurable (hoy: 14 días).</div>
+          </div>
+          <div class="panel">
+            <h3>Conciliación bancaria</h3>
+            <div class="sub">Banco Galicia CA · saldo del sistema vs. extracto</div>
+            <table class="resumen">
+              <tr><td>Saldo según sistema</td><td class="num"><b>$ 7.824.342</b></td></tr>
+              <tr><td>Saldo según extracto (hoy 09:00)</td><td class="num"><b>$ 7.806.142</b></td></tr>
+              <tr><td style="color:var(--warn-t)"><b>Diferencia</b></td><td class="num" style="color:var(--warn-t)"><b>$ 18.200</b></td></tr>
+            </table>
+            <div style="margin-top:12px;font-size:12.5px">
+              <div style="font-weight:700;margin-bottom:6px">2 movimientos sin conciliar</div>
+              <ul class="feed">
+                <li><span class="h">04/08</span> Comisión mantenimiento de cuenta <span class="sede" style="color:var(--bad-t);font-weight:700">− $ 12.400</span></li>
+                <li><span class="h">05/08</span> Impuesto débitos y créditos <span class="sede" style="color:var(--bad-t);font-weight:700">− $ 5.800</span></li>
+              </ul>
+            </div>
+            <button class="btn sm" style="margin-top:12px" onclick="toast('<b>Extracto importado.</b> 2 movimientos del banco se registraron como gastos (5.1.08 Impuestos y tasas) y la conciliación quedó en cero.','🏦')">Importar extracto y conciliar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLAN DE CUENTAS -->
+      <div class="tabc-body" id="tc-cuentas">
+        <div class="grid2">
+          <div class="panel">
+            <h3>Plan de cuentas</h3>
+            <div class="sub">Lo carga el Contador o Dirección una sola vez. Todo cobro, movimiento de caja y gasto se imputa a una de estas cuentas — por eso los informes cierran solos.</div>
+            <div class="tablewrap">
+            <table>
+              <thead><tr><th>Código</th><th>Cuenta</th><th>Tipo</th><th>Usada en</th></tr></thead>
+              <tbody id="pc-body">
+                <tr style="background:#F7F8FB"><td><b>1</b></td><td><b>ACTIVO · Disponibilidades</b></td><td></td><td></td></tr>
+                <tr><td>1.1.01</td><td>Caja Centro</td><td><span class="chip" style="background:#EEF1FF;color:#3B5BDB">Disponibilidad</span></td><td><small>Caja · Pagos</small></td></tr>
+                <tr><td>1.1.02</td><td>Caja Norte</td><td><span class="chip" style="background:#EEF1FF;color:#3B5BDB">Disponibilidad</span></td><td><small>Caja · Pagos</small></td></tr>
+                <tr><td>1.1.03</td><td>Caja fuerte</td><td><span class="chip" style="background:#EEF1FF;color:#3B5BDB">Disponibilidad</span></td><td><small>Cierre de caja</small></td></tr>
+                <tr><td>1.1.10</td><td>Banco Galicia · Caja de ahorro</td><td><span class="chip" style="background:#EEF1FF;color:#3B5BDB">Disponibilidad</span></td><td><small>Transferencias · débito</small></td></tr>
+                <tr><td>1.1.11</td><td>Banco Nación · Cuenta corriente</td><td><span class="chip" style="background:#EEF1FF;color:#3B5BDB">Disponibilidad</span></td><td><small>Transferencias · proveedores</small></td></tr>
+                <tr><td>1.1.20</td><td>Mercado Pago</td><td><span class="chip" style="background:#EEF1FF;color:#3B5BDB">Disponibilidad</span></td><td><small>QR · link · suscripciones</small></td></tr>
+                <tr style="background:#F7F8FB"><td><b>4</b></td><td><b>INGRESOS</b></td><td></td><td></td></tr>
+                <tr><td>4.1.01</td><td>Cuotas de socios</td><td><span class="chip ok">Ingreso</span></td><td><small>Pagos · Caja</small></td></tr>
+                <tr><td>4.1.02</td><td>Venta de productos</td><td><span class="chip ok">Ingreso</span></td><td><small>Stock · Caja</small></td></tr>
+                <tr><td>4.1.03</td><td>Alquiler de salón</td><td><span class="chip ok">Ingreso</span></td><td><small>Contable · Caja</small></td></tr>
+                <tr><td>4.1.04</td><td>Intereses y rendimientos</td><td><span class="chip ok">Ingreso</span></td><td><small>Contable</small></td></tr>
+                <tr><td>4.1.05</td><td>Inscripciones y matrículas</td><td><span class="chip ok">Ingreso</span></td><td><small>Pagos</small></td></tr>
+                <tr style="background:#F7F8FB"><td><b>5</b></td><td><b>GASTOS</b></td><td></td><td></td></tr>
+                <tr><td>5.1.01</td><td>Honorarios de profesores</td><td><span class="chip bad">Gasto</span></td><td><small>Liquidación</small></td></tr>
+                <tr><td>5.1.02</td><td>Alquiler de sede</td><td><span class="chip bad">Gasto</span></td><td><small>Contable</small></td></tr>
+                <tr><td>5.1.03</td><td>Servicios (luz, gas, internet)</td><td><span class="chip bad">Gasto</span></td><td><small>Contable</small></td></tr>
+                <tr><td>5.1.04</td><td>Compra de mercadería para reventa</td><td><span class="chip bad">Gasto</span></td><td><small>Stock · Contable</small></td></tr>
+                <tr><td>5.1.05</td><td>Insumos de limpieza</td><td><span class="chip bad">Gasto</span></td><td><small>Caja · Contable</small></td></tr>
+                <tr><td>5.1.06</td><td>Mantenimiento y equipamiento</td><td><span class="chip bad">Gasto</span></td><td><small>Contable</small></td></tr>
+                <tr><td>5.1.07</td><td>Comisiones Mercado Pago / posnet</td><td><span class="chip bad">Gasto</span></td><td><small>Automático</small></td></tr>
+                <tr><td>5.1.08</td><td>Impuestos y tasas</td><td><span class="chip bad">Gasto</span></td><td><small>Contable</small></td></tr>
+                <tr><td>5.1.09</td><td>Publicidad y marketing</td><td><span class="chip bad">Gasto</span></td><td><small>Contable</small></td></tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+          <div>
+            <div class="panel" style="margin-bottom:14px">
+              <h3>Agregar cuenta</h3>
+              <div class="sub">Solo Dirección o el Contador. Aparece al instante en los selectores de Caja, Pagos y Movimientos.</div>
+              <div class="field"><label>Nombre</label><input id="pc-nom" placeholder="Ej: Seguro de responsabilidad civil"></div>
+              <div class="grid2eq" style="gap:10px">
+                <div class="field"><label>Tipo</label><select id="pc-tipo"><option>Gasto</option><option>Ingreso</option><option>Disponibilidad (caja / banco)</option></select></div>
+                <div class="field"><label>Sede</label><select><option>Ambas</option><option>Centro</option><option>Norte</option></select></div>
+              </div>
+              <button class="btn" onclick="agregarCuenta()">Agregar al plan de cuentas</button>
+            </div>
+            <div class="panel">
+              <h3>Trabajar con el Contador</h3>
+              <div class="sub">Si el estudio ya tiene un plan de cuentas, se importa desde Excel y se mapea con los medios de pago del sistema.</div>
+              <button class="btn sec" style="width:100%" onclick="toast('<b>Plan de cuentas importado.</b> 31 cuentas leídas del Excel del Contador, 3 pendientes de mapear a un medio de pago.','📥')">Importar desde Excel</button>
+              <button class="btn sec" style="width:100%;margin-top:8px" onclick="toast('<b>Exportación lista.</b> Mayor por cuenta del mes en Excel, con el formato que usa el estudio contable.','📤')">Exportar mayor por cuenta</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOVIMIENTOS DIARIOS -->
+      <div class="tabc-body" id="tc-movs">
+        <div class="alertbar" style="background:#EEF1FF;color:#3B5BDB;align-items:flex-start">
+          <span>ℹ</span><span style="font-weight:500"><b>¿En qué se diferencia de la Caja?</b> La <b>Caja</b> es el efectivo físico de un turno en una sede: lo maneja recepción, se arquea y se cierra. <b>Movimientos diarios</b> es lo que pasa por bancos y Mercado Pago o lo que carga Administración fuera del turno: alquileres, servicios, proveedores, intereses, honorarios. Los dos se imputan al mismo plan de cuentas y alimentan los mismos informes — solo cambia quién lo carga y por dónde entra la plata.</span>
+        </div>
+        <div class="grid2eq">
+          <div class="panel">
+            <h3>Registrar movimiento</h3>
+            <div class="sub">Entradas y salidas que no pasan por la caja del turno</div>
+            <div class="grid2eq" style="gap:10px">
+              <div class="field"><label>Tipo</label><select id="mv-tipo" onchange="cargarConceptos('mv')"><option>Entrada</option><option>Salida</option></select></div>
+              <div class="field"><label>Sede</label><select id="mv-sede"><option>Centro</option><option>Norte</option><option>General</option></select></div>
+            </div>
+            <div class="grid2eq" style="gap:10px">
+              <div class="field"><label>Medio de pago</label><select id="mv-medio" onchange="sugerirCuenta('mv')"><option>Transferencia</option><option>Mercado Pago</option><option>Débito automático</option><option>Efectivo (caja fuerte)</option><option>Tarjeta (posnet)</option></select></div>
+              <div class="field"><label>Cuenta de origen / destino</label><select id="mv-cta"><option>Banco Galicia CA</option><option>Banco Nación CTE</option><option>Mercado Pago</option><option>Caja fuerte</option></select></div>
+            </div>
+            <div class="grid2eq" style="gap:10px">
+              <div class="field"><label>Concepto (cuenta contable)</label><select id="mv-conc"></select></div>
+              <div class="field"><label>Importe</label><input id="mv-imp" type="number" placeholder="$"></div>
+            </div>
+            <div class="field"><label>Detalle</label><input id="mv-det" placeholder="Ej: alquiler de salón — sábado 23"></div>
+            <div class="field"><label>Comprobante (opcional)</label><input type="file" style="padding:8px"></div>
+            <button class="btn" onclick="registrarMov()">Registrar movimiento</button>
+          </div>
+          <div class="panel">
+            <h3>Últimos movimientos</h3>
+            <div class="sub">Con cuenta contable, medio y cuenta de destino — listos para el mayor</div>
+            <div class="tablewrap">
+            <table style="min-width:520px">
+              <thead><tr><th>Fecha</th><th>Concepto</th><th>Medio</th><th>Cuenta</th><th class="num">Importe</th></tr></thead>
+              <tbody id="movs">
+                <tr><td>05/08</td><td class="wrap"><b>Alquiler de salón</b><br><small>sábado 2/8 · Centro</small></td><td>Transferencia</td><td><small>Galicia CA</small></td><td class="num" style="color:var(--good-t);font-weight:700">+ $ 180.000</td></tr>
+                <tr><td>04/08</td><td class="wrap"><b>Compra mercadería reventa</b><br><small>proteínas · Centro</small></td><td>Transferencia</td><td><small>Nación CTE</small></td><td class="num" style="color:var(--bad-t);font-weight:700">− $ 540.000</td></tr>
+                <tr><td>04/08</td><td class="wrap"><b>Servicios</b><br><small>Electricidad agosto · Norte</small></td><td>Débito automático</td><td><small>Galicia CA</small></td><td class="num" style="color:var(--bad-t);font-weight:700">− $ 218.400</td></tr>
+                <tr><td>03/08</td><td class="wrap"><b>Alquiler de sede</b><br><small>agosto · Norte</small></td><td>Transferencia</td><td><small>Nación CTE</small></td><td class="num" style="color:var(--bad-t);font-weight:700">− $ 1.450.000</td></tr>
+                <tr><td>01/08</td><td class="wrap"><b>Intereses y rendimientos</b><br><small>FCI julio · General</small></td><td>Transferencia</td><td><small>Galicia CA</small></td><td class="num" style="color:var(--good-t);font-weight:700">+ $ 95.400</td></tr>
+                <tr><td>01/08</td><td class="wrap"><b>Honorarios de profesores</b><br><small>liquidación ciclo julio · General</small></td><td>Transferencia</td><td><small>Galicia CA</small></td><td class="num" style="color:var(--bad-t);font-weight:700">− $ 2.184.000</td></tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+        </div>
+        <div class="grid2eq" style="margin-top:14px">
+          <div class="panel">
+            <h3>Transferencias entre cuentas</h3>
+            <div class="sub">Mover plata de una cuenta de disponibilidad a otra · <b>no es ingreso ni gasto</b>: no toca el resultado, solo cambia dónde está el dinero</div>
+            <div class="field"><label>Tipo</label><select id="tr-tipo" onchange="tipoTransfer()"><option>Depósito de caja fuerte en banco</option><option>Retiro de caja a caja fuerte</option><option>Acreditación de Mercado Pago</option><option>Entre bancos</option><option>Extracción de banco a caja fuerte</option></select></div>
+            <div class="grid2eq" style="gap:10px">
+              <div class="field"><label>Cuenta origen</label><select id="tr-ori"><option>Caja fuerte</option><option>Caja Centro</option><option>Caja Norte</option><option>Banco Galicia CA</option><option>Banco Nación CTE</option><option>Mercado Pago</option></select></div>
+              <div class="field"><label>Cuenta destino</label><select id="tr-des"><option>Banco Galicia CA</option><option>Banco Nación CTE</option><option>Caja fuerte</option><option>Caja Centro</option><option>Caja Norte</option></select></div>
+            </div>
+            <div class="grid2eq" style="gap:10px">
+              <div class="field"><label>Importe</label><input id="tr-imp" type="number" placeholder="$"></div>
+              <div class="field"><label>Comprobante</label><input id="tr-det" placeholder="Nº de depósito, referencia…"></div>
+            </div>
+            <button class="btn" onclick="registrarTransfer()">Registrar transferencia</button>
+            <ul class="feed" id="transfers" style="margin-top:14px">
+              <li><span class="h" style="flex:0 0 40px">05/08</span><span class="wrap">Caja fuerte → Galicia CA · depósito nº 4471</span><span class="sede" style="font-weight:700;color:var(--ink)">$ 3.500.000</span></li>
+              <li><span class="h" style="flex:0 0 40px">05/08</span><span class="wrap">Mercado Pago → Galicia CA · liquidación del 22/07</span><span class="sede" style="font-weight:700;color:var(--ink)">$ 598.444</span></li>
+              <li><span class="h" style="flex:0 0 40px">04/08</span><span class="wrap">Caja Centro → Caja fuerte · cierre turno tarde · Rocío</span><span class="sede" style="font-weight:700;color:var(--ink)">$ 391.200</span></li>
+              <li><span class="h" style="flex:0 0 40px">04/08</span><span class="wrap">Galicia CA → Nación CTE · para pagar alquiler Norte</span><span class="sede" style="font-weight:700;color:var(--ink)">$ 1.450.000</span></li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Períodos contables</h3>
+            <div class="sub">Cerrar un mes bloquea la carga y edición de movimientos de ese período · solo Dirección puede reabrirlo, y queda registrado</div>
+            <div class="tablewrap">
+            <table class="compact">
+              <thead><tr><th>Período</th><th>Estado</th><th>Cerrado por</th><th></th></tr></thead>
+              <tbody>
+                <tr id="per-ago"><td><b>Agosto 2026</b></td><td><span class="chip ok">Abierto</span></td><td>—</td><td><button class="btn sm" onclick="cerrarPeriodo(this)">Cerrar agosto</button></td></tr>
+                <tr><td><b>Julio 2026</b></td><td><span class="chip" style="background:var(--bg);color:var(--muted)">Cerrado</span></td><td>Marcos · 02/08 18:20</td><td><button class="btn sec sm" onclick="toast('<b>Julio reabierto.</b> Queda asentado en el registro de actividad con tu usuario. Cerralo de nuevo cuando termines.','🔓')">Reabrir</button></td></tr>
+                <tr><td><b>Junio 2026</b></td><td><span class="chip" style="background:var(--bg);color:var(--muted)">Cerrado</span></td><td>Marcos · 01/07 19:05</td><td><button class="btn sec sm" onclick="toast('<b>Junio reabierto.</b> Queda asentado en el registro de actividad.','🔓')">Reabrir</button></td></tr>
+                <tr><td><b>Mayo 2026</b></td><td><span class="chip" style="background:var(--bg);color:var(--muted)">Cerrado</span></td><td>Claudia · 02/06 17:40</td><td></td></tr>
+              </tbody>
+            </table>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:10px">Antes de cerrar, el sistema avisa si hay cajas sin arquear, liquidaciones de MP pendientes o movimientos sin cuenta asignada.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INFORMES -->
+      <div class="tabc-body" id="tc-informes">
+        <div class="panel" style="margin-bottom:14px">
+          <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+            <div class="field" style="margin:0;flex:1.4;min-width:200px"><label>Informe</label>
+              <select id="inf-sel" onchange="cambiarInforme()">
+                <option value="resultado">Resultado del ejercicio (P&amp;L)</option>
+                <option value="cashflow">Cashflow mensual</option>
+                <option value="cuentas">Ingresos y gastos por cuenta</option>
+                <option value="sedes">Comparativo por sede</option>
+              </select></div>
+            <div class="field" style="margin:0;flex:1;min-width:150px"><label>Período</label><select><option>Agosto 2026 (en curso)</option><option>Julio 2026</option><option>Junio 2026</option><option>Acumulado 2026</option><option>Personalizado…</option></select></div>
+            <div class="field" style="margin:0;flex:1;min-width:120px"><label>Sede</label><select><option>Ambas</option><option>Centro</option><option>Norte</option></select></div>
+            <button class="btn sm" style="height:41px" onclick="toast('<b>Informe exportado.</b> PDF para Dirección y Excel con el detalle por cuenta para el Contador.','📤')">Exportar PDF / Excel</button>
+          </div>
+        </div>
+
+        <div class="inf act" id="inf-resultado">
+          <div class="grid2">
+            <div class="panel">
+              <h3>Resultado del ejercicio — agosto 2026</h3>
+              <div class="sub">Ambas sedes · comparado con julio · se arma solo desde las cuentas imputadas en Pagos, Caja, Stock y Movimientos</div>
+              <div class="tablewrap">
+              <table>
+                <thead><tr><th>Cuenta</th><th class="num">Agosto</th><th class="num">Julio</th><th class="num">Var.</th></tr></thead>
+                <tbody>
+                  <tr style="background:#F7F8FB"><td><b>INGRESOS</b></td><td class="num"><b>$ 19.128.400</b></td><td class="num"><b>$ 17.212.900</b></td><td class="num" style="color:var(--good-t)">+11,1%</td></tr>
+                  <tr><td>Cuotas de socios</td><td class="num">$ 16.940.000</td><td class="num">$ 15.380.000</td><td class="num" style="color:var(--good-t)">+10,1%</td></tr>
+                  <tr><td>Venta de productos</td><td class="num">$ 1.612.000</td><td class="num">$ 1.298.000</td><td class="num" style="color:var(--good-t)">+24,2%</td></tr>
+                  <tr><td>Alquiler de salón</td><td class="num">$ 360.000</td><td class="num">$ 420.000</td><td class="num" style="color:var(--bad-t)">−14,3%</td></tr>
+                  <tr><td>Inscripciones y matrículas</td><td class="num">$ 121.000</td><td class="num">$ 84.000</td><td class="num" style="color:var(--good-t)">+44,0%</td></tr>
+                  <tr><td>Intereses y rendimientos</td><td class="num">$ 95.400</td><td class="num">$ 30.900</td><td class="num" style="color:var(--good-t)">+208%</td></tr>
+                  <tr style="background:#F7F8FB"><td><b>GASTOS</b></td><td class="num"><b>$ 6.412.300</b></td><td class="num"><b>$ 6.088.700</b></td><td class="num" style="color:var(--bad-t)">+5,3%</td></tr>
+                  <tr><td>Honorarios de profesores</td><td class="num">$ 2.184.000</td><td class="num">$ 2.091.000</td><td class="num">+4,4%</td></tr>
+                  <tr><td>Alquiler de sede</td><td class="num">$ 1.450.000</td><td class="num">$ 1.450.000</td><td class="num">0%</td></tr>
+                  <tr><td>Compra de mercadería para reventa</td><td class="num">$ 1.104.000</td><td class="num">$ 960.000</td><td class="num">+15,0%</td></tr>
+                  <tr><td>Servicios</td><td class="num">$ 612.300</td><td class="num">$ 574.200</td><td class="num">+6,6%</td></tr>
+                  <tr><td>Comisiones MP / posnet</td><td class="num">$ 398.000</td><td class="num">$ 361.500</td><td class="num">+10,1%</td></tr>
+                  <tr><td>Impuestos y tasas</td><td class="num">$ 342.000</td><td class="num">$ 342.000</td><td class="num">0%</td></tr>
+                  <tr><td>Insumos y mantenimiento</td><td class="num">$ 322.000</td><td class="num">$ 310.000</td><td class="num">+3,9%</td></tr>
+                  <tr style="background:var(--good-b)"><td><b>RESULTADO DEL MES</b></td><td class="num"><b style="color:var(--good-t)">$ 12.716.100</b></td><td class="num"><b>$ 11.124.200</b></td><td class="num" style="color:var(--good-t)"><b>+14,3%</b></td></tr>
+                  <tr><td><small>Margen sobre ingresos</small></td><td class="num"><small>66,5%</small></td><td class="num"><small>64,6%</small></td><td class="num"><small>+1,9 pp</small></td></tr>
+                </tbody>
+              </table>
+              </div>
+            </div>
+            <div>
+              <div class="panel" style="margin-bottom:14px">
+                <h3>Resultado mensual</h3>
+                <div class="sub">Ingresos vs. gastos — últimos 6 meses, en millones</div>
+                <div class="chart" id="ch-resultado"></div>
+              </div>
+              <div class="panel">
+                <h3>Composición de gastos</h3>
+                <div class="sub">Agosto · qué se lleva cada cuenta, en millones</div>
+                <div class="chart" id="ch-gastos"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="inf" id="inf-cashflow">
+          <div class="grid2">
+            <div class="panel">
+              <h3>Cashflow — flujo de fondos</h3>
+              <div class="sub">Lo cobrado y pagado efectivamente, mes a mes · proyección de los próximos 2 meses según suscripciones activas y gastos fijos</div>
+              <div class="tablewrap">
+              <table style="min-width:560px">
+                <thead><tr><th>Concepto</th><th class="num">Jun</th><th class="num">Jul</th><th class="num">Ago</th><th class="num" style="color:var(--muted)">Sep (proy.)</th><th class="num" style="color:var(--muted)">Oct (proy.)</th></tr></thead>
+                <tbody>
+                  <tr><td><b>Saldo inicial</b></td><td class="num">$ 9,8M</td><td class="num">$ 12,1M</td><td class="num">$ 16,4M</td><td class="num" style="color:var(--muted)">$ 19,5M</td><td class="num" style="color:var(--muted)">$ 24,1M</td></tr>
+                  <tr style="background:#F7F8FB"><td><b>Cobros</b></td><td class="num"><b>$ 16,4M</b></td><td class="num"><b>$ 17,2M</b></td><td class="num"><b>$ 19,1M</b></td><td class="num" style="color:var(--muted)">$ 18,6M</td><td class="num" style="color:var(--muted)">$ 18,9M</td></tr>
+                  <tr><td>Efectivo</td><td class="num">$ 6,1M</td><td class="num">$ 6,4M</td><td class="num">$ 6,9M</td><td class="num" style="color:var(--muted)">$ 6,7M</td><td class="num" style="color:var(--muted)">$ 6,8M</td></tr>
+                  <tr><td>Transferencias y débito</td><td class="num">$ 7,3M</td><td class="num">$ 7,6M</td><td class="num">$ 8,6M</td><td class="num" style="color:var(--muted)">$ 8,4M</td><td class="num" style="color:var(--muted)">$ 8,5M</td></tr>
+                  <tr><td>Mercado Pago (acreditado)</td><td class="num">$ 3,0M</td><td class="num">$ 3,2M</td><td class="num">$ 3,6M</td><td class="num" style="color:var(--muted)">$ 3,5M</td><td class="num" style="color:var(--muted)">$ 3,6M</td></tr>
+                  <tr style="background:#F7F8FB"><td><b>Pagos</b></td><td class="num"><b>$ 14,1M</b></td><td class="num"><b>$ 12,9M</b></td><td class="num"><b>$ 16,0M</b></td><td class="num" style="color:var(--muted)">$ 14,0M</td><td class="num" style="color:var(--muted)">$ 13,8M</td></tr>
+                  <tr><td>Honorarios de profesores</td><td class="num">$ 2,0M</td><td class="num">$ 2,1M</td><td class="num">$ 2,2M</td><td class="num" style="color:var(--muted)">$ 2,2M</td><td class="num" style="color:var(--muted)">$ 2,2M</td></tr>
+                  <tr><td>Alquileres y servicios</td><td class="num">$ 2,0M</td><td class="num">$ 2,0M</td><td class="num">$ 2,1M</td><td class="num" style="color:var(--muted)">$ 2,1M</td><td class="num" style="color:var(--muted)">$ 2,1M</td></tr>
+                  <tr><td>Proveedores e insumos</td><td class="num">$ 1,3M</td><td class="num">$ 1,3M</td><td class="num">$ 1,4M</td><td class="num" style="color:var(--muted)">$ 1,2M</td><td class="num" style="color:var(--muted)">$ 1,2M</td></tr>
+                  <tr><td>Impuestos y comisiones</td><td class="num">$ 0,7M</td><td class="num">$ 0,7M</td><td class="num">$ 0,7M</td><td class="num" style="color:var(--muted)">$ 0,7M</td><td class="num" style="color:var(--muted)">$ 0,7M</td></tr>
+                  <tr><td>Inversiones / retiros de socios</td><td class="num">$ 8,1M</td><td class="num">$ 6,8M</td><td class="num">$ 9,6M</td><td class="num" style="color:var(--muted)">$ 7,8M</td><td class="num" style="color:var(--muted)">$ 7,6M</td></tr>
+                  <tr style="background:var(--good-b)"><td><b>Flujo neto del mes</b></td><td class="num"><b style="color:var(--good-t)">+ $ 2,3M</b></td><td class="num"><b style="color:var(--good-t)">+ $ 4,3M</b></td><td class="num"><b style="color:var(--good-t)">+ $ 3,1M</b></td><td class="num" style="color:var(--muted)">+ $ 4,6M</td><td class="num" style="color:var(--muted)">+ $ 5,1M</td></tr>
+                  <tr><td><b>Saldo final</b></td><td class="num"><b>$ 12,1M</b></td><td class="num"><b>$ 16,4M</b></td><td class="num"><b>$ 19,5M</b></td><td class="num" style="color:var(--muted)"><b>$ 24,1M</b></td><td class="num" style="color:var(--muted)"><b>$ 29,2M</b></td></tr>
+                </tbody>
+              </table>
+              </div>
+            </div>
+            <div>
+              <div class="panel" style="margin-bottom:14px">
+                <h3>Flujo neto mensual</h3>
+                <div class="sub">Cobros − pagos, en millones · proyección en gris</div>
+                <div class="chart" id="ch-cashflow"></div>
+              </div>
+              <div class="panel">
+                <h3>Cobros por medio de pago</h3>
+                <div class="sub">Agosto · cómo entra la plata, en millones</div>
+                <div class="chart" id="ch-medios"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="inf" id="inf-cuentas">
+          <div class="grid2eq">
+            <div class="panel">
+              <h3>Mayor de ingresos — agosto</h3>
+              <div class="sub">Cada cuenta con sus movimientos · clic en una fila para ver el detalle</div>
+              <div class="tablewrap">
+              <table>
+                <thead><tr><th>Cuenta</th><th class="num">Mov.</th><th class="num">Importe</th><th class="num">% del total</th></tr></thead>
+                <tbody>
+                  <tr onclick="toast('<b>4.1.01 Cuotas de socios</b> — 412 movimientos en agosto. Se abre el detalle con socio, plan, medio de pago, cuenta y sede.','🔎')" style="cursor:pointer"><td>4.1.01 Cuotas de socios</td><td class="num">412</td><td class="num">$ 16.940.000</td><td class="num">88,6%</td></tr>
+                  <tr onclick="toast('<b>4.1.02 Venta de productos</b> — 187 tickets de mostrador con su detalle.','🔎')" style="cursor:pointer"><td>4.1.02 Venta de productos</td><td class="num">187</td><td class="num">$ 1.612.000</td><td class="num">8,4%</td></tr>
+                  <tr onclick="toast('<b>4.1.03 Alquiler de salón</b> — 2 alquileres en agosto.','🔎')" style="cursor:pointer"><td>4.1.03 Alquiler de salón</td><td class="num">2</td><td class="num">$ 360.000</td><td class="num">1,9%</td></tr>
+                  <tr onclick="toast('<b>4.1.05 Inscripciones</b> — 11 altas con matrícula.','🔎')" style="cursor:pointer"><td>4.1.05 Inscripciones y matrículas</td><td class="num">11</td><td class="num">$ 121.000</td><td class="num">0,6%</td></tr>
+                  <tr onclick="toast('<b>4.1.04 Intereses</b> — 1 movimiento (FCI).','🔎')" style="cursor:pointer"><td>4.1.04 Intereses y rendimientos</td><td class="num">1</td><td class="num">$ 95.400</td><td class="num">0,5%</td></tr>
+                  <tr style="background:#F7F8FB"><td><b>Total ingresos</b></td><td class="num"><b>613</b></td><td class="num"><b>$ 19.128.400</b></td><td class="num"><b>100%</b></td></tr>
+                </tbody>
+              </table>
+              </div>
+            </div>
+            <div class="panel">
+              <h3>Mayor de gastos — agosto</h3>
+              <div class="sub">Con comprobante adjunto cuando lo hay</div>
+              <div class="tablewrap">
+              <table>
+                <thead><tr><th>Cuenta</th><th class="num">Mov.</th><th class="num">Importe</th><th class="num">% del total</th></tr></thead>
+                <tbody>
+                  <tr><td>5.1.01 Honorarios de profesores</td><td class="num">14</td><td class="num">$ 2.184.000</td><td class="num">34,1%</td></tr>
+                  <tr><td>5.1.02 Alquiler de sede</td><td class="num">2</td><td class="num">$ 1.450.000</td><td class="num">22,6%</td></tr>
+                  <tr><td>5.1.04 Mercadería para reventa</td><td class="num">6</td><td class="num">$ 1.104.000</td><td class="num">17,2%</td></tr>
+                  <tr><td>5.1.03 Servicios</td><td class="num">7</td><td class="num">$ 612.300</td><td class="num">9,5%</td></tr>
+                  <tr><td>5.1.07 Comisiones MP / posnet</td><td class="num">31</td><td class="num">$ 398.000</td><td class="num">6,2%</td></tr>
+                  <tr><td>5.1.08 Impuestos y tasas</td><td class="num">3</td><td class="num">$ 342.000</td><td class="num">5,3%</td></tr>
+                  <tr><td>5.1.05 Insumos de limpieza</td><td class="num">9</td><td class="num">$ 186.000</td><td class="num">2,9%</td></tr>
+                  <tr><td>5.1.06 Mantenimiento y equipamiento</td><td class="num">2</td><td class="num">$ 136.000</td><td class="num">2,1%</td></tr>
+                  <tr style="background:#F7F8FB"><td><b>Total gastos</b></td><td class="num"><b>74</b></td><td class="num"><b>$ 6.412.300</b></td><td class="num"><b>100%</b></td></tr>
+                </tbody>
+              </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="inf" id="inf-sedes">
+          <div class="grid2">
+            <div class="panel">
+              <h3>Comparativo por sede — agosto</h3>
+              <div class="sub">Cada sede como unidad de negocio · los gastos generales se prorratean por cantidad de socios</div>
+              <div class="tablewrap">
+              <table>
+                <thead><tr><th>Concepto</th><th class="num">Centro</th><th class="num">Norte</th><th class="num">Total</th></tr></thead>
+                <tbody>
+                  <tr><td>Socios activos</td><td class="num">293</td><td class="num">219</td><td class="num">512</td></tr>
+                  <tr><td>Ingresos</td><td class="num">$ 12.418.600</td><td class="num">$ 6.709.800</td><td class="num"><b>$ 19.128.400</b></td></tr>
+                  <tr><td>Gastos directos</td><td class="num">$ 3.104.200</td><td class="num">$ 2.611.700</td><td class="num">$ 5.715.900</td></tr>
+                  <tr><td>Gastos generales prorrateados</td><td class="num">$ 398.500</td><td class="num">$ 297.900</td><td class="num">$ 696.400</td></tr>
+                  <tr style="background:var(--good-b)"><td><b>Resultado</b></td><td class="num"><b style="color:var(--good-t)">$ 8.915.900</b></td><td class="num"><b style="color:var(--good-t)">$ 3.800.200</b></td><td class="num"><b style="color:var(--good-t)">$ 12.716.100</b></td></tr>
+                  <tr><td>Margen</td><td class="num">71,8%</td><td class="num">56,6%</td><td class="num">66,5%</td></tr>
+                  <tr><td>Ingreso promedio por socio</td><td class="num">$ 42.384</td><td class="num">$ 30.638</td><td class="num">$ 37.360</td></tr>
+                  <tr><td>Costo promedio por socio</td><td class="num">$ 11.955</td><td class="num">$ 13.286</td><td class="num">$ 12.524</td></tr>
+                </tbody>
+              </table>
+              </div>
+            </div>
+            <div class="panel">
+              <h3>Resultado por sede</h3>
+              <div class="sub">Últimos 6 meses, en millones</div>
+              <div class="chart" id="ch-sedes-res"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HONORARIOS -->
+      <div class="tabc-body" id="tc-honorarios">
+        <div class="alertbar" style="background:#EEF1FF;color:#3B5BDB;align-items:flex-start">
+          <span>ℹ</span><span style="font-weight:500"><b>Cómo se arma la liquidación.</b> Dirección carga la <b>grilla de horarios</b> de cada profesor. El profesor <b>marca el presente</b> desde su usuario al inicio de cada clase (o recepción lo hace por él). A fin de ciclo, el sistema cruza horarios × presentes y aplica el <b>valor hora, comisiones y descuentos</b> configurados por profesor. <b>La cuenta del profesor se crea en Usuarios y roles con el rol Profesor</b>, igual que cualquier usuario: ahí se cargan sus disciplinas, valor hora y comisión. <a href="#" onclick="irUsuarios(event)" style="color:inherit;font-weight:700;text-decoration:underline">Crear un usuario de profesor →</a></span>
+        </div>
+        <div class="panel" style="margin-bottom:14px">
+            <h3>Grilla de horarios — semana en curso</h3>
+            <div class="sub">La carga Dirección desde acá · define qué clases dicta cada profesor, en qué sede y a qué hora · es la base de la liquidación y de las reservas de socios</div>
+            <div class="tablewrap">
+            <table style="min-width:600px">
+              <thead><tr><th>Horario</th><th>Lunes</th><th>Martes</th><th>Miércoles</th><th>Jueves</th><th>Viernes</th></tr></thead>
+              <tbody>
+                <tr><td><b>18:00</b></td><td class="wrap"><small><b>Boxeo</b> · Norte<br>G. Ríos</small></td><td class="wrap"><small><b>BJJ</b> · Centro<br>E. Duarte</small></td><td class="wrap"><small><b>Boxeo</b> · Norte<br>G. Ríos</small></td><td class="wrap"><small><b>BJJ</b> · Centro<br>E. Duarte</small></td><td class="wrap"><small><b>Muay Thai</b> · Centro<br>A. Soto</small></td></tr>
+                <tr><td><b>19:00</b></td><td class="wrap"><small><b>Kickboxing</b> · Centro<br>G. Ríos</small></td><td class="wrap"><small><b>Muay Thai</b> · Centro<br>A. Soto</small></td><td class="wrap"><small><b>Kickboxing</b> · Centro<br>G. Ríos</small></td><td class="wrap"><small><b>Muay Thai</b> · Centro<br>A. Soto</small></td><td class="wrap"><small><b>Kickboxing</b> · Centro<br>G. Ríos</small></td></tr>
+                <tr><td><b>20:00</b></td><td class="wrap"><small><b>BJJ</b> · Centro<br>E. Duarte</small></td><td class="wrap"><small><b>Boxeo</b> · Norte<br>G. Ríos</small></td><td class="wrap"><small><b>BJJ</b> · Centro<br>E. Duarte</small></td><td class="wrap"><small><b>Boxeo</b> · Norte<br><span style="color:var(--warn-t)">Reemplazo: A. Soto</span></small></td><td class="wrap"><small><b>BJJ</b> · Centro<br>E. Duarte</small></td></tr>
+                <tr><td><b>21:00</b></td><td class="wrap"><small><b>MMA</b> · Norte<br>G. Ríos</small></td><td class="wrap"><small>—</small></td><td class="wrap"><small><b>MMA</b> · Norte<br>G. Ríos</small></td><td class="wrap"><small>—</small></td><td class="wrap"><small><b>Muay Thai</b> · Norte<br><span class="cel-susp">Suspendida · no se liquida</span></small></td></tr>
+              </tbody>
+            </table>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+              <button class="btn sm" onclick="toast('<b>Nueva clase en la grilla.</b> Se elige disciplina, sede, día, horario y profesor titular. Queda disponible para que el profesor marque presente y para reservas de socios.','📅')">+ Agregar clase a la grilla</button>
+              <button class="btn sec sm" onclick="toast('<b>Reemplazo cargado.</b> Ayelén Soto cubre Boxeo del jueves 20:00 por Gonzalo Ríos. La clase se liquida al reemplazante y se descuenta al titular.','🔁')">Cargar un reemplazo</button>
+              <button class="btn sec sm" onclick="toast('<b>Clase suspendida.</b> No se liquida ni cuenta como falta. Se avisó por la app a los 14 socios con reserva.','⛔')">Suspender una clase</button>
+            </div>
+        </div>
+        <div class="grid2eq">
+            <div class="panel" style="background:radial-gradient(420px 240px at 82% -10%,rgba(76,110,245,.4),transparent 65%),linear-gradient(150deg,#0B0D17,#151A30);border:none;color:#fff">
+              <div style="font-size:10.5px;letter-spacing:3px;color:#9AA3AD;text-transform:uppercase;margin-bottom:6px">Vista del profesor · usuario Gonzalo Ríos</div>
+              <h3 style="color:#fff">Marcar presente</h3>
+              <div class="sub" style="color:#9AA3AD">Solo ve sus clases de hoy · no puede marcar clases futuras ni de otro profesor</div>
+              <div style="background:rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+                <div><b>Kickboxing · 19:00</b><br><small style="color:#9AA3AD">Centro · hoy</small></div>
+                <button class="btn sm" id="btn-pres" onclick="marcarPresente(this)">Presente ✓</button>
+              </div>
+              <div style="background:rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+                <div><b>MMA · 21:00</b><br><small style="color:#9AA3AD">Norte · hoy</small></div>
+                <span style="font-size:11.5px;color:#9AA3AD">se habilita 20:45</span>
+              </div>
+              <div style="background:rgba(255,255,255,.08);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:12.5px"><b>Mi ciclo de agosto:</b> 42 presentes de 44 clases · 2 reemplazos hechos · 1 falta cubierta <span style="color:#9AA3AD">· sin importes: los valores los ve solo Dirección</span></div>
+              <div style="font-size:11.5px;color:#9AA3AD;margin-top:8px">También puede acercar su QR al lector de la sede, igual que un socio. Recepción puede marcar por él, con motivo (ej: se olvidó el celular). Si a los 15 minutos de empezada la clase no marcó, le llega un recordatorio.</div>
+            </div>
+            <div class="panel">
+              <h3>Parámetros de liquidación</h3>
+              <div class="sub">Se cargan al crear el usuario del profesor (Usuarios y roles) y Dirección los edita desde acá · el profesor no los ve</div>
+              <div class="tablewrap">
+              <table class="compact">
+                <thead><tr><th>Profesor</th><th class="num">Valor hora</th><th>Comisión</th><th>Desc.</th></tr></thead>
+                <tbody>
+                  <tr><td><b>G. Ríos</b></td><td class="num">$ 18.000</td><td class="wrap"><small>5% s/ cuotas de sus alumnos</small></td><td class="wrap"><small>—</small></td></tr>
+                  <tr><td><b>E. Duarte</b></td><td class="num">$ 20.000</td><td class="wrap"><small>—</small></td><td class="wrap"><small>Adelanto $ 150.000</small></td></tr>
+                  <tr><td><b>A. Soto</b></td><td class="num">$ 16.500</td><td class="wrap"><small>3% s/ cuotas de sus alumnos</small></td><td class="wrap"><small>—</small></td></tr>
+                </tbody>
+              </table>
+              </div>
+              <button class="btn sec sm" style="margin-top:10px" onclick="toast('<b>Parámetros editables por profesor:</b> valor hora o valor por clase, bonos por cantidad de clases, comisión sobre cuotas de sus alumnos, descuentos fijos y adelantos.','⚙️')">Editar parámetros</button>
+            </div>
+        </div>
+
+        <div class="grid2" style="margin-top:14px">
+          <div class="panel">
+            <h3>Alumnos por profesor — base de la comisión</h3>
+            <div class="sub">Un alumno cuenta para el profesor de la disciplina y sede en la que está inscripto · con Pase Libre, para el profesor de la clase a la que más asistió en el ciclo</div>
+            <div class="tablewrap">
+            <table>
+              <thead><tr><th>Profesor</th><th>Disciplina · sede</th><th class="num">Alumnos activos</th><th class="num">Cuotas cobradas (ciclo)</th><th class="num">%</th><th class="num">Comisión</th></tr></thead>
+              <tbody>
+                <tr><td><b>G. Ríos</b></td><td class="wrap"><small>Boxeo Norte · Kickboxing Centro · MMA Norte</small></td><td class="num">78</td><td class="num">$ 1.926.000</td><td class="num">5%</td><td class="num" style="color:var(--good-t)"><b>$ 96.300</b></td></tr>
+                <tr><td><b>E. Duarte</b></td><td class="wrap"><small>BJJ Centro</small></td><td class="num">41</td><td class="num">$ 1.148.000</td><td class="num">—</td><td class="num">—</td></tr>
+                <tr><td><b>A. Soto</b></td><td class="wrap"><small>Muay Thai Centro y Norte</small></td><td class="num">34</td><td class="num">$ 1.373.400</td><td class="num">3%</td><td class="num" style="color:var(--good-t)"><b>$ 41.200</b></td></tr>
+              </tbody>
+            </table>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:10px">Solo cuentan cuotas <b>efectivamente cobradas</b> dentro del ciclo. Las anulaciones se descuentan. Clic en un profesor abre la lista de alumnos con cada cuota.</div>
+          </div>
+          <div class="panel">
+            <h3>Feriados y suspensiones</h3>
+            <div class="sub">No se liquidan ni cuentan como falta · los socios reciben aviso por la app</div>
+            <ul class="feed">
+              <li><span class="h" style="flex:0 0 40px">17/08</span><span class="wrap">Feriado · Paso a la Inmortalidad del Gral. San Martín · todas las clases</span><span class="sede">ambas</span></li>
+              <li><span class="h" style="flex:0 0 40px">22/08</span><span class="wrap">Muay Thai 21:00 · suspendida por A. Soto (viaje) · 14 socios avisados</span><span class="sede">Norte</span></li>
+              <li><span class="h" style="flex:0 0 40px">08/08</span><span class="wrap">BJJ 20:00 · suspendida por Dirección · tatami en reparación</span><span class="sede">Centro</span></li>
+            </ul>
+            <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+              <button class="btn sec sm" onclick="toast('<b>Feriado cargado.</b> Las clases de ese día no se liquidan y las reservas se cancelan con aviso a los socios.','📅')">Cargar feriado</button>
+              <button class="btn sec sm" onclick="toast('<b>Calendario de feriados nacionales importado</b> para lo que queda del año.','📅')">Importar feriados del año</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px">
+          <h3>Liquidación del ciclo — 1 al 31 de agosto</h3>
+          <div class="sub">Se calcula sola con la grilla × presentes marcados · el ciclo cierra el último día hábil · al cerrarla impacta como gasto en <b>5.1.01 Honorarios de profesores</b></div>
+          <div class="tablewrap">
+          <table style="min-width:820px">
+            <thead><tr><th>Profesor</th><th class="num">Clases grilla</th><th class="num">Presentes</th><th class="num">Reemplazos +/−</th><th class="num">Horas × valor</th><th class="num">Comisión</th><th class="num">Descuentos</th><th class="num">A liquidar</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td><b>Gonzalo Ríos</b><br><small>Boxeo · Kick · MMA</small></td><td class="num">44</td><td class="num">42</td><td class="num">+2 / −1</td><td class="num">43 × $ 18.000 = $ 774.000</td><td class="num" style="color:var(--good-t)">+ $ 96.300</td><td class="num">—</td><td class="num"><b>$ 870.300</b></td><td><span class="chip ok">Ciclo al día</span></td></tr>
+              <tr><td><b>Emiliano Duarte</b><br><small>BJJ</small></td><td class="num">40</td><td class="num">38</td><td class="num">0 / −2</td><td class="num">38 × $ 20.000 = $ 760.000</td><td class="num">—</td><td class="num" style="color:var(--bad-t)">− $ 150.000</td><td class="num"><b>$ 610.000</b></td><td><span class="chip warn">2 faltas sin reemplazo</span></td></tr>
+              <tr><td><b>Ayelén Soto</b><br><small>Muay Thai</small></td><td class="num">26</td><td class="num">26</td><td class="num">+3 / 0</td><td class="num">29 × $ 16.500 = $ 478.500</td><td class="num" style="color:var(--good-t)">+ $ 41.200</td><td class="num">—</td><td class="num"><b>$ 519.700</b></td><td><span class="chip ok">Ciclo al día</span></td></tr>
+              <tr style="background:#F7F8FB"><td><b>Total del ciclo</b></td><td class="num">110</td><td class="num">106</td><td class="num"></td><td class="num"><b>$ 2.012.500</b></td><td class="num"><b>$ 137.500</b></td><td class="num"><b>− $ 150.000</b></td><td class="num"><b style="color:var(--good-t)">$ 2.000.000</b></td><td></td></tr>
+            </tbody>
+          </table>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap">
+            <button class="btn sm" onclick="toast('<b>Liquidación cerrada.</b> Recibos generados por profesor, gasto imputado a 5.1.01 y pago programado desde Banco Galicia CA.','🧾')">Cerrar liquidación del ciclo</button>
+            <button class="btn sec sm" onclick="toast('<b>Detalle por profesor.</b> Clase por clase: fecha, horario, sede, quién marcó el presente, y si fue titular o reemplazante.','🔎')">Ver detalle clase por clase</button>
+            <span style="font-size:12px;color:var(--muted)">Ciclo configurable: mensual, quincenal o por fechas.</span>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px">
+          <h3>Ciclos cerrados</h3>
+          <div class="sub">Historial de liquidaciones · cada una con su recibo por profesor y el gasto ya imputado en Contable</div>
+          <div class="tablewrap">
+          <table>
+            <thead><tr><th>Ciclo</th><th class="num">Profesores</th><th class="num">Clases dictadas</th><th class="num">Total liquidado</th><th>Pagado</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><b>Julio 2026</b></td><td class="num">3</td><td class="num">109</td><td class="num"><b>$ 2.184.000</b></td><td>01/08 · Galicia CA</td><td><span class="chip ok">Cerrado y pagado</span></td><td><button class="btn sec sm" onclick="toast('<b>Recibos de julio.</b> Un PDF por profesor con clases, reemplazos, comisión y descuentos, firmado digitalmente por Dirección.','🧾')">Recibos PDF</button></td></tr>
+              <tr><td><b>Junio 2026</b></td><td class="num">3</td><td class="num">104</td><td class="num"><b>$ 2.091.000</b></td><td>01/07 · Galicia CA</td><td><span class="chip ok">Cerrado y pagado</span></td><td><button class="btn sec sm" onclick="toast('<b>Recibos de junio</b> listos para descargar.','🧾')">Recibos PDF</button></td></tr>
+              <tr><td><b>Mayo 2026</b></td><td class="num">3</td><td class="num">101</td><td class="num"><b>$ 2.040.000</b></td><td>02/06 · Galicia CA</td><td><span class="chip ok">Cerrado y pagado</span></td><td><button class="btn sec sm" onclick="toast('<b>Recibos de mayo</b> listos para descargar.','🧾')">Recibos PDF</button></td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STOCK -->
+    <section id="s-stock">
+      <div class="alertbar">⚠ 3 productos bajo el mínimo en Norte — sugerencia: transferir desde Centro</div>
+      <div class="tabs">
+        <button class="act" onclick="tab(this,'inv')">Inventario</button>
+        <button onclick="tab(this,'venta')">Venta rápida</button>
+        <button onclick="tab(this,'compras')">Compras a proveedores</button>
+      </div>
+      <div class="tab-body act" id="tb-inv">
+        <div class="panel">
+          <div class="tablewrap">
+          <table>
+            <thead><tr><th>Producto</th><th>Categoría</th><th>Sede</th><th>Stock</th><th>Mínimo</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><b>Guantes boxeo 12 oz</b></td><td>Equipamiento</td><td>Centro</td><td>14</td><td>5</td><td><span class="chip ok">OK</span></td><td><button class="btn sec sm">Transferir</button></td></tr>
+              <tr><td><b>Guantes boxeo 12 oz</b></td><td>Equipamiento</td><td>Norte</td><td>2</td><td>5</td><td><span class="chip warn">Bajo</span></td><td><button class="btn sec sm">Transferir</button></td></tr>
+              <tr><td><b>Vendas 4 m</b></td><td>Equipamiento</td><td>Norte</td><td>0</td><td>10</td><td><span class="chip bad">Sin stock</span></td><td><button class="btn sec sm">Transferir</button></td></tr>
+              <tr><td><b>Protector bucal</b></td><td>Equipamiento</td><td>Centro</td><td>22</td><td>8</td><td><span class="chip ok">OK</span></td><td><button class="btn sec sm">Transferir</button></td></tr>
+              <tr><td><b>Tibiales</b></td><td>Equipamiento</td><td>Norte</td><td>3</td><td>4</td><td><span class="chip warn">Bajo</span></td><td><button class="btn sec sm">Transferir</button></td></tr>
+              <tr><td><b>Remera Vértice</b></td><td>Indumentaria</td><td>Centro</td><td>31</td><td>10</td><td><span class="chip ok">OK</span></td><td><button class="btn sec sm">Transferir</button></td></tr>
+              <tr><td><b>Proteína whey 1 kg</b></td><td>Suplementos</td><td>Centro</td><td>9</td><td>4</td><td><span class="chip ok">OK</span></td><td><button class="btn sec sm">Transferir</button></td></tr>
+              <tr><td><b>Bebida isotónica</b></td><td>Kiosco</td><td>Norte</td><td>48</td><td>24</td><td><span class="chip ok">OK</span></td><td><button class="btn sec sm">Transferir</button></td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+      <div class="tab-body" id="tb-venta">
+        <div class="grid2">
+          <div class="panel">
+            <h3>Venta en mostrador</h3>
+            <div class="sub">Tocá un producto para agregarlo al ticket</div>
+            <div class="prodgrid">
+              <div class="prod"><div class="n">Guantes boxeo 12 oz</div><div class="p">$ 95.000</div><button class="btn sm" onclick="agregar('Guantes boxeo 12 oz',95000)">Agregar</button></div>
+              <div class="prod"><div class="n">Vendas 4 m</div><div class="p">$ 12.000</div><button class="btn sm" onclick="agregar('Vendas 4 m',12000)">Agregar</button></div>
+              <div class="prod"><div class="n">Protector bucal</div><div class="p">$ 9.500</div><button class="btn sm" onclick="agregar('Protector bucal',9500)">Agregar</button></div>
+              <div class="prod"><div class="n">Tibiales</div><div class="p">$ 68.000</div><button class="btn sm" onclick="agregar('Tibiales',68000)">Agregar</button></div>
+              <div class="prod"><div class="n">Remera Vértice</div><div class="p">$ 28.000</div><button class="btn sm" onclick="agregar('Remera Vértice',28000)">Agregar</button></div>
+              <div class="prod"><div class="n">Short MMA</div><div class="p">$ 42.000</div><button class="btn sm" onclick="agregar('Short MMA',42000)">Agregar</button></div>
+              <div class="prod"><div class="n">Proteína whey 1 kg</div><div class="p">$ 65.000</div><button class="btn sm" onclick="agregar('Proteína whey 1 kg',65000)">Agregar</button></div>
+              <div class="prod"><div class="n">Bebida isotónica</div><div class="p">$ 3.500</div><button class="btn sm" onclick="agregar('Bebida isotónica',3500)">Agregar</button></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Ticket</h3>
+            <div class="sub">Sede Centro · Caja 1</div>
+            <ul class="ticket" id="ticket"><li style="color:var(--muted)">Sin productos todavía</li></ul>
+            <div class="ticket-total"><span>Total</span><span id="total">$ 0</span></div>
+            <button class="btn" onclick="cobrar()">Cobrar</button>
+          </div>
+        </div>
+      </div>
+      <div class="tab-body" id="tb-compras">
+        <div class="grid2eq">
+          <div class="panel">
+            <h3>Registrar compra</h3>
+            <div class="sub">Un solo paso: entra el stock en la sede y se genera el gasto en Contable con su medio de pago</div>
+            <div class="grid2eq" style="gap:10px">
+              <div class="field"><label>Proveedor</label><select><option>Nutrición Deportiva SRL</option><option>Boxeo Total (equipamiento)</option><option>Distribuidora Andina Bebidas</option><option>+ Nuevo proveedor</option></select></div>
+              <div class="field"><label>Sede que recibe</label><select id="cp-sede"><option>Centro</option><option>Norte</option></select></div>
+            </div>
+            <div class="grid2eq" style="gap:10px">
+              <div class="field"><label>Producto</label><select id="cp-prod"><option>Proteína whey 1 kg</option><option>Guantes boxeo 12 oz</option><option>Vendas 4 m</option><option>Bebida isotónica</option><option>Remera Vértice</option></select></div>
+              <div class="field"><label>Cantidad</label><input id="cp-cant" type="number" placeholder="unidades" value="12"></div>
+            </div>
+            <div class="grid2eq" style="gap:10px">
+              <div class="field"><label>Costo unitario</label><input id="cp-costo" type="number" placeholder="$" value="45000"></div>
+              <div class="field"><label>Cuenta de gasto</label><select><option>5.1.04 Compra de mercadería para reventa</option><option>5.1.06 Mantenimiento y equipamiento</option></select></div>
+            </div>
+            <div class="grid2eq" style="gap:10px">
+              <div class="field"><label>Medio de pago</label><select id="cp-medio"><option>Transferencia</option><option>Cuenta corriente con el proveedor (a 30 días)</option><option>Efectivo (caja fuerte)</option><option>Mercado Pago</option></select></div>
+              <div class="field"><label>Cuenta de origen</label><select id="cp-cta"><option>Banco Nación CTE</option><option>Banco Galicia CA</option><option>Caja fuerte</option></select></div>
+            </div>
+            <div class="field"><label>Factura del proveedor</label><input type="file" style="padding:8px"></div>
+            <button class="btn" onclick="registrarCompra()">Registrar compra</button>
+          </div>
+          <div class="panel">
+            <h3>Últimas compras</h3>
+            <div class="sub">Cada compra actualiza el stock, el costo promedio del producto y el gasto del mes</div>
+            <div class="tablewrap">
+            <table style="min-width:520px">
+              <thead><tr><th>Fecha</th><th>Proveedor · producto</th><th class="num">Cant.</th><th class="num">Total</th><th>Pago</th></tr></thead>
+              <tbody id="compras">
+                <tr><td>04/08</td><td class="wrap"><b>Nutrición Deportiva SRL</b><br><small>Proteína whey 1 kg · Centro</small></td><td class="num">12</td><td class="num"><b>$ 540.000</b></td><td><small>Transferencia · Nación CTE</small></td></tr>
+                <tr><td>29/07</td><td class="wrap"><b>Boxeo Total</b><br><small>Guantes 12 oz ×10 · vendas ×40 · Norte</small></td><td class="num">50</td><td class="num"><b>$ 612.000</b></td><td><span class="chip warn">Cta. cte. · vence 28/08</span></td></tr>
+                <tr><td>22/07</td><td class="wrap"><b>Distribuidora Andina Bebidas</b><br><small>Bebida isotónica · Norte</small></td><td class="num">96</td><td class="num"><b>$ 168.000</b></td><td><small>Efectivo · Caja fuerte</small></td></tr>
+                <tr><td>15/07</td><td class="wrap"><b>Textil Sur</b><br><small>Remera Vértice · Centro</small></td><td class="num">40</td><td class="num"><b>$ 480.000</b></td><td><small>Transferencia · Galicia CA</small></td></tr>
+              </tbody>
+            </table>
+            </div>
+            <div style="margin-top:12px;padding:10px 14px;background:var(--warn-b);color:var(--warn-t);border-radius:10px;font-size:12.5px"><b>Deuda con proveedores: $ 612.000</b> · vence el 28/08 · aparece en el cashflow proyectado de agosto.</div>
+          </div>
+        </div>
+      </div>
+      </section>
+
+    <!-- AVISOS -->
+    <section id="s-avisos">
+      <div class="grid2eq">
+        <div class="panel">
+          <h3>Publicar aviso</h3>
+          <div class="sub">Llega a la app del socio y por email</div>
+          <div class="field"><label>Título</label><input id="av-t" placeholder="Ej: Cambio de horarios por feriado"></div>
+          <div class="field"><label>Mensaje</label><input id="av-m" placeholder="Texto del aviso…"></div>
+          <div class="grid2eq" style="gap:10px">
+            <div class="field"><label>Destinatarios</label><select id="av-d"><option>Todos los socios</option><option>Sede Centro</option><option>Sede Norte</option><option>Por disciplina…</option></select></div>
+            <div class="field"><label>Canales</label><select><option>App + WhatsApp</option><option>App + Email</option><option>Solo WhatsApp</option><option>Solo app</option></select></div>
+          </div>
+          <button class="btn" onclick="publicarAviso()">Publicar aviso</button>
+        </div>
+        <div class="panel">
+          <h3>Avisos publicados</h3>
+          <div class="sub">Con alcance real de lectura</div>
+          <ul class="feed" id="avisos-list">
+            <li class="wrap" style="white-space:normal">🔔 <b>Feriado 17/8 — horarios especiales</b> · Todos <span class="sede">512 socios · leído 71%</span></li>
+            <li class="wrap" style="white-space:normal">🥋 <b>Seminario de BJJ con invitado</b> · BJJ <span class="sede">84 socios · leído 88%</span></li>
+            <li class="wrap" style="white-space:normal">🚿 <b>Mantenimiento duchas</b> · Norte <span class="sede">219 socios · leído 64%</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid2eq" style="margin-top:14px">
+        <div class="panel">
+          <h3>Vencimientos por WhatsApp</h3>
+          <div class="sub">Automático: 3 días antes y el día del vencimiento</div>
+          <ul class="feed">
+            <li class="wrap" style="white-space:normal">💬 <b>Julián Pereyra</b> — «Tu cuota vence el 09/08» <span class="sede">enviado hoy · ✓✓ leído</span></li>
+            <li class="wrap" style="white-space:normal">💬 <b>Valentina Ruiz</b> — «Tu cuota vence el 12/08» <span class="sede">enviado hoy · ✓✓ entregado</span></li>
+            <li class="wrap" style="white-space:normal">💬 <b>Sofía Cabrera</b> — «Tu cuota vence el 15/08» <span class="sede">programado 12/08</span></li>
+            <li class="wrap" style="white-space:normal">💬 <b>Camila Torres</b> — «¡Feliz cumpleaños! Te esperamos para entrenar» <span class="sede">automático · cumpleaños</span></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Reactivación de socios</h3>
+          <div class="sub">12 socios llevan más de 30 días sin asistir</div>
+          <ul class="feed">
+            <li class="wrap" style="white-space:normal">😴 <b>Nahuel Giménez</b> <span class="sede">última visita 28/06 · cuota vencida</span></li>
+            <li class="wrap" style="white-space:normal">😴 <b>Ignacio Medina</b> <span class="sede">última visita 02/07 · cuota vencida</span></li>
+            <li class="wrap" style="white-space:normal">😴 <b>Rocío Fernández</b> <span class="sede">última visita 05/07 · plan 8 clases</span></li>
+          </ul>
+          <button class="btn" style="margin-top:12px" onclick="toast('<b>Campaña de reactivación enviada por WhatsApp</b> a 12 socios inactivos.','💬')">Enviar campaña de reactivación</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESTADISTICAS -->
+    <section id="s-stats">
+      <div class="cards">
+        <div class="kpi"><div class="k">Socios nuevos — agosto</div><div class="v">8,2%</div><div class="s">21 altas en el mes</div></div>
+        <div class="kpi"><div class="k">Retención</div><div class="v" style="color:var(--good-t)">91,4%</div><div class="s">solo 12 bajas en 6 meses</div></div>
+        <div class="kpi alerta"><div class="k">Inactivos +30 días</div><div class="v">12</div><div class="s">repesca por WhatsApp enviada</div></div>
+        <div class="kpi"><div class="k">Puntuación de clases</div><div class="v">4,7 ★</div><div class="s">326 calificaciones este mes</div></div>
+      </div>
+      <div class="grid2eq">
+        <div class="panel">
+          <h3>Ingresos por mes</h3>
+          <div class="sub">Cuotas + productos, en millones de ARS — agosto en curso</div>
+          <div class="chart" id="ch-ingresos"></div>
+        </div>
+        <div class="panel">
+          <h3>Altas y bajas de socios</h3>
+          <div class="sub">Últimos 6 meses</div>
+          <div class="legend"><span><span class="dot" style="background:#3B5BDB"></span>Altas</span><span><span class="dot" style="background:#D6336C"></span>Bajas</span></div>
+          <div class="chart" id="ch-altas"></div>
+        </div>
+        <div class="panel">
+          <h3>Socios activos por sede</h3>
+          <div class="sub">Hoy</div>
+          <div class="chart" id="ch-sedes"></div>
+        </div>
+        <div class="panel">
+          <h3>Asistencias por disciplina</h3>
+          <div class="sub">Semana actual, ambas sedes</div>
+          <div class="chart" id="ch-disciplinas"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- USUARIOS -->
+    <section id="s-usuarios">
+      <div class="vigencia-hero" style="margin-bottom:14px">
+        <div>
+          <h3>Usuarios y roles</h3>
+          <p>Esta sección la ve únicamente el rol Dirección: solo los directivos pueden crear usuarios, asignar roles y ajustar permisos. Cada acción del sistema queda registrada con su usuario.</p>
+        </div>
+        <button class="btn" style="width:auto" onclick="abrirUser()">+ Crear usuario</button>
+      </div>
+      <div style="display:grid;gap:14px">
+        <div class="panel">
+          <h3>Usuarios del sistema</h3>
+          <div class="sub">Con rol, sede y último acceso</div>
+          <div class="tablewrap">
+          <table style="min-width:560px">
+            <thead><tr><th>Usuario</th><th>Rol</th><th>Sede</th><th>Último acceso</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><b>Marcos Ferreyra</b></td><td><span class="chip" style="color:#5F3DC4;background:#F1EDFF">Dirección</span></td><td>Ambas</td><td>Hoy 10:12</td><td><span class="chip ok">Activo</span></td><td></td></tr>
+              <tr><td><b>Claudia Benítez</b></td><td><span class="chip" style="color:#1864AB;background:#E7F1FB">Administración</span></td><td>Ambas</td><td>Hoy 09:03</td><td><span class="chip ok">Activo</span></td><td><button class="btn sec sm" onclick="toast('Permisos de Claudia actualizados.','👤')">Editar</button></td></tr>
+              <tr><td><b>Belén Aguirre</b></td><td><span class="chip warn">Recepción</span></td><td>Centro</td><td>Hoy 07:28</td><td><span class="chip ok">Activo</span></td><td><button class="btn sec sm" onclick="toast('Permisos de Belén actualizados.','👤')">Editar</button></td></tr>
+              <tr><td><b>Rocío Páez</b></td><td><span class="chip warn">Recepción</span></td><td>Norte</td><td>Ayer 21:44</td><td><span class="chip ok">Activo</span></td><td><button class="btn sec sm" onclick="toast('Permisos de Rocío actualizados.','👤')">Editar</button></td></tr>
+              <tr><td><b>Gonzalo Ríos</b><br><small>Boxeo · Kickboxing · MMA</small></td><td><span class="chip" style="color:var(--muted);background:var(--bg)">Profesor</span></td><td>Ambas</td><td>Hoy 08:55</td><td><span class="chip ok">Activo</span></td><td><button class="btn sec sm" onclick="toast('<b>Ficha del profesor.</b> Disciplinas, valor hora $ 18.000, comisión 5% — los mismos datos que usa la liquidación.','👤')">Editar</button></td></tr>
+              <tr><td><b>Emiliano Duarte</b><br><small>BJJ</small></td><td><span class="chip" style="color:var(--muted);background:var(--bg)">Profesor</span></td><td>Centro</td><td>Ayer 20:02</td><td><span class="chip ok">Activo</span></td><td><button class="btn sec sm" onclick="toast('<b>Ficha del profesor.</b> BJJ, valor hora $ 20.000, adelanto $ 150.000 a descontar.','👤')">Editar</button></td></tr>
+              <tr><td><b>Ayelén Soto</b><br><small>Muay Thai</small></td><td><span class="chip" style="color:var(--muted);background:var(--bg)">Profesor</span></td><td>Ambas</td><td>Ayer 19:10</td><td><span class="chip ok">Activo</span></td><td><button class="btn sec sm" onclick="toast('<b>Usuario desactivado.</b> Pierde el acceso al instante; su historial y sus liquidaciones quedan.','👤')">Desactivar</button></td></tr>
+            </tbody>
+          </table>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap">
+            <button class="btn sec sm" id="btn-simular" onclick="verComo('recepcion')">Ver el panel como Recepción</button>
+            <span style="font-size:12px;color:var(--muted)">Mirá cómo se achica el menú según el rol.</span>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Registro de actividad</h3>
+          <div class="sub">Cada acción sensible queda asentada con usuario, fecha y hora · no se puede borrar ni editar</div>
+          <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px">
+            <div class="field" style="margin:0;flex:1;min-width:160px"><label>Tipo de acción</label><select id="log-f" onchange="filtrarLog()"><option value="">Todas</option><option>Anulación</option><option>Caja</option><option>Vigencia</option><option>Contable</option><option>Usuarios</option><option>Honorarios</option><option>Stock</option></select></div>
+            <div class="field" style="margin:0;flex:1;min-width:140px"><label>Usuario</label><select><option>Todos</option><option>Marcos</option><option>Claudia</option><option>Belén</option><option>Rocío</option><option>Gonzalo</option></select></div>
+            <div class="field" style="margin:0;flex:1;min-width:140px"><label>Período</label><select><option>Hoy</option><option>Últimos 7 días</option><option>Agosto</option></select></div>
+            <button class="btn sec sm" style="height:41px" onclick="toast('<b>Registro exportado</b> en Excel con todos los filtros aplicados.','📤')">Exportar</button>
+          </div>
+          <div class="tablewrap">
+          <table id="tlog">
+            <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead>
+            <tbody>
+              <tr><td>Hoy 10:41</td><td>Belén</td><td><span class="log-chip">Caja</span></td><td class="wrap">Egreso en caja Centro · $ 62.000 · Insumos de limpieza · efectivo</td></tr>
+              <tr><td>Hoy 09:12</td><td>Belén</td><td><span class="log-chip" style="background:var(--bad-b);color:var(--bad-t)">Anulación</span></td><td class="wrap">Anuló cobro de Sofía Cabrera · $ 52.000 · motivo: cobro duplicado</td></tr>
+              <tr><td>Hoy 08:55</td><td>Gonzalo</td><td><span class="log-chip">Honorarios</span></td><td class="wrap">Marcó presente · Boxeo 18:00 Norte (ayer) · titular</td></tr>
+              <tr><td>Hoy 08:30</td><td>Claudia</td><td><span class="log-chip">Contable</span></td><td class="wrap">Registró movimiento · Alquiler de salón · + $ 180.000 · Galicia CA</td></tr>
+              <tr><td>Ayer 21:44</td><td>Rocío</td><td><span class="log-chip">Caja</span></td><td class="wrap">Cerró caja Norte turno tarde · arqueo sin diferencia · retiro $ 391.200 a caja fuerte</td></tr>
+              <tr><td>Ayer 19:30</td><td>Marcos</td><td><span class="log-chip">Vigencia</span></td><td class="wrap">Extendió vigencia de Martina López · 15 días · motivo: lesión</td></tr>
+              <tr><td>Ayer 18:02</td><td>Marcos</td><td><span class="log-chip">Usuarios</span></td><td class="wrap">Editó ficha de profesor · Gonzalo Ríos · valor hora $ 17.000 → $ 18.000</td></tr>
+              <tr><td>Ayer 17:15</td><td>Claudia</td><td><span class="log-chip">Contable</span></td><td class="wrap">Agregó cuenta al plan · 5.1.09 Publicidad y marketing</td></tr>
+              <tr><td>Ayer 16:40</td><td>Belén</td><td><span class="log-chip">Stock</span></td><td class="wrap">Transfirió 6 guantes 12 oz · Centro → Norte</td></tr>
+              <tr><td>Ayer 12:05</td><td>Rocío</td><td><span class="log-chip">Caja</span></td><td class="wrap">Arqueo caja Norte turno mañana · diferencia − $ 1.500 · observación: vuelto mal dado</td></tr>
+              <tr><td>02/08 18:20</td><td>Marcos</td><td><span class="log-chip">Contable</span></td><td class="wrap">Cerró el período Julio 2026</td></tr>
+              <tr><td>01/08 10:00</td><td>Marcos</td><td><span class="log-chip">Honorarios</span></td><td class="wrap">Cerró liquidación ciclo julio · $ 2.184.000 · 3 profesores</td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Qué puede hacer cada rol</h3>
+          <div class="sub">Permisos por módulo — los directivos pueden ajustarlos</div>
+          <div class="tablewrap">
+          <table style="min-width:430px;font-size:12.5px">
+            <thead><tr><th>Módulo</th><th>Dirección</th><th>Admin.</th><th>Recepción</th><th>Profesor</th></tr></thead>
+            <tbody>
+              <tr><td>Socios y check-in</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--muted);font-size:11px">solo sus clases</td></tr>
+              <tr><td>Cobros y caja</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--muted)">—</td></tr>
+              <tr><td>Anular pagos</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">—</td></tr>
+              <tr><td>Contable y finanzas</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">—</td></tr>
+              <tr><td>Marcar presente en clase</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--muted);font-size:11px">por el profesor, con motivo</td><td style="color:var(--muted);font-size:11px">solo sus clases del día</td></tr>
+              <tr><td>Stock y productos</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--muted)">—</td></tr>
+              <tr><td>Avisos y WhatsApp</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">—</td></tr>
+              <tr><td>Estadísticas</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">—</td></tr>
+              <tr><td><b>Usuarios y roles</b></td><td style="color:var(--good-t);font-weight:800">✓</td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">—</td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div style="height:26px"></div>
+  </main>
+
+  <div class="foot-demo">Demo navegable · <b>datos ficticios</b></div>
+</div>
+
+<!-- MODAL VIGENCIA -->
+<div id="overlay">
+  <div class="modal">
+    <h3>Cambiar vigencia</h3>
+    <div class="sub" id="mv-sub">Martina López — vence el 27/08/2026</div>
+    <div class="field"><label>Motivo</label>
+      <select id="mv-motivo"><option>Lesión</option><option>Viaje</option><option>Congelamiento</option><option>Cortesía</option><option>Corrección de carga</option></select>
+    </div>
+    <div class="field"><label>Días a extender</label><input id="mv-dias" type="number" value="15" min="1" oninput="calcularFecha()"></div>
+    <div class="newdate" id="mv-nueva">Nuevo vencimiento: 11/09/2026</div>
+    <div class="row">
+      <button class="btn sec sm" onclick="cerrarModal()" style="font-size:13.5px">Cancelar</button>
+      <button class="btn sm" style="font-size:13.5px" onclick="confirmarVigencia()">Confirmar cambio</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CREAR USUARIO -->
+<div id="cierreov" class="ov">
+  <div class="modal" style="width:min(520px,94vw)">
+    <h3>Cerrar caja — Centro · turno mañana</h3>
+    <div class="sub">Qué pasa con el efectivo al cerrar: cuánto se retira a la caja fuerte y cuánto queda de fondo para el próximo turno</div>
+    <table class="resumen">
+      <tr><td>Fondo de apertura</td><td class="num">$ 120.000</td></tr>
+      <tr><td>Cobros e ingresos en efectivo</td><td class="num" style="color:var(--good-t)">+ $ 428.500</td></tr>
+      <tr><td>Egresos en efectivo</td><td class="num" style="color:var(--bad-t)">− $ 62.000</td></tr>
+      <tr><td><b>Efectivo esperado</b></td><td class="num"><b>$ 486.500</b></td></tr>
+    </table>
+    <div class="grid2eq" style="gap:10px;margin-top:12px">
+      <div class="field"><label>Efectivo contado</label><input id="ci-cont" type="number" value="486500" oninput="calcCierre()"></div>
+      <div class="field"><label>Retiro a caja fuerte</label><input id="ci-ret" type="number" value="366500" oninput="calcCierre()"></div>
+    </div>
+    <div class="newdate" id="ci-res" style="margin-bottom:12px">Sin diferencia ✓ · quedan <b>$ 120.000</b> de fondo para el turno tarde</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Lo cobrado por Mercado Pago, transferencia o débito no entra en este cierre: ya está en su cuenta. El retiro se registra como <b>transferencia Caja Centro → Caja fuerte</b>, sin tocar el resultado. Cierra: <b>Belén Aguirre</b>.</div>
+    <div class="row">
+      <button class="btn sec sm" onclick="cerrarCierre()" style="font-size:13.5px">Cancelar</button>
+      <button class="btn sm" style="font-size:13.5px" onclick="confirmarCierre()">Confirmar cierre</button>
+    </div>
+  </div>
+</div>
+
+<div id="dupov" class="ov">
+  <div class="modal" style="width:min(440px,94vw);border-top:5px solid var(--warn-t)">
+    <h3 id="dup-tit">⚠ Bruno Díaz ya ingresó hoy</h3>
+    <div class="sub" id="dup-sub">A las 07:52 · Musculación · Norte</div>
+    <div style="background:var(--warn-b);color:var(--warn-t);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px" id="dup-msg">Su plan es Pase Libre: puede volver a entrar. Confirmá si es un segundo ingreso real (por ejemplo, clase a la mañana y musculación a la tarde) o si es un error.</div>
+    <div class="row">
+      <button class="btn sec sm" onclick="cerrarDup()" style="font-size:13.5px">Cancelar</button>
+      <button class="btn sm" style="font-size:13.5px" onclick="confirmarDup()">Registrar segundo ingreso</button>
+    </div>
+  </div>
+</div>
+
+<div id="ccov" class="ov">
+  <div class="modal" style="width:min(560px,94vw)">
+    <h3 id="cc-tit">Cuenta corriente — Nahuel Giménez</h3>
+    <div class="sub" id="cc-sub">Musculación · Norte · vencido el 30/07/2026</div>
+    <div class="cards" style="grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
+      <div class="kpi" style="padding:10px 12px"><div class="k">Deuda</div><div class="v" style="font-size:20px;color:var(--bad-t)" id="cc-deuda">$ 36.000</div></div>
+      <div class="kpi" style="padding:10px 12px"><div class="k">Días de atraso</div><div class="v" style="font-size:20px" id="cc-dias">23</div></div>
+      <div class="kpi" style="padding:10px 12px"><div class="k">Pagos en el año</div><div class="v" style="font-size:20px" id="cc-pagos">7</div></div>
+    </div>
+    <div class="tablewrap" style="max-height:230px;overflow-y:auto">
+    <table class="cc">
+      <thead><tr><th>Fecha</th><th>Movimiento</th><th class="num">Debe</th><th class="num">Haber</th><th class="num">Saldo</th></tr></thead>
+      <tbody id="cc-body">
+        <tr><td>01/08</td><td>Cuota agosto · Musculación</td><td class="num">$ 36.000</td><td class="num">—</td><td class="num" style="color:var(--bad-t)"><b>$ 36.000</b></td></tr>
+        <tr><td>02/07</td><td>Pago cuota julio · Efectivo · Norte</td><td class="num">—</td><td class="num">$ 36.000</td><td class="num">$ 0</td></tr>
+        <tr><td>01/07</td><td>Cuota julio · Musculación</td><td class="num">$ 36.000</td><td class="num">—</td><td class="num">$ 36.000</td></tr>
+        <tr><td>15/06</td><td>Nota de crédito · 10 días congelados por lesión</td><td class="num">—</td><td class="num">$ 12.000</td><td class="num">$ 0</td></tr>
+        <tr><td>03/06</td><td>Pago cuota junio · Mercado Pago</td><td class="num">—</td><td class="num">$ 36.000</td><td class="num">$ 12.000</td></tr>
+        <tr><td>01/06</td><td>Cuota junio · Musculación</td><td class="num">$ 36.000</td><td class="num">—</td><td class="num">$ 48.000</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin:12px 0 16px">Cada cuota genera un cargo; cada pago, congelamiento o cortesía lo cancela. Recepción ve el saldo al hacer el check-in.</div>
+    <div class="row" style="flex-wrap:wrap">
+      <button class="btn sec sm" onclick="cerrarCC()" style="font-size:13.5px">Cerrar</button>
+      <button class="btn sec sm" style="font-size:13.5px" onclick="toast('<b>Link de pago enviado por WhatsApp.</b> Al pagar, la deuda se cancela sola y la vigencia se renueva.','💬')">Enviar link de pago</button>
+      <button class="btn sm" style="font-size:13.5px" onclick="cerrarCC();toast('<b>Pago registrado.</b> Deuda cancelada, vigencia renovada e imputado a 4.1.01 Cuotas de socios.','🧾')">Registrar pago</button>
+    </div>
+  </div>
+</div>
+
+<div id="userov" style="position:fixed;inset:0;background:rgba(16,18,22,.55);z-index:90;display:none;align-items:center;justify-content:center;padding:16px">
+  <div class="modal">
+    <h3>Crear usuario</h3>
+    <div class="sub">Solo los directivos pueden crear usuarios y asignar roles</div>
+    <div class="field"><label>Nombre y apellido</label><input placeholder="Ej: Julieta Romero"></div>
+    <div class="field"><label>Email</label><input placeholder="usuario@vertice.demo"></div>
+    <div class="grid2eq" style="gap:10px">
+      <div class="field"><label>Rol</label><select id="us-rol" onchange="rolCambio()"><option>Recepción</option><option>Administración</option><option>Profesor</option><option>Dirección</option></select></div>
+      <div class="field"><label>Sede</label><select><option>Centro</option><option>Norte</option><option>Ambas</option></select></div>
+    </div>
+    <div id="us-prof" style="display:none;background:#F7F8FB;border-radius:12px;padding:12px 14px;margin-bottom:14px">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;margin-bottom:10px">Datos del profesor · alimentan la liquidación de honorarios</div>
+      <div class="field"><label>Disciplinas que dicta</label><input placeholder="Ej: Boxeo, Kickboxing"></div>
+      <div class="grid2eq" style="gap:10px">
+        <div class="field" style="margin-bottom:6px"><label>Valor hora</label><input type="number" placeholder="$"></div>
+        <div class="field" style="margin-bottom:6px"><label>Comisión s/ cuotas</label><input type="number" placeholder="%"></div>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted)">Con el usuario creado, se lo asigna a clases en la grilla de horarios y él marca el presente desde su celular.</div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px">El usuario recibe un email para definir su contraseña. Hereda los permisos de su rol, y los directivos pueden ajustarlos individualmente.</p>
+    <div class="row">
+      <button class="btn sec sm" onclick="cerrarUser()" style="font-size:13.5px">Cancelar</button>
+      <button class="btn sm" style="font-size:13.5px" onclick="cerrarUser();toast(document.getElementById('us-rol').value==='Profesor'?'<b>Profesor creado.</b> Le llegó el email para definir su contraseña. Ya se lo puede asignar a clases en la grilla de horarios.':'<b>Usuario creado.</b> Le llegó el email para definir su contraseña.','👤')">Crear usuario</button>
+    </div>
+  </div>
+</div>
+
+<div id="tooltip"></div>
+<div id="toast"></div>
+
+<script>
+/* ---------- navegación ---------- */
+const TITULOS={dashboard:'Dashboard',socios:'Socios',asistencia:'Asistencia',pagos:'Pagos y vigencias',caja:'Caja',contable:'Contable y finanzas',stock:'Stock y productos',avisos:'Avisos',stats:'Estadísticas',usuarios:'Usuarios y roles'};
+document.querySelectorAll('#nav button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('act'));
+    document.querySelectorAll('section').forEach(x=>x.classList.remove('act'));
+    b.classList.add('act');
+    document.getElementById('s-'+b.dataset.s).classList.add('act');
+    document.getElementById('title').textContent=TITULOS[b.dataset.s];
+    cerrarNav();
+  });
+});
+function entrar(){document.getElementById('login').style.display='none';document.getElementById('app').classList.add('on');}
+function abrirNav(){document.querySelector('aside').classList.add('open');document.getElementById('navov').classList.add('on');}
+function cerrarNav(){document.querySelector('aside').classList.remove('open');document.getElementById('navov').classList.remove('on');}
+
+/* ---------- selector de sede (dashboard) ---------- */
+const KPIS={todas:{k1:'512',k1s:'293 Centro · 219 Norte',k2:'168',k3:'37',k4:'14'},
+            centro:{k1:'293',k1s:'Sede Centro',k2:'96',k3:'21',k4:'8'},
+            norte:{k1:'219',k1s:'Sede Norte',k2:'72',k3:'16',k4:'6'}};
+function cambiarSede(){const d=KPIS[document.getElementById('sucsel').value];
+  for(const id of ['k1','k1s','k2','k3','k4'])document.getElementById(id).textContent=d[id];}
+
+/* ---------- gráficos (SVG generado) ---------- */
+const tip=document.getElementById('tooltip');
+function fmtN(n){return n.toLocaleString('es-AR')}
+function barChart(id,cfg){
+  const el=document.getElementById(id);if(!el)return;
+  const W=520,H=cfg.h||190,padL=42,padB=24,padT=14;
+  const max=cfg.max||Math.max(...cfg.series.flatMap(s=>s.values))*1.15;
+  const plotW=W-padL-10,plotH=H-padT-padB;
+  const n=cfg.labels.length,gw=plotW/n;
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${cfg.aria||''}">`;
+  for(let g=0;g<=2;g++){const val=max*g/2,y=padT+plotH-(plotH*g/2);
+    svg+=`<line x1="${padL}" y1="${y}" x2="${W-10}" y2="${y}" stroke="#EDF0F2" stroke-width="1"/>`;
+    svg+=`<text x="${padL-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#8B949D">${cfg.fmt?cfg.fmt(val):Math.round(val)}</text>`;}
+  const ns=cfg.series.length,bw=Math.min(26,(gw-14)/ns);
+  cfg.labels.forEach((lab,i)=>{
+    const cx=padL+gw*i+gw/2,groupW=ns*bw+(ns-1)*2;
+    cfg.series.forEach((s,si)=>{
+      const v=s.values[i],h=Math.max(2,plotH*v/max),x=cx-groupW/2+si*(bw+2),y=padT+plotH-h,r=Math.min(4,h/2);
+      const col=s.colors?s.colors[i]:s.color;
+      svg+=`<path d="M${x},${y+h} L${x},${y+r} Q${x},${y} ${x+r},${y} L${x+bw-r},${y} Q${x+bw},${y} ${x+bw},${y+r} L${x+bw},${y+h} Z" fill="${col}"
+        data-tip="<b>${lab}</b><br>${s.name?s.name+': ':''}${cfg.fmt?cfg.fmt(v):fmtN(v)}${cfg.unit||''}"/>`;
+    });
+    svg+=`<text x="${cx}" y="${H-7}" text-anchor="middle" font-size="10.5" fill="#66707A">${lab}</text>`;
+  });
+  svg+='</svg>';el.innerHTML=svg;
+  el.querySelectorAll('path[data-tip]').forEach(p=>{
+    p.addEventListener('mousemove',e=>{tip.innerHTML=p.dataset.tip;tip.style.display='block';
+      tip.style.left=Math.min(e.clientX+14,window.innerWidth-160)+'px';tip.style.top=(e.clientY-14)+'px';});
+    p.addEventListener('mouseleave',()=>tip.style.display='none');
+  });
+}
+barChart('ch-asistencias',{labels:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],
+  series:[{name:'Centro',color:'#3B5BDB',values:[128,141,136,147,119,74,43]},
+          {name:'Norte',color:'#D6336C',values:[82,92,88,94,79,48,31]}],aria:'Asistencias por día y sede'});
+barChart('ch-franjas',{labels:['7h','9h','11h','13h','15h','17h','19h','21h'],
+  series:[{name:'Accesos',color:'#3B5BDB',values:[34,52,38,29,41,88,132,96]}],aria:'Ocupación por franja horaria'});
+barChart('ch-ingresos',{labels:['Mar','Abr','May','Jun','Jul','Ago'],
+  series:[{name:'Ingresos',color:'#3B5BDB',values:[14.2,15.1,15.8,16.4,17.2,9.6]}],
+  fmt:v=>'$'+v.toFixed(1)+'M',aria:'Ingresos por mes'});
+barChart('ch-altas',{labels:['Mar','Abr','May','Jun','Jul','Ago'],
+  series:[{name:'Altas',color:'#3B5BDB',values:[38,42,35,44,47,21]},
+          {name:'Bajas',color:'#D6336C',values:[17,15,19,14,12,8]}],aria:'Altas y bajas por mes'});
+barChart('ch-sedes',{labels:['Centro','Norte'],
+  series:[{name:'Socios activos',colors:['#3B5BDB','#D6336C'],values:[293,219]}],
+  max:340,aria:'Socios activos por sede'});
+barChart('ch-disciplinas',{labels:['Muscu','Boxeo','Kick','BJJ','MMA','Muay','TKD'],
+  series:[{name:'Asistencias',color:'#3B5BDB',values:[284,196,158,121,96,88,64]}],aria:'Asistencias por disciplina'});
+barChart('ch-consolidado',{labels:['Muscu','Boxeo','Kick','BJJ','MMA','Muay','TKD'],
+  series:[{name:'Ingresos',color:'#3B5BDB',values:[5.2,3.8,2.9,2.6,1.7,1.4,1.1]}],
+  fmt:v=>'$'+v.toFixed(1)+'M',aria:'Ingresos por disciplina'});
+barChart('ch-resultado',{labels:['Mar','Abr','May','Jun','Jul','Ago'],
+  series:[{name:'Ingresos',color:'#3B5BDB',values:[14.2,15.1,15.8,16.4,17.2,19.1]},
+          {name:'Gastos',color:'#D6336C',values:[5.6,5.8,5.9,6.0,6.1,6.4]}],
+  fmt:v=>'$'+v.toFixed(1)+'M',aria:'Ingresos vs gastos por mes'});
+barChart('ch-gastos',{labels:['Honor.','Alquiler','Reventa','Servicios','Comis.','Imp.','Insumos'],
+  series:[{name:'Gasto',color:'#D6336C',values:[2.18,1.45,1.10,0.61,0.40,0.34,0.32]}],
+  fmt:v=>'$'+v.toFixed(1)+'M',aria:'Composición de gastos'});
+barChart('ch-cashflow',{labels:['Mar','Abr','May','Jun','Jul','Ago','Sep*','Oct*'],
+  series:[{name:'Flujo neto',colors:['#3B5BDB','#3B5BDB','#3B5BDB','#3B5BDB','#3B5BDB','#3B5BDB','#B8C2E8','#B8C2E8'],values:[1.9,2.4,2.1,2.3,4.3,3.1,4.6,5.1]}],
+  fmt:v=>'$'+v.toFixed(1)+'M',aria:'Flujo neto mensual'});
+barChart('ch-medios',{labels:['Efectivo','Transf.','MP','Débito','Posnet'],
+  series:[{name:'Cobros',colors:['#3B5BDB','#4C6EF5','#00B1EA','#8B5CF6','#D6336C'],values:[6.9,5.4,3.6,3.2,0.0]}],
+  fmt:v=>'$'+v.toFixed(1)+'M',aria:'Cobros por medio de pago'});
+barChart('ch-sedes-res',{labels:['Mar','Abr','May','Jun','Jul','Ago'],
+  series:[{name:'Centro',color:'#3B5BDB',values:[6.1,6.6,6.9,7.3,7.8,8.9]},
+          {name:'Norte',color:'#D6336C',values:[2.5,2.7,3.0,3.1,3.3,3.8]}],
+  fmt:v=>'$'+v.toFixed(1)+'M',aria:'Resultado por sede'});
+
+/* ---------- usuarios y roles ---------- */
+function abrirUser(rol){document.getElementById('userov').style.display='flex';
+  if(rol){document.getElementById('us-rol').value=rol;}rolCambio();}
+function rolCambio(){document.getElementById('us-prof').style.display=document.getElementById('us-rol').value==='Profesor'?'block':'none';}
+function irUsuarios(e){e.preventDefault();document.querySelector('#nav button[data-s=usuarios]').click();window.scrollTo(0,0);abrirUser('Profesor');}
+function cerrarUser(){document.getElementById('userov').style.display='none';}
+document.getElementById('userov').addEventListener('click',e=>{if(e.target.id==='userov')cerrarUser();});
+const ROL_RECEPCION=['dashboard','socios','asistencia','pagos','caja','stock'];
+function verComo(rol){
+  const btn=document.getElementById('btn-simular');
+  if(rol==='recepcion'){
+    document.querySelectorAll('#nav button').forEach(b=>{b.style.display=ROL_RECEPCION.includes(b.dataset.s)?'':'none';});
+    document.getElementById('uchip').innerHTML='<span class="avatar">B</span> Recepción · Belén';
+    btn.textContent='← Volver a la vista Dirección';btn.onclick=()=>verComo('direccion');
+    toast('<b>Vista Recepción.</b> El menú se achicó: sin Contable, Avisos, Estadísticas ni Usuarios — y en Pagos no puede anular. En Caja elige conceptos del plan de cuentas pero no lo edita.','👤');
+  }else{
+    document.querySelectorAll('#nav button').forEach(b=>b.style.display='');
+    document.getElementById('uchip').innerHTML='<span class="avatar">M</span> Dirección · Marcos';
+    btn.textContent='Ver el panel como Recepción';btn.onclick=()=>verComo('recepcion');
+    toast('<b>Vista Dirección.</b> Acceso completo restaurado.','👤');
+  }}
+
+/* ---------- caja ---------- */
+const CJ_ESPERADO=486500;
+function anularPago(btn){
+  const tr=btn.closest('tr');
+  tr.style.opacity='.55';
+  const imp=tr.querySelector('.cj-imp');
+  if(imp){imp.style.textDecoration='line-through';imp.style.color='';imp.style.fontWeight='400';}
+  btn.outerHTML='<span class="chip bad">Anulado</span>';
+  toast('<b>Pago anulado.</b> Se revierte de la caja y de la ficha del socio, con motivo y responsable.','🧾');}
+function registrarMovCaja(){
+  const imp=+document.getElementById('cjm-imp').value||0;
+  if(!imp){toast('Ingresá el importe del movimiento.','ℹ️');return;}
+  const tipo=document.getElementById('cjm-tipo').value,medio=document.getElementById('cjm-medio').value,
+        cta=document.getElementById('cjm-cta').value,conc=document.getElementById('cjm-conc').value;
+  const esIng=tipo==='Ingreso';
+  const h=new Date();const hh=String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0');
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td data-l="Hora">${hh}</td><td class="wrap" data-l="Movimiento"><b>${tipo}</b> — ${document.getElementById('cjm-det').value.trim()||conc}</td><td data-l="Medio">${medio}</td><td class="wrap" data-l="Cuenta"><small>${conc}${medio!=='Efectivo'?' <span style="color:var(--muted)">→ '+cta+'</span>':''}</small></td><td class="num cj-imp" data-l="Importe" style="color:${esIng?'var(--good-t)':'var(--bad-t)'};font-weight:700">${esIng?'+':'−'} $ ${fmtN(imp)}</td><td><button class="btn sec sm" onclick="anularPago(this)">Anular</button></td>`;
+  document.querySelector('#s-caja tbody').prepend(tr);
+  document.getElementById('cjm-imp').value='';document.getElementById('cjm-det').value='';
+  toast(medio==='Efectivo'?'<b>Movimiento registrado en caja.</b> El efectivo esperado se actualizó y quedó imputado a <b>'+conc+'</b>.'
+    :'<b>Movimiento registrado.</b> Como es por '+medio+', no suma al arqueo: va a <b>'+cta+'</b> imputado a <b>'+conc+'</b>.','🧾');}
+function calcArqueo(){
+  const c=+document.getElementById('cj-cont').value||0;
+  const d=document.getElementById('cj-dif');
+  if(!c){d.style.display='none';return;}
+  const dif=c-CJ_ESPERADO;
+  d.style.display='block';
+  if(dif===0){d.style.cssText='display:block;background:var(--good-b);color:var(--good-t)';d.textContent='Sin diferencia — caja perfecta ✓';}
+  else{d.style.cssText='display:block;background:var(--warn-b);color:var(--warn-t)';
+    d.textContent='Diferencia: '+(dif>0?'+':'−')+' $ '+fmtN(Math.abs(dif));}}
+function arqueo(){
+  const c=+document.getElementById('cj-cont').value||0;
+  if(!c){toast('Ingresá el efectivo contado para el arqueo.','ℹ️');return;}
+  const dif=c-CJ_ESPERADO;
+  toast(dif===0?'<b>Arqueo registrado sin diferencia.</b> Quedó asentado con hora y responsable.'
+    :`<b>Arqueo registrado con diferencia de ${dif>0?'+':'−'} $ ${fmtN(Math.abs(dif))}.</b> Queda asentado para revisión.`,'🧾');}
+
+/* ---------- cierre de caja ---------- */
+function abrirCierre(){const c=+document.getElementById('cj-cont').value||486500;document.getElementById('ci-cont').value=c;calcCierre();document.getElementById('cierreov').classList.add('on');}
+function cerrarCierre(){document.getElementById('cierreov').classList.remove('on');}
+function calcCierre(){
+  const c=+document.getElementById('ci-cont').value||0,r=+document.getElementById('ci-ret').value||0;
+  const dif=c-CJ_ESPERADO,fondo=c-r,el=document.getElementById('ci-res');
+  const difTxt=dif===0?'Sin diferencia ✓':'Diferencia '+(dif>0?'+':'−')+' $ '+fmtN(Math.abs(dif));
+  el.style.cssText=dif===0?'background:var(--good-b);color:var(--good-t)':'background:var(--warn-b);color:var(--warn-t)';
+  el.innerHTML=difTxt+' · quedan <b>$ '+fmtN(fondo)+'</b> de fondo para el turno tarde';}
+function confirmarCierre(){
+  const r=+document.getElementById('ci-ret').value||0,c=+document.getElementById('ci-cont').value||0;
+  cerrarCierre();
+  document.getElementById('cj-estado').outerHTML='<span class="chip" style="font-size:12.5px;padding:7px 16px;background:var(--bg);color:var(--muted)">● Caja cerrada · 12:02 · Belén</span>';
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td data-l="Hora">12:02</td><td class="wrap" data-l="Movimiento"><b>Cierre</b> — retiro a caja fuerte · fondo que queda $ ${fmtN(c-r)}</td><td data-l="Medio">Efectivo</td><td class="wrap" data-l="Cuenta"><small>Caja Centro → Caja fuerte</small></td><td class="num" data-l="Importe" style="color:var(--bad-t);font-weight:700">− $ ${fmtN(r)}</td><td></td>`;
+  document.querySelector('#s-caja tbody').prepend(tr);
+  document.getElementById('btn-cierre').disabled=true;document.getElementById('btn-cierre').textContent='Caja cerrada';
+  toast('<b>Caja cerrada.</b> $ '+fmtN(r)+' pasaron a Caja fuerte Centro; $ '+fmtN(c-r)+' quedan de fondo. Resumen enviado a Contable y asentado en el registro de actividad.','🧾');}
+document.getElementById('cierreov').addEventListener('click',e=>{if(e.target.id==='cierreov')cerrarCierre();});
+
+/* ---------- cuenta corriente del socio ---------- */
+function abrirCC(nombre,sub,deuda,dias){
+  document.getElementById('cc-tit').textContent='Cuenta corriente — '+nombre;
+  document.getElementById('cc-sub').textContent=sub;
+  document.getElementById('cc-deuda').textContent=deuda;document.getElementById('cc-deuda').style.color=deuda==='$ 0'?'var(--good-t)':'var(--bad-t)';
+  document.getElementById('cc-dias').textContent=dias;
+  document.getElementById('ccov').classList.add('on');}
+function cerrarCC(){document.getElementById('ccov').classList.remove('on');}
+document.getElementById('ccov').addEventListener('click',e=>{if(e.target.id==='ccov')cerrarCC();});
+
+/* ---------- transferencias entre cuentas ---------- */
+const TR_PRESET={'Depósito de caja fuerte en banco':['Caja fuerte','Banco Galicia CA'],'Retiro de caja a caja fuerte':['Caja Centro','Caja fuerte'],'Acreditación de Mercado Pago':['Mercado Pago','Banco Galicia CA'],'Entre bancos':['Banco Galicia CA','Banco Nación CTE'],'Extracción de banco a caja fuerte':['Banco Galicia CA','Caja fuerte']};
+function tipoTransfer(){const [o,d]=TR_PRESET[document.getElementById('tr-tipo').value];document.getElementById('tr-ori').value=o;document.getElementById('tr-des').value=d;}
+function registrarTransfer(){
+  const imp=+document.getElementById('tr-imp').value||0;if(!imp){toast('Ingresá el importe a transferir.','ℹ️');return;}
+  const o=document.getElementById('tr-ori').value,d=document.getElementById('tr-des').value,det=document.getElementById('tr-det').value.trim();
+  if(o===d){toast('Origen y destino no pueden ser la misma cuenta.','ℹ️');return;}
+  const h=new Date();const f=String(h.getDate()).padStart(2,'0')+'/'+String(h.getMonth()+1).padStart(2,'0');
+  const li=document.createElement('li');
+  li.innerHTML=`<span class="h" style="flex:0 0 40px">${f}</span><span class="wrap">${o} → ${d}${det?' · '+det:''}</span><span class="sede" style="font-weight:700;color:var(--ink)">$ ${fmtN(imp)}</span>`;
+  document.getElementById('transfers').prepend(li);
+  document.getElementById('tr-imp').value='';document.getElementById('tr-det').value='';
+  toast('<b>Transferencia registrada.</b> '+o+' baja y '+d+' sube $ '+fmtN(imp)+'. Disponibilidades actualizadas; el resultado no cambia.','🔁');}
+
+/* ---------- períodos contables ---------- */
+function cerrarPeriodo(btn){
+  const tr=btn.closest('tr');
+  tr.children[1].innerHTML='<span class="chip" style="background:var(--bg);color:var(--muted)">Cerrado</span>';
+  tr.children[2].textContent='Marcos · hoy';
+  btn.outerHTML='<button class="btn sec sm" onclick="toast(\'<b>Agosto reabierto.</b> Queda asentado en el registro de actividad.\',\'🔓\')">Reabrir</button>';
+  toast('<b>Agosto 2026 cerrado.</b> Ya no se pueden cargar ni editar movimientos del mes. El resultado quedó fijado en $ 12.716.100.','🔒');}
+
+/* ---------- registro de actividad ---------- */
+function filtrarLog(){const f=document.getElementById('log-f').value;
+  document.querySelectorAll('#tlog tbody tr').forEach(tr=>{tr.style.display=!f||tr.children[2].textContent.trim()===f?'':'none';});}
+
+/* ---------- compras a proveedores ---------- */
+function registrarCompra(){
+  const cant=+document.getElementById('cp-cant').value||0,costo=+document.getElementById('cp-costo').value||0;
+  if(!cant||!costo){toast('Ingresá cantidad y costo unitario.','ℹ️');return;}
+  const prod=document.getElementById('cp-prod').value,sede=document.getElementById('cp-sede').value,medio=document.getElementById('cp-medio').value,cta=document.getElementById('cp-cta').value;
+  const tot=cant*costo;const h=new Date();const f=String(h.getDate()).padStart(2,'0')+'/'+String(h.getMonth()+1).padStart(2,'0');
+  const esCC=medio.startsWith('Cuenta corriente');
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td data-l="Fecha">${f}</td><td class="wrap" data-l="Proveedor · producto"><b>Compra registrada</b><br><small>${prod} · ${sede}</small></td><td class="num" data-l="Cant.">${cant}</td><td class="num" data-l="Total"><b>$ ${fmtN(tot)}</b></td><td data-l="Pago">${esCC?'<span class="chip warn">Cta. cte. · 30 días</span>':'<small>'+medio+' · '+cta+'</small>'}</td>`;
+  document.getElementById('compras').prepend(tr);
+  toast('<b>Compra registrada.</b> Stock de '+prod+' en '+sede+': +'+cant+'. Gasto de $ '+fmtN(tot)+' imputado a 5.1.04'+(esCC?' como deuda con el proveedor (aparece en el cashflow).':' y pagado desde '+cta+'.'),'📦');}
+
+/* ---------- movimientos diarios ---------- */
+/* plan de cuentas: conceptos de ingreso / gasto que alimentan los selectores de Caja y Movimientos */
+const CUENTAS={
+  ingreso:['4.1.01 Cuotas de socios','4.1.02 Venta de productos','4.1.03 Alquiler de salón','4.1.04 Intereses y rendimientos','4.1.05 Inscripciones y matrículas'],
+  gasto:['5.1.01 Honorarios de profesores','5.1.02 Alquiler de sede','5.1.03 Servicios (luz, gas, internet)','5.1.04 Compra de mercadería para reventa','5.1.05 Insumos de limpieza','5.1.06 Mantenimiento y equipamiento','5.1.07 Comisiones Mercado Pago / posnet','5.1.08 Impuestos y tasas','5.1.09 Publicidad y marketing']};
+const CTA_POR_MEDIO={'Efectivo':'Caja Centro','Efectivo (caja fuerte)':'Caja fuerte','Transferencia':'Banco Galicia CA','Mercado Pago':'Mercado Pago','Débito automático':'Banco Galicia CA','Tarjeta (posnet)':'Banco Galicia CA'};
+function cargarConceptos(pref){
+  const tipo=document.getElementById(pref+'-tipo').value;
+  const lista=(tipo==='Ingreso'||tipo==='Entrada')?CUENTAS.ingreso:CUENTAS.gasto;
+  const sel=document.getElementById(pref+'-conc');
+  sel.innerHTML=lista.map(c=>`<option>${c}</option>`).join('');
+  if(pref==='cjm'&&tipo==='Egreso')sel.value='5.1.05 Insumos de limpieza';
+  if(pref==='mv'&&tipo==='Entrada')sel.value='4.1.03 Alquiler de salón';
+  if(pref==='mv'&&tipo==='Salida')sel.value='5.1.02 Alquiler de sede';}
+function sugerirCuenta(pref){
+  const medio=document.getElementById(pref+'-medio').value;
+  const sel=document.getElementById(pref+'-cta');
+  const cta=CTA_POR_MEDIO[medio];
+  if(cta&&[...sel.options].some(o=>o.value===cta))sel.value=cta;}
+cargarConceptos('cjm');cargarConceptos('mv');
+document.getElementById('mv-tipo').value='Salida';cargarConceptos('mv');
+function mostrarCuentaPago(){
+  const m=document.getElementById('pg-medio').value;
+  const t={'Efectivo':'entra en <b>Caja Centro</b> (efectivo del turno, suma al arqueo)','Transferencia':'entra en <b>Banco Galicia CA</b> — no pasa por la caja física','Mercado Pago':'queda en <b>Mercado Pago a liquidar</b> hasta que se acredite en banco','Débito automático':'entra en <b>Banco Galicia CA</b> al cobrarse la suscripción','Tarjeta (posnet)':'entra en <b>Banco Galicia CA</b> a 48 hs, neto de comisión'};
+  document.getElementById('pg-cta').innerHTML='Se imputa a <b>Ingresos · Cuotas</b> y '+t[m]+'.';}
+function agregarCuenta(){
+  const n=document.getElementById('pc-nom').value.trim();
+  if(!n){toast('Escribí el nombre de la cuenta.','ℹ️');return;}
+  const tipo=document.getElementById('pc-tipo').value;
+  const esG=tipo==='Gasto',esI=tipo==='Ingreso';
+  const cod=esG?'5.1.'+String(CUENTAS.gasto.length+1).padStart(2,'0'):esI?'4.1.'+String(CUENTAS.ingreso.length+1).padStart(2,'0'):'1.1.30';
+  const chip=esG?'<span class="chip bad">Gasto</span>':esI?'<span class="chip ok">Ingreso</span>':'<span class="chip" style="background:#EEF1FF;color:#3B5BDB">Disponibilidad</span>';
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td data-l="Código">${cod}</td><td data-l="Cuenta">${n} <span class="sede" style="font-size:10.5px">recién creada</span></td><td data-l="Tipo">${chip}</td><td data-l="Usada en"><small>Caja · Contable</small></td>`;
+  document.getElementById('pc-body').appendChild(tr);
+  if(esG)CUENTAS.gasto.push(cod+' '+n);if(esI)CUENTAS.ingreso.push(cod+' '+n);
+  cargarConceptos('cjm');cargarConceptos('mv');
+  document.getElementById('pc-nom').value='';
+  toast('<b>Cuenta agregada.</b> Ya aparece como concepto en Caja y en Movimientos diarios.','📒');}
+
+/* ---------- contable: tabs e informes ---------- */
+function tabc(btn,id){
+  btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('act'));
+  document.querySelectorAll('.tabc-body').forEach(b=>b.classList.remove('act'));
+  btn.classList.add('act');document.getElementById('tc-'+id).classList.add('act');}
+function cambiarInforme(){
+  const v=document.getElementById('inf-sel').value;
+  document.querySelectorAll('.inf').forEach(b=>b.classList.remove('act'));
+  document.getElementById('inf-'+v).classList.add('act');}
+function marcarPresente(btn){
+  const h=new Date();const hh=String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0');
+  btn.outerHTML='<span class="chip ok">Presente '+hh+'</span>';
+  toast('<b>Presente registrado.</b> Kickboxing 19:00 · Centro · titular. Ya cuenta para la liquidación de agosto.','✅');}
+
+/* ---------- movimientos diarios ---------- */
+function registrarMov(){
+  const tipo=document.getElementById('mv-tipo').value;
+  const conc=document.getElementById('mv-conc').value;
+  const det=document.getElementById('mv-det').value.trim();
+  const medio=document.getElementById('mv-medio').value,cta=document.getElementById('mv-cta').value,sede=document.getElementById('mv-sede').value;
+  const imp=+document.getElementById('mv-imp').value||0;
+  if(!imp){toast('Ingresá el importe del movimiento.','ℹ️');return;}
+  const esEntrada=tipo==='Entrada';
+  const h=new Date();const f=String(h.getDate()).padStart(2,'0')+'/'+String(h.getMonth()+1).padStart(2,'0');
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td data-l="Fecha">${f}</td><td class="wrap" data-l="Concepto"><b>${conc.replace(/^\S+\s/,'')}</b><br><small>${det||'sin detalle'} · ${sede}</small></td><td data-l="Medio">${medio}</td><td data-l="Cuenta"><small>${cta}</small></td><td class="num" data-l="Importe" style="color:${esEntrada?'var(--good-t)':'var(--bad-t)'};font-weight:700">${esEntrada?'+':'−'} $ ${fmtN(imp)}</td>`;
+  document.getElementById('movs').prepend(tr);
+  document.getElementById('mv-det').value='';document.getElementById('mv-imp').value='';
+  toast('<b>Movimiento registrado.</b> Imputado a <b>'+conc+'</b> por '+cta+' — ya impacta en disponibilidades, resultado y cashflow.','🧾');}
+
+/* ---------- socios: filtro ---------- */
+function norm(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.\s-]/g,'');}
+function filtrarSocios(q){q=norm(q);
+  document.querySelectorAll('#tsocios tbody tr').forEach(tr=>{
+    tr.style.display=norm(tr.textContent).includes(q)?'':'none';});}
+
+/* ---------- check-in ---------- */
+const SOCIOS=[
+  {n:'Martina López',dni:'34512887',plan:'Pase Libre',disc:'Kickboxing',sede:'Centro',hoy:'10:41'},
+  {n:'Bruno Díaz',dni:'33456778',plan:'Pase Libre',disc:'Musculación',sede:'Norte',hoy:'07:52'},
+  {n:'Valentina Ruiz',dni:'40221653',plan:'12 clases',disc:'Muay Thai',sede:'Centro',usadas:7,limite:12},
+  {n:'Julián Pereyra',dni:'38204115',plan:'12 clases',disc:'Boxeo',sede:'Norte',usadas:7,limite:12},
+  {n:'Camila Torres',dni:'43118905',plan:'8 clases',disc:'Kickboxing',sede:'Centro',usadas:8,limite:8},
+  {n:'Sofía Cabrera',dni:'41877230',plan:'Pase Libre',disc:'BJJ',sede:'Centro'}];
+let dupSocio=null;
+function buscarSocio(v){const q=norm(v);return SOCIOS.find(x=>x.dni===q||norm(x.n).includes(q));}
+function checkin(){const v=document.getElementById('dni').value.trim();if(!v)return;
+  const so=buscarSocio(v)||{n:v,plan:'Pase Libre',disc:'Musculación',sede:'Centro'};
+  if(so.hoy){dupSocio=so;
+    document.getElementById('dup-tit').textContent='⚠ '+so.n+' ya ingresó hoy';
+    document.getElementById('dup-sub').textContent='A las '+so.hoy+' · '+so.disc+' · '+so.sede;
+    document.getElementById('dup-msg').innerHTML=so.limite?'Su plan es de '+so.limite+' clases: un segundo ingreso <b>descuenta otra clase</b> ('+(so.usadas+2)+' de '+so.limite+').':'Su plan es Pase Libre: puede volver a entrar. Confirmá si es un segundo ingreso real (por ejemplo, clase a la mañana y musculación a la tarde) o si es un error.';
+    document.getElementById('dupov').classList.add('on');return;}
+  registrarIngreso(so);}
+function registrarIngreso(so){
+  const h=new Date();const hh=String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0');
+  let chip='<span class="chip ok" style="font-size:10px">Autoservicio</span>',msg='Cuota y apto médico verificados.';
+  if(so.limite){so.usadas=(so.usadas||0)+1;
+    if(so.usadas>so.limite){chip='<span class="chip bad" style="font-size:10px">Sin clases · '+so.usadas+' de '+so.limite+'</span>';msg='<b>Agotó las '+so.limite+' clases del mes.</b> Se avisó a recepción; puede pagar una clase suelta o pasar a Pase Libre.';}
+    else{chip='<span class="chip '+(so.usadas===so.limite?'warn':'ok')+'" style="font-size:10px">Clase '+so.usadas+' de '+so.limite+'</span>';msg='Cuota y apto verificados · <b>clase '+so.usadas+' de '+so.limite+'</b>, le quedan '+(so.limite-so.usadas)+'. Se cuenta por clase, no por día.';}}
+  so.hoy=hh;
+  const li=document.createElement('li');
+  li.innerHTML=`<span class="h">${hh}</span> ${so.n} · ${so.disc} ${chip} <span class="sede">${so.sede}</span>`;
+  document.getElementById('feed-checkin').prepend(li);
+  document.getElementById('dni').value='';
+  toast('<b>¡Ingreso registrado!</b> '+msg);}
+function cerrarDup(){document.getElementById('dupov').classList.remove('on');document.getElementById('dni').value='';}
+function confirmarDup(){document.getElementById('dupov').classList.remove('on');registrarIngreso(dupSocio);}
+document.getElementById('dupov').addEventListener('click',e=>{if(e.target.id==='dupov')cerrarDup();});
+
+/* ---------- pagos: total con descuento ---------- */
+const PROMOS={'AMIGO10':10,'VUELTA20':20,'FAMILIA':15};
+function calcTotal(){
+  const plan=document.getElementById('pg-plan').value,promo=document.getElementById('pg-promo').value;
+  const precio=+plan.replace(/\./g,'').match(/\$ (\d+)/)[1];const nombre=plan.split(' — ')[0];
+  const code=promo.split(' — ')[0];const pct=PROMOS[code]||0;const desc=Math.round(precio*pct/100);const total=precio-desc;
+  document.getElementById('pg-total-v').textContent='$ '+fmtN(total);
+  document.getElementById('pg-total-det').innerHTML=nombre+' $ '+fmtN(precio)+(pct?' · <b style="color:#7EE2B0">'+code+' − '+pct+'% (− $ '+fmtN(desc)+')</b>':' · sin promo');
+  document.getElementById('pg-btn').textContent='Registrar pago · $ '+fmtN(total);}
+
+/* ---------- vigencias ---------- */
+let vigSocio='',vigFecha=null;
+function parseFecha(s){const[d,m,a]=s.split('/');return new Date(+a,+m-1,+d);}
+function fmtFecha(d){return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();}
+function abrirVigencia(nombre,hasta){vigSocio=nombre;vigFecha=parseFecha(hasta);
+  document.getElementById('mv-sub').textContent=nombre+' — vence el '+hasta;
+  document.getElementById('mv-dias').value=15;calcularFecha();
+  document.getElementById('overlay').classList.add('on');}
+function calcularFecha(){const dias=+document.getElementById('mv-dias').value||0;
+  const n=new Date(vigFecha);n.setDate(n.getDate()+dias);
+  document.getElementById('mv-nueva').textContent='Nuevo vencimiento: '+fmtFecha(n);}
+function cerrarModal(){document.getElementById('overlay').classList.remove('on');}
+function confirmarVigencia(){const dias=document.getElementById('mv-dias').value;cerrarModal();
+  toast(`<b>Vigencia de ${vigSocio} extendida ${dias} días.</b> Se le avisó por la app.`);}
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target.id==='overlay')cerrarModal();});
+
+/* ---------- tabs stock ---------- */
+function tab(btn,id){btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('act'));
+  document.querySelectorAll('.tab-body').forEach(b=>b.classList.remove('act'));
+  btn.classList.add('act');document.getElementById('tb-'+id).classList.add('act');}
+
+/* ---------- venta rápida ---------- */
+let carrito=[];
+function agregar(n,p){carrito.push([n,p]);
+  const t=document.getElementById('ticket');
+  t.innerHTML=carrito.map(([a,b])=>`<li><span>${a}</span><span>$ ${fmtN(b)}</span></li>`).join('');
+  document.getElementById('total').textContent='$ '+fmtN(carrito.reduce((s,[,b])=>s+b,0));}
+function cobrar(){if(!carrito.length){toast('El ticket está vacío.','ℹ️');return;}
+  carrito=[];document.getElementById('ticket').innerHTML='<li style="color:var(--muted)">Sin productos todavía</li>';
+  document.getElementById('total').textContent='$ 0';
+  toast('<b>Venta registrada.</b> Stock descontado de la sede.');}
+
+/* ---------- avisos ---------- */
+function publicarAviso(){const t=document.getElementById('av-t').value.trim()||'Nuevo aviso';
+  const d=document.getElementById('av-d').value;
+  const li=document.createElement('li');li.className='wrap';li.style.whiteSpace='normal';
+  li.innerHTML=`📣 <b>${t}</b> · ${d.replace('Todos los socios','Todos')} <span class="sede">recién publicado</span>`;
+  document.getElementById('avisos-list').prepend(li);
+  document.getElementById('av-t').value='';document.getElementById('av-m').value='';
+  toast('<b>Aviso publicado.</b> Notificación enviada a la app.','📣');}
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(html,icon){const t=document.getElementById('toast');
+  t.innerHTML=`<span class="ticon">${icon||'✓'}</span><span>${html}</span>`;t.classList.add('on');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200);}
+
+/* ---------- tablas responsive: etiqueta cada celda con su encabezado ---------- */
+document.querySelectorAll('table').forEach(t=>{
+  const heads=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());
+  if(!heads.length)return;
+  t.classList.add('rtable');
+  t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{
+    if(heads[i])td.dataset.l=heads[i];
+  }));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+order: 3
+featured: true
+category: platform
+kind: client
+status: wip
+year: "2026"
+accent: "#7cf2c8"
+demo: "/demos/gimnasio/index.html"
+gallery: ["../../assets/shots/gimnasio-1.png", "../../assets/shots/gimnasio-2.png", "../../assets/shots/gimnasio-3.png", "../../assets/shots/gimnasio-desktop.png"]
+title: { es: "Plataforma de gestión para gimnasio de artes marciales", en: "Management platform for a martial arts gym" }
+tagline: { es: "Panel admin, check-in, app del socio instalable y contabilidad por partida doble.", en: "Admin panel, check-in, installable member app and double-entry accounting." }
+summary: { es: "Reemplazo del software comercial que usaba el gimnasio: panel administrativo, check-in de autoservicio, app del socio para iOS/Android, caja, módulo contable y honorarios de profesores.", en: "Replacement for the gym's commercial software: admin panel, self-service check-in, iOS/Android member app, cash register, accounting module and instructor fees." }
+challenge: { es: "El sistema anterior no permitía múltiples sedes, no llevaba la contabilidad y los cupos de clases se sobrevendían cuando muchos socios reservaban al mismo tiempo.", en: "The previous system didn't support multiple locations, had no accounting, and class slots got oversold when many members booked at once." }
+solution: { es: "Arquitectura en capas (core → servicios → adaptadores) en un monorepo: panel Next.js, app del socio en Vite + Capacitor, API en Hono y workers. Contabilidad por partida doble con asientos balanceados y dinero en centavos; los cupos se resuelven con un update condicional atómico.", en: "Layered architecture (core → services → adapters) in a monorepo: Next.js panel, Vite + Capacitor member app, Hono API and workers. Double-entry accounting with balanced entries and money in cents; slot booking uses an atomic conditional update." }
+highlights:
+  es: ["Monorepo: Next.js 16 + Vite/Capacitor + API Hono + workers BullMQ", "Partida doble con asientos balanceados y dinero en centavos", "Webhooks idempotentes y permisos por actor y sede", "Concurrencia de cupos resuelta sin locks (updateMany condicional)", "Trabajo en equipo por PRs con CI y tests en Vitest", "La demo muestra el prototipo de preventa: check-in por DNI/QR, caja por turno, contable y app del socio"]
+  en: ["Monorepo: Next.js 16 + Vite/Capacitor + Hono API + BullMQ workers", "Double-entry accounting with balanced entries and money in cents", "Idempotent webhooks and per-actor, per-location permissions", "Slot concurrency solved without locks (conditional updateMany)", "Team workflow through PRs with CI and Vitest tests", "The demo shows the pre-sale prototype: ID/QR check-in, shift cash register, accounting and member app"]
+role: { es: "Desarrollador full stack principal (con un colaborador de frontend)", en: "Lead full stack developer (with a frontend collaborator)" }
+stack: ["Next.js 16", "React 19", "Hono", "Capacitor", "Vite", "TanStack Query", "Prisma", "PostgreSQL", "BullMQ", "Vitest"]

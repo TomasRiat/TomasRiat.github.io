@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B1220">
+<title>MarketAsist · Demo</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-l">
+    <span class="ma-logo" aria-hidden="true">M</span>
+    <b class="ma-name">MarketAsist</b>
+    <nav class="views" role="tablist" id="views"></nav>
+  </div>
+  <div class="top-r">
+    <span class="sello" id="sello"></span>
+    <span class="seg" role="group" aria-label="Idioma / Language"><button type="button" data-act="lang" data-l="es">ES</button><button type="button" data-act="lang" data-l="en">EN</button></span>
+    <button type="button" class="btn-reset" data-act="reset" id="btnReset"></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="v-market" id="vMarket">
+    <div class="toolbar" id="toolbar"></div>
+    <div class="browser">
+      <div class="b-bar">
+        <span class="b-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="b-url"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3.5" y="7" width="9" height="6.5" rx="1.5" fill="currentColor"/></svg><span>plaza.example/marketplace/inbox</span></span>
+        <span class="b-ext" title="MarketAsist"><span class="ma-logo sm" aria-hidden="true">M</span><i class="b-ext-dot" id="extDot"></i></span>
+      </div>
+      <div class="m-tabs" role="tablist" id="mTabs"></div>
+      <div class="b-body" id="bBody" data-pane="thread">
+        <aside class="inbox" id="inbox"></aside>
+        <section class="thread" id="thread"></section>
+        <aside class="ext" id="ext" aria-label="MarketAsist"></aside>
+      </div>
+    </div>
+    <div class="wa-stack" id="waStack" aria-live="polite"></div>
+  </section>
+  <section class="v-dash" id="vDash" hidden></section>
+</main>
+
+<div class="drawer" id="drawer" hidden><div class="drawer-bg" data-act="cerrarDrawer"></div><div class="drawer-box" id="drawerBox" role="dialog" aria-modal="true"></div></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>microeditor · edición de video con IA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0c0f'/%3E%3Crect x='10' y='5' width='12' height='22' rx='3' fill='none' stroke='%23d7ff3a' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23d7ff3a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="bar">
+  <div class="logo"><span class="logo-icon" aria-hidden="true"></span><span>micro<b>editor</b></span></div>
+  <div class="crumb"><span data-t="projects"></span><i>/</i><b>reel-demo-03.mov</b><span class="pill" id="statusPill"></span></div>
+  <div class="bar-actions">
+    <div class="lang" role="group" aria-label="Idioma / Language"><button data-lang="es">ES</button><button data-lang="en">EN</button></div>
+    <button class="btn ghost" id="reset" data-t="reset"></button>
+  </div>
+</header>
+
+<main class="editor" id="editor">
+  <section class="player-col">
+    <div class="player-wrap" id="playerWrap">
+      <canvas id="screen" width="360" height="640" aria-label="Vista previa del video"></canvas>
+      <button class="big-play" id="bigPlay" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+    </div>
+    <div class="transport">
+      <button class="icon-btn" id="play" aria-label="Play"></button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Posición">
+      <span class="clock" id="clock">0:00 / 0:00</span>
+    </div>
+    <div class="player-opts">
+      <div class="seg" id="viewSeg"><button data-view="edit" data-t="viewEdit"></button><button data-view="orig" data-t="viewOrig"></button></div>
+      <div class="seg" id="fmtSeg"><button data-fmt="v">9:16</button><button data-fmt="h">16:9</button></div>
+    </div>
+  </section>
+
+  <section class="center-col">
+    <div class="card transcript-card">
+      <div class="tr-head">
+        <div>
+          <h2 data-t="transcript"></h2>
+          <p class="muted" id="trMeta"></p>
+        </div>
+        <div class="seg tools" id="toolSeg"><button data-tool="cut" data-t="toolCut"></button><button data-tool="hi" data-t="toolHi"></button><button data-tool="seek" data-t="toolSeek"></button></div>
+      </div>
+      <div class="tr-actions">
+        <label class="switch"><input type="checkbox" id="silToggle"><span></span><b data-t="cutSil"></b></label>
+        <button class="btn sm" id="fillerBtn"></button>
+        <button class="btn sm ghost" id="clearBtn" data-t="clearEdits"></button>
+        <span class="stats" id="stats"></span>
+      </div>
+      <div class="transcript" id="transcript"></div>
+      <p class="hint" data-t="hint"></p>
+    </div>
+    <div class="card timeline-card">
+      <div class="tl-head"><h2 data-t="timeline"></h2><div class="tl-legend" id="tlLegend"></div></div>
+      <div class="timeline" id="timeline">
+        <div class="ruler" id="ruler"></div>
+        <div class="track wave-track"><canvas id="wave"></canvas><div class="overlays" id="ovWave"></div></div>
+        <div class="track clip-track" id="clipTrack"></div>
+        <div class="playhead" id="playhead"></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side-col">
+    <div class="card ai-card">
+      <div class="card-title"><span class="spark" aria-hidden="true"></span><h2 data-t="aiTitle"></h2></div>
+      <p class="muted" data-t="aiDesc"></p>
+      <button class="btn primary wide" id="aiBtn"></button>
+      <div class="ai-out" id="aiOut" hidden></div>
+    </div>
+    <div class="card">
+      <h2 class="label" data-t="styleTitle"></h2>
+      <div class="styles" id="styles"></div>
+      <label class="field"><span data-t="hookLabel"></span><input id="hookIn" autocomplete="off"></label>
+    </div>
+    <div class="card">
+      <button class="btn render wide" id="renderBtn"></button>
+      <h2 class="label renders-title" data-t="renders"></h2>
+      <ul class="renders" id="renders"></ul>
+    </div>
+  </aside>
+</main>
+
+<div class="modal" id="renderModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+    <div class="modal-head"><h2 id="rTitle"></h2><span class="pct" id="rPct">0 %</span></div>
+    <div class="steps" id="rSteps"></div>
+    <div class="progress"><i id="rBar"></i></div>
+    <pre class="log" id="rLog"></pre>
+    <div class="modal-foot"><button class="btn" id="rCancel"></button><button class="btn primary" id="rDone" hidden></button></div>
+  </div>
+</div>
+
+<div class="seal" data-t="seal"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

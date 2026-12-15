@@ -1,0 +1,19 @@
+order: 5
+featured: true
+category: saas
+kind: own
+status: production
+year: "2026"
+accent: "#e9c46a"
+demo: "/demos/barberasist/index.html"
+gallery: ["../../assets/shots/barberasist-1.png", "../../assets/shots/barberasist-3.png", "../../assets/shots/barberasist-2.png", "../../assets/shots/barberasist-4.png"]
+title: { es: "BarberAsist — SaaS multi-tenant para barberías", en: "BarberAsist — multi-tenant SaaS for barbershops" }
+tagline: { es: "Reservas, panel, portales y fidelidad con QR. Nació para una barbería real y hoy es multi-tenant.", en: "Bookings, dashboard, portals and QR loyalty. Born for a real barbershop, now multi-tenant." }
+summary: { es: "Empezó como el sistema de una barbería (reservas online, panel admin, portal de barbero y de cliente, programa de fidelidad con QR), que está en producción. Después lo convertí en un SaaS multi-tenant con alta de tiendas en autoservicio por subdominio.", en: "It started as the system for one barbershop (online booking, admin panel, barber and customer portals, QR loyalty program), which is in production. I then turned it into a multi-tenant SaaS with self-serve shop sign-up by subdomain." }
+challenge: { es: "Pasar de un solo negocio a muchos sin que los datos de una barbería se filtren nunca a otra, y sin reescribir todo el código.", en: "Going from one business to many without data ever leaking between shops, and without rewriting the whole codebase." }
+solution: { es: "Creé un cliente de base de datos con alcance por tenant (Prisma $extends) que inyecta el shopId en todas las queries, más un chequeo en el build que rechaza imports de Prisma sin alcance. Los tests de aislamiento prueban que, sin esa inyección, 9 de 22 casos fallan.", en: "I built a tenant-scoped database client (Prisma $extends) that injects the shopId into every query, plus a build-time check that rejects unscoped Prisma imports. Isolation tests prove that without it, 9 of 22 cases fail." }
+highlights:
+  es: ["Aislamiento multi-tenant con Prisma $extends + guard en el build", "Tests de aislamiento entre tenants con Vitest", "Branding por tienda y alta self-serve por subdominio", "Cobros con Mercado Pago y cola de notificaciones con cron", "Versión single-tenant en producción"]
+  en: ["Multi-tenant isolation with Prisma $extends + build-time guard", "Cross-tenant isolation tests with Vitest", "Per-shop branding and self-serve sign-up by subdomain", "Mercado Pago payments and a cron-driven notification queue", "Single-tenant version in production"]
+role: { es: "Desarrollo completo", en: "Full development" }
+stack: ["Next.js 16", "React 19", "Tailwind CSS 4", "Prisma 7", "PostgreSQL", "NextAuth", "Mercado Pago", "Resend", "Vitest", "n8n"]

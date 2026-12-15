@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#16171a">
+<title>Norpar Hub · Demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff5b2e'/%3E%3Cpath d='M9 23V9h3.2l7.6 9.4V9H23v14h-3.2L12.2 13.6V23z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--acc)"/><path d="M9 23V9h3.2l7.6 9.4V9H23v14h-3.2L12.2 13.6V23z" fill="#fff"/></svg>
+      <div><strong>Norpar Hub</strong><span data-i="brandSub">Repuestos mayoristas</span></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Secciones"></nav>
+    <div class="side-foot" id="sideFoot"></div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <div class="top-l"><h1 id="pageTitle"></h1><p id="pageSub"></p></div>
+      <div class="top-r">
+        <span class="health" id="health"></span>
+        <div class="seg" role="group" aria-label="Idioma"><button type="button" data-action="lang" data-lang="es">ES</button><button type="button" data-action="lang" data-lang="en">EN</button></div>
+        <button class="btn ghost sm" type="button" data-action="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="reset">Reiniciar demo</span></button>
+      </div>
+    </header>
+    <section class="view" id="view"></section>
+  </main>
+</div>
+<div id="overlay"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="stamp" data-i="stamp">Demo recreada · datos de ejemplo</div>
+<script src="app.js"></script>
+</body>
+</html>

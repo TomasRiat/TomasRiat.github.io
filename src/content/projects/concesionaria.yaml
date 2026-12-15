@@ -1,0 +1,18 @@
+order: 7
+category: platform
+kind: client
+status: production
+year: "2026"
+accent: "#ff6b6b"
+demo: "/demos/concesionaria/index.html"
+gallery: ["../../assets/shots/concesionaria-1.png", "../../assets/shots/concesionaria-2.png", "../../assets/shots/concesionaria-3.png", "../../assets/shots/concesionaria-4.png"]
+title: { es: "Sistema de gestión para concesionaria de motos", en: "Management system for a motorcycle dealership" }
+tagline: { es: "Stock, precios, cuotas, caja, financiación propia, service y catálogo público.", en: "Stock, pricing, installments, cash, in-house financing, service and public catalog." }
+summary: { es: "Sistema integral para una concesionaria multimarca, con catálogo público integrado al stock. En producción desde junio de 2026 y en desarrollo activo.", en: "All-in-one system for a multi-brand dealership, with a public catalog tied to stock. In production since June 2026 and under active development." }
+challenge: { es: "Listas de proveedores en Excel con formatos distintos, financiación propia con cuotas y dinero que no podía tener errores de redondeo.", en: "Supplier price lists in Excel with different formats, in-house installment financing and money that couldn't have rounding errors." }
+solution: { es: "Importador de Excel con mapeo de columnas por proveedor, dinero con Prisma.Decimal, colas con BullMQ y una auditoría de seguridad con hardening: webhooks con comparación timing-safe y uploads con tope por streaming.", en: "Excel importer with per-supplier column mapping, money with Prisma.Decimal, BullMQ queues, and a security audit with hardening: timing-safe webhook comparison and streaming upload limits." }
+highlights:
+  es: ["Importador de Excel de proveedores con mapeo de columnas", "Dinero con Decimal y financiación propia en cuotas", "Auditoría de seguridad: webhooks timing-safe, uploads acotados", "Base preparada para multi-sucursal", "Dashboards con Recharts"]
+  en: ["Supplier Excel importer with column mapping", "Decimal money and in-house installment financing", "Security audit: timing-safe webhooks, bounded uploads", "Multi-branch-ready data model", "Dashboards with Recharts"]
+role: { es: "Desarrollador full stack", en: "Full stack developer" }
+stack: ["Next.js 16", "React 19", "Tailwind CSS 4", "Prisma", "PostgreSQL", "BullMQ", "Redis", "Zod", "Recharts"]

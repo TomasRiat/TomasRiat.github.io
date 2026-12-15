@@ -1,0 +1,18 @@
+order: 19
+category: ai
+kind: own
+status: mvp
+year: "2026"
+accent: "#f43f5e"
+demo: "/demos/editor-video-ia/index.html"
+gallery: ["../../assets/shots/editor-video-ia-1.png", "../../assets/shots/editor-video-ia-2.png", "../../assets/shots/editor-video-ia-3.png", "../../assets/shots/editor-video-ia-4.png"]
+title: { es: "Motor de edición de video con IA", en: "AI video editing engine" }
+tagline: { es: "Transcribe, corta silencios, subtitula palabra por palabra y anima motion graphics.", en: "Transcribes, cuts silences, adds word-by-word captions and animates motion graphics." }
+summary: { es: "Herramienta interna para producir reels: transcripción local con Whisper, edición sobre el texto (qué cortar o destacar), subtítulos animados con la marca, formato vertical y un modo automático donde la IA propone los cortes.", en: "Internal tool to produce reels: local transcription with Whisper, text-based editing (what to cut or highlight), branded animated captions, vertical format and an automatic mode where AI proposes the cuts." }
+challenge: { es: "Editar cada video a mano llevaba horas, y las herramientas comerciales no permitían clonar un estilo de marca de forma repetible.", en: "Editing each video by hand took hours, and commercial tools couldn't replicate a brand style repeatably." }
+solution: { es: "Un motor en Python sobre ffmpeg y faster-whisper con estilos configurables por marca, más una app local en FastAPI donde se edita sobre la transcripción. La IA devuelve los cortes como salida estructurada validada con Pydantic.", en: "A Python engine on top of ffmpeg and faster-whisper with per-brand configurable styles, plus a local FastAPI app for editing over the transcript. AI returns cuts as structured output validated with Pydantic." }
+highlights:
+  es: ["Transcripción local con faster-whisper", "Edición basada en texto sobre la transcripción", "Cortes propuestos por LLM con salida estructurada (Pydantic)", "Render con ffmpeg y motion graphics animados"]
+  en: ["Local transcription with faster-whisper", "Text-based editing over the transcript", "LLM-proposed cuts with structured output (Pydantic)", "ffmpeg rendering and animated motion graphics"]
+role: { es: "Desarrollo completo", en: "Full development" }
+stack: ["Python", "FastAPI", "ffmpeg", "faster-whisper", "LLM API", "Pydantic", "GSAP"]

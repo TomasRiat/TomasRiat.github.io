@@ -1,0 +1,52 @@
+---
+import { profile, routes, useTranslations, type Lang } from '@/i18n/ui';
+interface Props {
+  lang: Lang;
+  alternate: string;
+}
+const { lang, alternate } = Astro.props;
+const t = useTranslations(lang);
+const home = routes.home[lang];
+const links = [
+  { href: `${home}#demos`, label: 'Demos' },
+  { href: `${home}#proyectos`, label: t('nav.work') },
+  { href: `${home}#sobre-mi`, label: t('nav.about') },
+  { href: `${home}#stack`, label: t('nav.stack') },
+  { href: `${home}#contacto`, label: t('nav.contact') },
+];
+---
+
+<header class="fixed inset-x-0 top-0 z-50" transition:name="site-header">
+  <div class="container-x mt-3 flex items-center justify-between gap-4 rounded-full border border-line/70 bg-ink/70 py-2 pr-2 pl-5 backdrop-blur-xl">
+    <a href={home} class="group flex items-center gap-2.5 font-display text-[0.95rem] font-semibold tracking-tight" aria-label={profile.name}>
+      <span class="grid size-7 place-items-center rounded-lg bg-signal font-mono text-xs font-bold text-ink transition-transform duration-500 group-hover:rotate-[-8deg]">TR</span>
+      <span class="hidden sm:inline">{profile.name}</span>
+    </a>
+    <nav aria-label="Principal" class="hidden md:block">
+      <ul class="flex items-center gap-1 text-sm text-paper/75">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} class="rounded-full px-3.5 py-2 transition-colors hover:bg-ink-3 hover:text-paper">
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="flex items-center gap-2">
+      <a
+        href={alternate}
+        hreflang={lang === 'es' ? 'en' : 'es'}
+        lang={lang === 'es' ? 'en' : 'es'}
+        class="chip !py-2 transition-colors hover:border-paper/40"
+        data-astro-reload={false}
+      >
+        <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.8 2.5 15.2 0 18M12 3c-2.5 2.8-2.5 15.2 0 18"></path></svg>
+        {lang === 'es' ? 'EN' : 'ES'}
+      </a>
+      <a href={`${home}#contacto`} class="btn btn-primary !py-2 !text-sm">{t('nav.contact')}</a>
+    </div>
+  </div>
+</header>

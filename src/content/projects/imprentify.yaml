@@ -1,0 +1,20 @@
+order: 4
+featured: true
+category: saas
+kind: own
+status: production
+year: "2026"
+accent: "#ff8a3d"
+demo: "/demos/imprentify/index.html"
+live: "https://imprentify.com"
+gallery: ["../../assets/shots/imprentify-1.png", "../../assets/shots/imprentify-2.png", "../../assets/shots/imprentify-3.png", "../../assets/shots/imprentify-4.png"]
+title: { es: "Imprentify — SaaS de infoproductos con IA", en: "Imprentify — AI info-product SaaS" }
+tagline: { es: "De un tema a un ebook maquetado, mockups, ficha de venta y anuncios. Con créditos y cobros reales.", en: "From a topic to a typeset ebook, mockups, sales page copy and ads. With credits and real payments." }
+summary: { es: "SaaS propio en producción: genera infoproductos completos con LLMs (índice, capítulos, PDF maquetado, portadas, copy de anuncios) y los publica en Tiendanube. Funciona con un sistema de créditos y suscripciones.", en: "My own SaaS in production: it generates full info-products with LLMs (outline, chapters, typeset PDF, covers, ad copy) and publishes them to Tiendanube. Runs on credits and subscriptions." }
+challenge: { es: "Generar un producto largo con IA tarda minutos y puede fallar a mitad de camino: el usuario no puede quedarse esperando ni perder los créditos que pagó.", en: "Generating a long product with AI takes minutes and can fail midway: users can't be left waiting or lose the credits they paid for." }
+solution: { es: "Separé la web de un worker con cola en la base de datos: varios workers toman trabajos con un UPDATE condicional, el progreso se muestra paso a paso y, si un trabajo falla, los créditos se reintegran. El saldo es un libro contable con claves idempotentes.", en: "I split the web app from a worker with a database-backed queue: several workers claim jobs with a conditional UPDATE, progress is shown step by step and, if a job fails, credits are refunded. The balance is a ledger with idempotency keys." }
+highlights:
+  es: ["LLM con salida estructurada y streaming", "Créditos como libro contable con claves idempotentes y reintegros", "Cola de trabajos en la base de datos con múltiples workers", "Cobros con Mercado Pago (suscripciones) y Whop, OAuth con Tiendanube", "48 pruebas automatizadas en Docker + PostgreSQL"]
+  en: ["LLM with structured output and streaming", "Credits as a ledger with idempotency keys and refunds", "Database-backed job queue with multiple workers", "Payments with Mercado Pago (subscriptions) and Whop, Tiendanube OAuth", "48 automated tests on Docker + PostgreSQL"]
+role: { es: "Fundador · desarrollo completo", en: "Founder · full development" }
+stack: ["Python", "FastAPI", "SQLAlchemy", "PostgreSQL", "LLM API", "Jinja2", "Mercado Pago", "Docker", "Headless Chrome"]

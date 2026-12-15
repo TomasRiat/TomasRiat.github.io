@@ -1,0 +1,19 @@
+order: 2
+featured: true
+category: saas
+kind: partners
+status: production
+year: "2026"
+accent: "#8f8cff"
+demo: "/demos/plataforma-viajes/index.html"
+gallery: ["../../assets/shots/plataforma-viajes-1.png", "../../assets/shots/plataforma-viajes-2.png", "../../assets/shots/plataforma-viajes-3.png", "../../assets/shots/plataforma-viajes-4.png"]
+title: { es: "Plataforma integral para agencia de viajes premium", en: "End-to-end platform for a premium travel agency" }
+tagline: { es: "CRM, ERP financiero, cotizador con PDF y pagos internacionales para un equipo en 4 países.", en: "CRM, financial ERP, PDF quote builder and international payments for a team in 4 countries." }
+summary: { es: "Sistema de punta a punta para una agencia de viajes de lujo: leads, cotizaciones con marca, cobros en cuotas con Stripe y Mercado Pago, portal del pasajero y automatizaciones.", en: "End-to-end system for a luxury travel agency: leads, branded quotes, installment payments with Stripe and Mercado Pago, a traveler portal and automations." }
+challenge: { es: "La agencia operaba con planillas y chats: cotizaciones armadas a mano, cobros en distintas monedas y un equipo distribuido en cuatro países con zonas horarias distintas.", en: "The agency ran on spreadsheets and chats: hand-made quotes, payments in different currencies and a team spread across four countries and time zones." }
+solution: { es: "Construí una app Next.js con CRM de leads, cotizador que genera PDFs con react-pdf, webhooks de pago de Stripe y Mercado Pago, cron de cuotas, y un sitio público adaptado a los requisitos de Stripe. Integraciones con ManyChat, n8n y Telegram.", en: "I built a Next.js app with a lead CRM, a quote builder that generates PDFs with react-pdf, Stripe and Mercado Pago payment webhooks, an installment cron, and a public site compliant with Stripe requirements. Integrations with ManyChat, n8n and Telegram." }
+highlights:
+  es: ["Webhooks de Stripe y Mercado Pago con conciliación de cuotas", "PDFs de cotización con marca generados en el servidor", "Manejo de fechas consistente para un equipo multi-país", "Monitoreo de errores con Sentry y emails con Resend", "Más de 280 commits, en producción"]
+  en: ["Stripe and Mercado Pago webhooks with installment reconciliation", "Branded quote PDFs generated server-side", "Consistent date handling for a multi-country team", "Error monitoring with Sentry and emails with Resend", "280+ commits, in production"]
+role: { es: "Socio técnico · desarrollador full stack", en: "Technical partner · full stack developer" }
+stack: ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Redis", "Stripe", "Mercado Pago", "react-pdf", "Sentry", "n8n"]

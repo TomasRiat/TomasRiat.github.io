@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F7F4EE">
+<title>Imprentify · Demo</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="barra">
+  <div class="cont barra-in">
+    <button class="logo" data-act="ir" data-v="nuevo" aria-label="Imprentify">
+      <svg class="marca" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF5A36"/><stop offset=".55" stop-color="#FF8A3D"/><stop offset="1" stop-color="#FFC23D"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="#16130F"/><path fill="#FBF8F3" d="M50 78C40 70 28 68 15 70V35C28 33 40 35 50 43Z"/><path fill="url(#lg)" d="M50 78C60 70 72 68 85 70V35C72 33 60 35 50 43Z"/><path fill="#FFC23D" d="M50 10 Q50 22 62 22 Q50 22 50 34 Q50 22 38 22 Q50 22 50 10Z"/></svg>
+      <b>Imprentify</b>
+    </button>
+    <nav class="nav" id="nav"></nav>
+    <div class="herr">
+      <div class="idioma" role="group" aria-label="Idioma / Language">
+        <button type="button" data-act="lang" data-l="es">ES</button><button type="button" data-act="lang" data-l="en">EN</button>
+      </div>
+      <button type="button" class="reiniciar" data-act="reset" id="btnReset"></button>
+      <button type="button" class="saldo" data-act="ir" data-v="creditos" id="saldo"><i></i><span id="saldoN">0</span> <em id="saldoTxt"></em></button>
+    </div>
+  </div>
+</header>
+
+<main id="app" class="cont"></main>
+
+<div class="sello" id="sello"></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="modal" id="modal" hidden><div class="modal-fondo" data-act="cerrar"></div><div class="modal-caja" id="modalCaja" role="dialog" aria-modal="true"></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+order: 11
+category: web
+kind: partners
+status: production
+year: "2026"
+accent: "#c084fc"
+demo: "/demos/concierge/index.html"
+gallery: ["../../assets/shots/concierge-1.png", "../../assets/shots/concierge-2.png", "../../assets/shots/concierge-3.png", "../../assets/shots/concierge-4.png"]
+title: { es: "Plataforma de concierge con red de revendedores", en: "Concierge platform with a reseller network" }
+tagline: { es: "Catálogo bilingüe, pedidos, presupuestos compartibles y comisiones. Con 2FA y agenda cifrada.", en: "Bilingual catalog, orders, shareable quotes and commissions. With 2FA and an encrypted address book." }
+summary: { es: "Catálogo de servicios de concierge con vistas para revendedores y clientes, pedidos, presupuestos que se comparten por link, panel de dinero y comisiones, y difusiones. Instalable como PWA.", en: "Concierge services catalog with reseller and customer views, orders, quotes shared by link, a money and commissions dashboard, and broadcasts. Installable as a PWA." }
+challenge: { es: "Manejar precios netos de proveedores y datos de contacto sensibles en una app que usan revendedores externos.", en: "Handling suppliers' net prices and sensitive contact data in an app used by external resellers." }
+solution: { es: "Backend liviano en Hono + PostgreSQL con agenda cifrada (PBKDF2 + AES-GCM), verificación en dos pasos y gestión de sesiones. SEO y Open Graph generados en el servidor, i18n ES/EN y deploy automático con webhook de GitHub.", en: "Lightweight Hono + PostgreSQL backend with an encrypted address book (PBKDF2 + AES-GCM), two-factor auth and session management. Server-rendered SEO and Open Graph, ES/EN i18n and auto-deploy via GitHub webhook." }
+highlights:
+  es: ["Agenda cifrada con PBKDF2 + AES-GCM", "2FA y gestión de sesiones", "187 controles automatizados en Chrome headless contra PostgreSQL real", "Tests de base con PGlite", "PWA bilingüe con deploy continuo"]
+  en: ["Encrypted address book with PBKDF2 + AES-GCM", "2FA and session management", "187 automated checks in headless Chrome against a real PostgreSQL", "Database tests with PGlite", "Bilingual PWA with continuous deploy"]
+role: { es: "Socio técnico · desarrollo completo", en: "Technical partner · full development" }
+stack: ["Node.js", "Hono", "PostgreSQL", "PGlite", "Vanilla JS", "PWA", "Docker"]

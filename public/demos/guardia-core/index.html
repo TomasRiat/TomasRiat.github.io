@@ -1,0 +1,2273 @@
+<!doctype html>
+<html lang="es">
+<head>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Demo navegable de guardia-core: control de acceso, analitica de video con IA, visitantes, contratistas, rondas y back-office SaaS.">
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; padding: 0; }
+  body { min-height: 100vh; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+</style>
+<title>Consola guardia-core</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+/*
+  Demo autonoma de la consola. Se compromete con un solo mundo visual —sala de
+  monitoreo— porque es el entorno real del producto. Todo color se pinta
+  explicito para que no herede el fondo del host.
+  El acento (--acento) lo inyecta el JS con el color de la marca activa.
+*/
+:root {
+  --ground: #080c14;
+  --surface: #0f151f;
+  --surface-2: #151d2a;
+  --line: #1e2939;
+  --line-soft: #17202d;
+  --ink: #e9eff8;
+  --ink-2: #a9b8cd;
+  --ink-3: #6f8099;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --acento: #f97316;
+
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, select, input { font-family: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+
+h1, h2, h3 { font-family: var(--f-display); margin: 0; letter-spacing: -0.015em; line-height: 1.2; }
+p { margin: 0; }
+.mono { font-family: var(--f-mono); }
+.tenue { color: var(--ink-3); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------ aviso demo */
+.aviso {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 16px;
+  background: color-mix(in srgb, var(--acento) 14%, var(--surface-2));
+  border-bottom: 1px solid var(--line);
+  font-size: 12px; color: var(--ink-2);
+}
+.aviso strong { color: var(--ink); font-weight: 600; }
+.aviso button {
+  margin-left: auto; background: none; border: 1px solid var(--line);
+  color: var(--ink-3); border-radius: 6px; padding: 2px 9px; font-size: 11px;
+}
+.aviso button:hover { color: var(--ink); }
+
+/* ------------------------------------------------------------ estructura */
+.app { display: flex; min-height: 100vh; }
+
+.lateral {
+  width: 246px; flex-shrink: 0;
+  border-right: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh;
+}
+@media (max-width: 950px) { .lateral { display: none; } }
+
+.lateral-marca { display: flex; align-items: center; gap: 10px; padding: 18px 18px 22px; }
+/* Un logo horizontal no entra al lado de un texto: pasa a ocupar el ancho. */
+.lateral-marca[data-logo="1"] { flex-direction: column; align-items: stretch; gap: 7px; }
+.marca-logo { display: block; width: 100%; height: auto; }
+.ico-cuenta { display: inline-flex; flex: none; color: var(--muted, #8b98a9); }
+.ico-cuenta svg { width: 16px; height: 16px; }
+.marca-pie { font-size: 11px; color: var(--ink-3); }
+.glifo {
+  width: 34px; height: 34px; flex-shrink: 0;
+  display: grid; place-items: center; border-radius: 9px;
+  background: color-mix(in srgb, var(--acento) 20%, transparent);
+  color: var(--acento);
+}
+.lateral-marca b { display: block; font-size: 13.5px; font-weight: 600; }
+.lateral-marca span { display: block; font-size: 11px; color: var(--ink-3); }
+
+.grupo { padding: 0 10px; margin-bottom: 16px; }
+.grupo-t {
+  padding: 0 10px 6px;
+  font-family: var(--f-mono); font-size: 9.5px; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 8px 10px; border: none; background: none; border-radius: 8px;
+  color: var(--ink-3); font-size: 13px; text-align: left;
+  transition: background 0.14s, color 0.14s;
+}
+.nav-item:hover { background: var(--surface-2); color: var(--ink); }
+.nav-item[aria-current="page"] {
+  background: color-mix(in srgb, var(--acento) 16%, transparent);
+  color: var(--ink); font-weight: 500;
+}
+.nav-item[aria-current="page"] svg { color: var(--acento); }
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+.lateral-pie { margin-top: auto; padding: 12px 18px; border-top: 1px solid var(--line); font-size: 11px; color: var(--ink-3); }
+
+.principal { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* ------------------------------------------------------------ barra */
+.barra {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 18px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ground) 88%, transparent);
+  backdrop-filter: blur(8px);
+}
+.selectores { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.sep { color: var(--ink-3); }
+
+.selector { position: relative; }
+.selector-btn {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 11px; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink); text-align: left;
+}
+.selector-btn:hover { background: var(--surface-2); }
+.selector-btn b { display: block; font-size: 12.5px; font-weight: 500; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selector-btn span { display: block; font-size: 9.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3); }
+.bolita { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+.menu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 30;
+  width: 306px; max-width: 84vw;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface-2); box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+  overflow: hidden; animation: baja 0.18s ease-out;
+}
+@keyframes baja { from { transform: translateY(-6px); } to { transform: none; } }
+.menu-t {
+  padding: 8px 12px; border-bottom: 1px solid var(--line);
+  font-family: var(--f-mono); font-size: 9.5px; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.menu-t + .menu-t, .menu-item + .menu-t { border-top: 1px solid var(--line); }
+.menu-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 9px 12px; border: none; background: none; color: var(--ink); text-align: left;
+}
+.menu-item:hover { background: rgba(255,255,255,0.05); }
+.menu-item[data-activo="1"] { background: rgba(255,255,255,0.05); }
+.menu-item b { display: block; font-size: 12.5px; font-weight: 400; }
+.menu-item small { display: block; font-size: 10.5px; color: var(--ink-3); }
+
+.vivo { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ok); font-weight: 500; }
+.pulso { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulso 1.9s ease-in-out infinite; }
+@keyframes pulso { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+.reloj { font-family: var(--f-mono); font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+@media (max-width: 680px) { .reloj, .vivo { display: none; } }
+
+.nav-movil { display: none; }
+@media (max-width: 950px) {
+  .nav-movil {
+    display: block; width: 100%;
+    padding: 8px 10px; border-radius: 9px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 13px;
+  }
+}
+
+/* ------------------------------------------------------------ contenido */
+.vista { padding: 20px 18px 40px; }
+
+.encabezado { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.encabezado h1 { font-size: 20px; font-weight: 600; }
+.encabezado p { font-size: 12.5px; color: var(--ink-2); margin-top: 3px; max-width: 78ch; }
+
+.rejilla { display: grid; gap: 12px; }
+.r2 { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.r3 { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+.r4 { grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); }
+.mb { margin-bottom: 18px; }
+
+.panel { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+.panel-cab {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; border-bottom: 1px solid var(--line);
+}
+.panel-cab h2 { font-size: 12.5px; font-weight: 600; }
+.panel-cuerpo { padding: 14px; }
+
+.kpi { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 12px 14px; }
+.kpi-e { font-size: 10px; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-3); }
+.kpi-v { font-family: var(--f-display); font-size: 25px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi-d { font-size: 10.5px; color: var(--ink-3); }
+.v-ok { color: var(--ok); } .v-warn { color: var(--warn); } .v-bad { color: var(--bad); } .v-acento { color: var(--acento); }
+
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista > li { padding: 9px 14px; border-bottom: 1px solid var(--line-soft); }
+.lista > li:last-child { border-bottom: none; }
+.scroll { max-height: 400px; overflow-y: auto; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--ink-3);
+  font-size: 10.5px; font-weight: 500; white-space: nowrap;
+}
+.chip.ok { color: var(--ok); border-color: rgba(52,211,153,0.32); background: rgba(52,211,153,0.1); }
+.chip.bad { color: var(--bad); border-color: rgba(248,113,113,0.32); background: rgba(248,113,113,0.1); }
+.chip.warn { color: var(--warn); border-color: rgba(251,191,36,0.3); background: rgba(251,191,36,0.1); }
+.chip.info { color: #8fc0ff; border-color: rgba(77,148,255,0.32); background: rgba(77,148,255,0.1); }
+
+.vacio { padding: 34px 14px; text-align: center; font-size: 12.5px; color: var(--ink-3); }
+
+.tabla-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 14px; font-size: 12.5px; border-bottom: 1px solid var(--line-soft); }
+th {
+  font-family: var(--f-mono); font-size: 9.5px; letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--ink-3); font-weight: 500; background: var(--surface-2); white-space: nowrap;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: rgba(255,255,255,0.018); }
+.der { text-align: right; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 13px; border-radius: 9px; border: none;
+  background: var(--acento); color: #fff; font-size: 12.5px; font-weight: 500;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; filter: none; }
+.btn-fantasma { background: none; border: 1px solid var(--line); color: var(--ink-3); }
+.btn-fantasma:hover { color: var(--ink); filter: none; }
+.btn svg { width: 15px; height: 15px; }
+
+.campo {
+  width: 100%; padding: 9px 11px; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 13px;
+}
+.campo:focus { border-color: var(--acento); outline: none; }
+.rotulo { display: block; font-size: 10px; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 5px; }
+.entrar { animation: baja 0.26s ease-out; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+<style>
+/* ------------------------------------------------------- simulador acceso */
+.escalera { display: flex; flex-direction: column; }
+.regla {
+  display: grid; grid-template-columns: 19px 1fr auto; align-items: center; gap: 9px;
+  padding: 6px 0; border-bottom: 1px solid var(--line-soft);
+  font-size: 12.5px; color: var(--ink-3); opacity: 0.4;
+  transition: opacity 0.18s, color 0.18s;
+}
+.regla:last-child { border-bottom: none; }
+.regla[data-e="pasa"] { opacity: 1; color: var(--ink-2); }
+.regla[data-e="falla"] { opacity: 1; color: var(--ink); }
+.regla[data-e="omitida"] { opacity: 0.28; }
+.marca-r {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid var(--line); display: grid; place-items: center;
+  font-size: 10.5px; font-weight: 700; color: transparent;
+}
+.regla[data-e="pasa"] .marca-r { border-color: rgba(52,211,153,0.5); background: rgba(52,211,153,0.14); color: var(--ok); }
+.regla[data-e="falla"] .marca-r { border-color: rgba(248,113,113,0.55); background: rgba(248,113,113,0.16); color: var(--bad); }
+.regla-nota { font-family: var(--f-mono); font-size: 10px; text-align: right; color: var(--ink-3); }
+.regla[data-e="falla"] .regla-nota { color: var(--bad); }
+
+.veredicto { border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2); padding: 13px 14px; }
+.veredicto[data-r="ok"] { border-color: rgba(52,211,153,0.42); background: rgba(52,211,153,0.09); }
+.veredicto[data-r="no"] { border-color: rgba(248,113,113,0.42); background: rgba(248,113,113,0.09); }
+.veredicto b {
+  display: block; font-family: var(--f-display); font-size: 14px; font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3);
+}
+.veredicto[data-r="ok"] b { color: var(--ok); }
+.veredicto[data-r="no"] b { color: var(--bad); }
+.veredicto p { font-size: 13px; margin-top: 2px; }
+.veredicto small { display: block; font-size: 11.5px; color: var(--ink-3); margin-top: 1px; }
+
+.cred {
+  display: block; width: 100%; text-align: left;
+  padding: 8px 10px; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+  transition: border-color 0.14s, background 0.14s;
+}
+.cred:hover { border-color: var(--acento); background: #18212f; }
+.cred[aria-pressed="true"] { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 12%, transparent); }
+.cred-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cred-fila b { font-size: 12.5px; font-weight: 500; }
+.cred-fila code { font-family: var(--f-mono); font-size: 10.5px; color: var(--ink-3); }
+.cred small { display: block; font-size: 11px; color: var(--ink-3); }
+
+/* ------------------------------------------------------------ camaras */
+.marco {
+  aspect-ratio: 16/9; border-radius: 8px; border: 1px solid var(--line);
+  background: #060a12; display: grid; place-items: center; margin-bottom: 9px;
+}
+.marco-txt { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--ink-3); font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; }
+.marco-txt svg { width: 22px; height: 22px; }
+.marco.off .marco-txt { color: var(--bad); }
+.rec { display: inline-flex; align-items: center; gap: 5px; }
+.rec i { width: 6px; height: 6px; border-radius: 50%; background: var(--bad); animation: pulso 1.9s ease-in-out infinite; }
+
+/* ------------------------------------------------------------ barras */
+.barra-fondo { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.barra-fondo > i { display: block; height: 100%; border-radius: 99px; background: var(--acento); }
+.medidor-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.medidor-cab span { font-size: 10.5px; color: var(--ink-3); }
+.medidor-cab code { font-family: var(--f-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+
+.columnas { display: flex; align-items: flex-end; gap: 3px; height: 120px; }
+.columnas > div { flex: 1; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--acento) 62%, transparent); min-height: 2px; }
+.eje { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--ink-3); margin-top: 5px; font-variant-numeric: tabular-nums; }
+
+.spark { display: flex; align-items: flex-end; gap: 5px; height: 46px; }
+.spark > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; justify-content: flex-end; height: 100%; }
+.spark i { display: block; width: 100%; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--acento) 60%, transparent); }
+.spark span { font-size: 9px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------ ronda */
+.hito { display: flex; gap: 10px; }
+.hito-eje { display: flex; flex-direction: column; align-items: center; }
+.hito-eje svg { width: 16px; height: 16px; flex-shrink: 0; }
+.hito-linea { width: 1px; flex: 1; min-height: 20px; background: var(--line); }
+.hito.hecho .hito-linea { background: rgba(52,211,153,0.4); }
+.hito-cuerpo { padding-bottom: 11px; }
+.hito-cuerpo p { font-size: 12.5px; color: var(--ink-3); }
+.hito.hecho .hito-cuerpo p { color: var(--ink); }
+.hito-cuerpo small { font-size: 10.5px; color: var(--ink-3); }
+
+/* ------------------------------------------------------------ modal */
+.telon { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,0.62); backdrop-filter: blur(3px); }
+.modal { width: 100%; max-width: 420px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+.modal-cab { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.modal-cab h2 { font-size: 13.5px; font-weight: 600; }
+.modal-cuerpo { padding: 14px; display: flex; flex-direction: column; gap: 11px; }
+.par { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+.tira { height: 4px; border-radius: 12px 12px 0 0; }
+.dato { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, var(--surface-2) 60%, transparent); font-size: 11.5px; }
+.dato svg { width: 14px; height: 14px; color: var(--ink-3); flex-shrink: 0; }
+.dato b { font-variant-numeric: tabular-nums; font-weight: 500; }
+
+.aviso-caja { border: 1px solid rgba(251,191,36,0.3); background: rgba(251,191,36,0.08); border-radius: 11px; padding: 11px 13px; font-size: 12.5px; color: #f5d98a; }
+.aviso-caja.info { border-color: var(--line); background: var(--surface); color: var(--ink-3); }
+.previa { border: 1px solid var(--line); border-radius: 11px; background: color-mix(in srgb, var(--surface-2) 60%, transparent); padding: 14px; }
+</style>
+</head>
+<body>
+<div class="aviso" id="aviso">
+  <strong>Demo interactiva.</strong>
+  <span>Los datos son ficticios, pero todo lo que clickeás funciona de verdad: el motor de acceso decide con las mismas reglas que el sistema real.</span>
+  <button type="button" onclick="document.getElementById('aviso').remove()">Ocultar</button>
+</div>
+
+<div class="app">
+  <aside class="lateral">
+    <!-- El contenido lo arma pintarArmazon(): con logo cargado usa la imagen
+         del partner a lo ancho; sin logo, el escudo generico mas el nombre. -->
+    <div class="lateral-marca" id="marcaCaja"></div>
+    <nav id="nav" style="flex:1; overflow-y:auto; padding-bottom:14px;"></nav>
+    <p class="lateral-pie">Demo · datos de ejemplo</p>
+  </aside>
+
+  <div class="principal">
+    <header class="barra">
+      <div class="selectores">
+        <div class="selector" id="cajaVista">
+          <button class="selector-btn" id="btnVista" type="button" aria-haspopup="true" aria-expanded="false">
+            <span class="bolita" id="vistaBolita"></span>
+            <span><b id="vistaNombre">—</b><span id="vistaTipo">—</span></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="menuVista" hidden></div>
+        </div>
+
+        <span class="sep" id="sepVista">/</span>
+
+        <div class="selector">
+          <button class="selector-btn" id="btnTenant" type="button" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="15" height="15" style="color:var(--ink-3)"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/></svg>
+            <span><b id="tenantNombre">—</b><span id="tenantTipo">—</span></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="menuTenant" hidden></div>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:14px;">
+        <span class="vivo"><span class="pulso"></span>EN VIVO</span>
+        <span class="reloj" id="reloj">--:--:--</span>
+      </div>
+
+      <select class="nav-movil" id="navMovil" aria-label="Seccion"></select>
+    </header>
+
+    <main class="vista" id="vista"></main>
+  </div>
+</div>
+
+<div id="modal"></div>
+
+<script>
+"use strict";
+
+/* =========================================================================
+   DATOS DE EJEMPLO
+   Espejo reducido de prisma/seed.ts. Ficticios: empresas, personas y patentes.
+   ========================================================================= */
+
+const PLANES = [
+  { id: "base", nombre: "Base", maxPuntos: 15, maxTenants: 3, maxCamaras: 20, maxPersonas: 500 },
+  { id: "pro", nombre: "Profesional", maxPuntos: 60, maxTenants: 15, maxCamaras: 90, maxPersonas: 4000 },
+  { id: "ent", nombre: "Enterprise", maxPuntos: 300, maxTenants: 100, maxCamaras: 500, maxPersonas: 25000 }
+];
+
+// `logo` es opcional: si trae una imagen (data URI o archivo suelto), la consola
+// la usa en lugar del escudo generico. Es lo que hace que el partner vea su
+// marca y no la nuestra.
+const PARTNERS = [
+  { slug: "austral", nombre: "Escudo Austral SAS", marca: "Escudo Austral",
+    color: "#3d5a80",
+    logo: null, plan: "pro", estado: "ACTIVA", desde: "2026-09-10", nota: null },
+  { slug: "vigia", nombre: "Vigía Seguridad Integral", marca: "Vigía Access", color: "#f97316",
+    logo: null, plan: "pro", estado: "ACTIVA", desde: "2025-07-12", nota: null },
+  { slug: "custodia", nombre: "Custodia Norte S.R.L.", marca: "Custodia 360", color: "#10b981",
+    logo: null, plan: "base", estado: "MOROSA", desde: "2026-04-08",
+    nota: "Segundo mes impago. Panel restringido; los accesos siguen operativos." }
+];
+
+const dias = (n) => new Date(Date.now() + n * 86400000);
+const horas = (n) => new Date(Date.now() + n * 3600000);
+const mins = (n) => new Date(Date.now() + n * 60000);
+
+const TENANTS = [
+  // --- Cartera de Escudo Austral SAS -------------------------------------------
+  // Clientes de ejemplo para que la consola se vea operando. Los nombres son
+  // ficticios: datos de ejemplo.
+  {
+    slug: "aurora", nombre: "Centro Logístico Aurora", rubro: "LOGISTICA",
+    color: "#0e7490", canal: "REVENTA", partner: "austral",
+    sede: "Centro de Distribución", aforo: 240,
+    puntos: [
+      { id: "au1", nombre: "Barrera Ingreso Camiones", tipo: "BARRERA", zona: "Playa de maniobras", nivel: 1, online: true, passback: false },
+      { id: "au2", nombre: "Molinete Personal", tipo: "MOLINETE", zona: "Nave de picking", nivel: 2, online: true, passback: true },
+      { id: "au3", nombre: "Puerta Sala de Servidores", tipo: "PUERTA", zona: "Sala técnica", nivel: 4, online: true, passback: true },
+      { id: "au4", nombre: "Molinete Andén 3", tipo: "MOLINETE", zona: "Andenes de carga", nivel: 2, online: true, passback: true }
+    ],
+    camaras: [
+      { id: "au-c1", nombre: "CAM-41 Ingreso", ubic: "Playa de maniobras", online: true, caps: ["LPR", "TAILGATING", "MERODEO"] },
+      { id: "au-c2", nombre: "CAM-42 Picking", ubic: "Nave de picking", online: true, caps: ["EPP", "CAIDA", "AFORO"] },
+      { id: "au-c3", nombre: "CAM-43 Andenes", ubic: "Andenes de carga", online: true, caps: ["OBJETO_ABANDONADO", "MERODEO"] },
+      { id: "au-c4", nombre: "CAM-44 Perímetro", ubic: "Perímetro sur", online: false, caps: ["INTRUSION"] }
+    ],
+    personas: [
+      { id: "au-p1", nom: "Verónica", ape: "Alcaraz", dni: "30112884", tipo: "EMPLEADO", nivel: 4, activo: true, dentro: true, cred: { tipo: "RFID", codigo: "RF-6001" } },
+      { id: "au-p2", nom: "Sergio", ape: "Benítez", dni: "27904113", tipo: "EMPLEADO", nivel: 2, activo: true, dentro: true, cred: { tipo: "RFID", codigo: "RF-6002" } },
+      { id: "au-p3", nom: "Carla", ape: "Domínguez", dni: "34771902", tipo: "EMPLEADO", nivel: 2, activo: true, dentro: false, cred: { tipo: "QR", codigo: "QR-6003" } },
+      { id: "au-p4", nom: "Rodrigo", ape: "Fuentes", dni: "31556090", tipo: "GUARDIA", nivel: 5, activo: true, dentro: true, cred: { tipo: "RFID", codigo: "RF-6004" } },
+      // Caso de demostración: contratista frenado por documentación vencida.
+      { id: "au-p5", nom: "Emiliano", ape: "Castro", dni: "29883014", tipo: "CONTRATISTA", empresa: "Refrigeración Delta SRL", nivel: 2, activo: true, dentro: false,
+        cred: { tipo: "QR", codigo: "QR-6101" },
+        docs: [{ t: "ART", v: dias(-5) }, { t: "APTO_MEDICO", v: dias(90) }] },
+      { id: "au-p6", nom: "Natalia", ape: "Ferrari", dni: "33120887", tipo: "CONTRATISTA", empresa: "Mantenimiento Integral SA", nivel: 2, activo: true, dentro: false,
+        cred: { tipo: "QR", codigo: "QR-6102" },
+        docs: [{ t: "ART", v: dias(48) }, { t: "CURSO_ALTURA", v: dias(21) }, { t: "INDUCCION", v: dias(150) }] },
+      { id: "au-p7", nom: "Transportes", ape: "Litoral", dni: "sin dato", tipo: "CONTRATISTA", empresa: "Transportes Litoral", nivel: 1, activo: true, dentro: false,
+        cred: { tipo: "PATENTE", codigo: "AG551MK" }, docs: [{ t: "SEGURO_VIDA", v: dias(110) }] }
+    ],
+    visitas: [
+      { id: "au-v1", nom: "Auditor", ape: "de Calidad", motivo: "Auditoría de proceso", anfitrion: "Verónica Alcaraz", qr: "VIS-6001", desde: horas(-1), hasta: horas(5), estado: "PREREGISTRADA" }
+    ],
+    ronda: {
+      nombre: "Ronda nocturna depósito", guardia: "Rodrigo Fuentes", inicio: mins(-33),
+      puntos: [
+        { id: "au-r1", nombre: "Portería", nfc: "NFC-A01" },
+        { id: "au-r2", nombre: "Andenes de carga", nfc: "NFC-A02" },
+        { id: "au-r3", nombre: "Cámara de frío", nfc: "NFC-A03" },
+        { id: "au-r4", nombre: "Perímetro sur", nfc: "NFC-A04" }
+      ],
+      marcas: [{ punto: "au-r1", ts: mins(-33), obs: null }, { punto: "au-r2", ts: mins(-19), obs: null }]
+    },
+    novedades: [
+      { titulo: "Cámara CAM-44 sin señal", detalle: "El perímetro sur quedó sin cobertura. Se reforzó la ronda a pie hasta que la repongan.", sev: "ALTA", ts: mins(-27), quien: "Rodrigo Fuentes" },
+      { titulo: "Camión sin turno en playa", detalle: "Se le indicó salir y reprogramar. No hubo incidentes.", sev: "MEDIA", ts: horas(-4), quien: "Rodrigo Fuentes" }
+    ]
+  },
+  {
+    slug: "mercurio", nombre: "Torre Mercurio", rubro: "CORPORATIVO",
+    color: "#7c3aed", canal: "REVENTA", partner: "austral",
+    sede: "Torre Mercurio", aforo: 620,
+    puntos: [
+      { id: "me1", nombre: "Molinetes Recepción", tipo: "MOLINETE", zona: "Recepción", nivel: 1, online: true, passback: true },
+      { id: "me2", nombre: "Ascensor Pisos 1-12", tipo: "ASCENSOR", zona: "Oficinas", nivel: 2, online: true, passback: true },
+      { id: "me3", nombre: "Puerta Sala de Directorio", tipo: "PUERTA", zona: "Piso directorio", nivel: 5, online: true, passback: true },
+      { id: "me4", nombre: "Barrera Cochera", tipo: "BARRERA", zona: "Recepción", nivel: 1, online: true, passback: false }
+    ],
+    camaras: [
+      { id: "me-c1", nombre: "CAM-51 Recepción", ubic: "Recepción", online: true, caps: ["FACIAL", "TAILGATING", "AFORO"] },
+      { id: "me-c2", nombre: "CAM-52 Cochera", ubic: "Cochera nivel -2", online: true, caps: ["LPR", "MERODEO"] },
+      { id: "me-c3", nombre: "CAM-53 Directorio", ubic: "Piso directorio", online: true, caps: ["FACIAL", "OBJETO_ABANDONADO"] }
+    ],
+    personas: [
+      { id: "me-p1", nom: "Adrián", ape: "Portela", dni: "28990771", tipo: "EMPLEADO", nivel: 5, activo: true, dentro: true, cred: { tipo: "FACIAL", codigo: "FC-7001" } },
+      { id: "me-p2", nom: "Julieta", ape: "Ocampo", dni: "35001922", tipo: "EMPLEADO", nivel: 2, activo: true, dentro: true, cred: { tipo: "QR", codigo: "QR-7002" } },
+      { id: "me-p3", nom: "Nicolás", ape: "Sarmiento", dni: "31447008", tipo: "EMPLEADO", nivel: 2, activo: true, dentro: false, cred: { tipo: "RFID", codigo: "RF-7003" } },
+      { id: "me-p4", nom: "Patricia", ape: "Vera", dni: "29118344", tipo: "EMPLEADO", nivel: 4, activo: true, dentro: false, cred: { tipo: "QR", codigo: "QR-7004" } },
+      { id: "me-p5", nom: "Hernán", ape: "Lozano", dni: "33887120", tipo: "GUARDIA", nivel: 5, activo: true, dentro: true, cred: { tipo: "RFID", codigo: "RF-7005" } },
+      // Baja reciente: la credencial existe pero la persona ya no.
+      { id: "me-p6", nom: "Brenda", ape: "Salvatierra", dni: "36220981", tipo: "EMPLEADO", nivel: 2, activo: false, dentro: false, cred: { tipo: "QR", codigo: "QR-7006" } }
+    ],
+    visitas: [
+      { id: "me-v1", nom: "Estudio", ape: "Contable", motivo: "Cierre de balance", anfitrion: "Adrián Portela", qr: "VIS-7101", desde: horas(-2), hasta: horas(4), estado: "PREREGISTRADA" },
+      { id: "me-v2", nom: "Candidato", ape: "Selección", motivo: "Entrevista", anfitrion: "Patricia Vera", qr: "VIS-7102", desde: horas(-1), hasta: horas(2), estado: "PREREGISTRADA" },
+      // Visita vencida: sirve para mostrar el rechazo por ventana horaria.
+      { id: "me-v3", nom: "Proveedor", ape: "Impresoras", motivo: "Service programado", anfitrion: "Nicolás Sarmiento", qr: "VIS-7103", desde: dias(-3), hasta: dias(-3), estado: "PREREGISTRADA" }
+    ],
+    ronda: null,
+    novedades: [
+      { titulo: "Aforo de recepción al límite", detalle: "Pico de ingreso entre 8:40 y 9:10. Se habilitó el molinete auxiliar.", sev: "MEDIA", ts: horas(-6), quien: "Hernán Lozano" }
+    ]
+  },
+  {
+    slug: "metalurgica", nombre: "Metalúrgica Andes S.A.", rubro: "INDUSTRIAL",
+    color: "#f97316", canal: "REVENTA", partner: "vigia",
+    sede: "Planta Norte", aforo: 320,
+    puntos: [
+      { id: "m1", nombre: "Molinete Portería 1", tipo: "MOLINETE", zona: "Ingreso general", nivel: 1, online: true, passback: true },
+      { id: "m2", nombre: "Molinete Nave A", tipo: "MOLINETE", zona: "Nave de producción", nivel: 2, online: true, passback: true },
+      { id: "m3", nombre: "Puerta Tableros", tipo: "PUERTA", zona: "Sala de tableros", nivel: 4, online: true, passback: true },
+      { id: "m4", nombre: "Barrera Camiones", tipo: "BARRERA", zona: "Playa de camiones", nivel: 2, online: true, passback: false }
+    ],
+    camaras: [
+      { id: "c1", nombre: "CAM-01 Portería", ubic: "Ingreso general", online: true, caps: ["FACIAL", "TAILGATING", "MERODEO"] },
+      { id: "c2", nombre: "CAM-02 Nave A", ubic: "Nave de producción", online: true, caps: ["EPP", "CAIDA", "AFORO"] },
+      { id: "c3", nombre: "CAM-03 Playa", ubic: "Playa de camiones", online: true, caps: ["LPR", "OBJETO_ABANDONADO"] },
+      { id: "c4", nombre: "CAM-04 Perímetro", ubic: "Perímetro norte", online: false, caps: ["INTRUSION", "MERODEO"] }
+    ],
+    personas: [
+      { id: "p1", nom: "Rubén", ape: "Ojeda", dni: "28441903", tipo: "EMPLEADO", nivel: 4, activo: true, dentro: true, cred: { tipo: "RFID", codigo: "RF-1001" } },
+      { id: "p2", nom: "Silvana", ape: "Correa", dni: "31002877", tipo: "EMPLEADO", nivel: 2, activo: true, dentro: false, cred: { tipo: "RFID", codigo: "RF-1002" } },
+      { id: "p3", nom: "Damián", ape: "Ferreyra", dni: "26778401", tipo: "EMPLEADO", nivel: 2, activo: true, dentro: true, cred: { tipo: "QR", codigo: "QR-1003" } },
+      { id: "p4", nom: "Nadia", ape: "Bustos", dni: "33119284", tipo: "GUARDIA", nivel: 5, activo: true, dentro: true, cred: { tipo: "RFID", codigo: "RF-1004" } },
+      { id: "p5", nom: "Héctor", ape: "Villalba", dni: "24887110", tipo: "CONTRATISTA", empresa: "Montajes del Sur SRL", nivel: 2, activo: true, dentro: false,
+        cred: { tipo: "QR", codigo: "QR-2001" },
+        docs: [{ t: "ART", v: dias(60) }, { t: "CURSO_ALTURA", v: dias(120) }, { t: "APTO_MEDICO", v: dias(200) }] },
+      { id: "p6", nom: "Marcelo", ape: "Quiroga", dni: "30554821", tipo: "CONTRATISTA", empresa: "Electro Industrial SA", nivel: 2, activo: true, dentro: false,
+        cred: { tipo: "QR", codigo: "QR-2002" },
+        docs: [{ t: "ART", v: dias(-9) }, { t: "CURSO_ALTURA", v: dias(40) }] },
+      { id: "p7", nom: "Paola", ape: "Ramírez", dni: "35660192", tipo: "CONTRATISTA", empresa: "Limpieza Integral", nivel: 1, activo: true, dentro: false,
+        cred: { tipo: "QR", codigo: "QR-2003", vence: dias(-3) },
+        docs: [{ t: "INDUCCION", v: dias(15) }] }
+    ],
+    visitas: [
+      { id: "v9", nom: "Inspector", ape: "Bromatológico", motivo: "Inspección programada", anfitrion: "Rubén Ojeda", qr: "VIS-9001", desde: horas(-1), hasta: horas(6), estado: "PREREGISTRADA" }
+    ],
+    ronda: {
+      nombre: "Ronda perimetral nocturna", guardia: "Nadia Bustos", inicio: mins(-26),
+      puntos: [
+        { id: "r1", nombre: "Portería", nfc: "NFC-P01" },
+        { id: "r2", nombre: "Tanque de agua", nfc: "NFC-P02" },
+        { id: "r3", nombre: "Depósito químicos", nfc: "NFC-P03" },
+        { id: "r4", nombre: "Portón trasero", nfc: "NFC-P04" },
+        { id: "r5", nombre: "Sala de máquinas", nfc: "NFC-P05" }
+      ],
+      marcas: [
+        { punto: "r1", ts: mins(-26), obs: null },
+        { punto: "r2", ts: mins(-17), obs: null },
+        { punto: "r3", ts: mins(-8), obs: "Portón del depósito sin candado, se reportó" }
+      ]
+    },
+    novedades: [
+      { titulo: "Portón trasero sin candado", detalle: "Se encontró cerrado pero sin candado durante la ronda. Se avisó a mantenimiento.", sev: "ALTA", ts: mins(-18), quien: "Nadia Bustos" },
+      { titulo: "Luminaria perimetral quemada", detalle: "Sector norte con baja visibilidad. Cámara CAM-04 fuera de línea.", sev: "MEDIA", ts: horas(-5), quien: "Nadia Bustos" }
+    ]
+  },
+  {
+    slug: "torre", nombre: "Torre Libertador — Corporativo", rubro: "CORPORATIVO",
+    color: "#3b82f6", canal: "REVENTA", partner: "vigia",
+    sede: "Torre A", aforo: 850,
+    puntos: [
+      { id: "t1", nombre: "Molinetes Lobby", tipo: "MOLINETE", zona: "Lobby", nivel: 1, online: true, passback: true },
+      { id: "t2", nombre: "Ascensor Bajo", tipo: "ASCENSOR", zona: "Pisos 1-8", nivel: 2, online: true, passback: true },
+      { id: "t3", nombre: "Ascensor Ejecutivo", tipo: "ASCENSOR", zona: "Piso ejecutivo", nivel: 4, online: true, passback: true },
+      { id: "t4", nombre: "Puerta Datacenter", tipo: "PUERTA", zona: "Datacenter", nivel: 5, online: true, passback: true },
+      { id: "t5", nombre: "Barrera Cochera", tipo: "BARRERA", zona: "Lobby", nivel: 1, online: true, passback: false }
+    ],
+    camaras: [
+      { id: "c11", nombre: "CAM-11 Lobby", ubic: "Lobby", online: true, caps: ["FACIAL", "TAILGATING", "AFORO"] },
+      { id: "c12", nombre: "CAM-12 Cochera", ubic: "Cochera nivel -1", online: true, caps: ["LPR", "MERODEO"] },
+      { id: "c13", nombre: "CAM-13 Datacenter", ubic: "Datacenter", online: true, caps: ["FACIAL", "OBJETO_ABANDONADO"] }
+    ],
+    personas: [
+      { id: "q1", nom: "Lucía", ape: "Méndez", dni: "30118742", tipo: "EMPLEADO", nivel: 5, activo: true, dentro: true, cred: { tipo: "QR", codigo: "QR-3001" } },
+      { id: "q2", nom: "Tomás", ape: "Aguirre", dni: "34992001", tipo: "EMPLEADO", nivel: 2, activo: true, dentro: false, cred: { tipo: "QR", codigo: "QR-3002" } },
+      { id: "q3", nom: "Carolina", ape: "Díaz", dni: "29003411", tipo: "EMPLEADO", nivel: 4, activo: true, dentro: true, cred: { tipo: "FACIAL", codigo: "FC-3003" } },
+      { id: "q4", nom: "Ignacio", ape: "Sosa", dni: "36771220", tipo: "EMPLEADO", nivel: 2, activo: true, dentro: false, cred: { tipo: "RFID", codigo: "RF-3004" } },
+      { id: "q5", nom: "Miriam", ape: "Paz", dni: "27884100", tipo: "GUARDIA", nivel: 5, activo: true, dentro: true, cred: { tipo: "RFID", codigo: "RF-3005" } },
+      { id: "q6", nom: "Federico", ape: "Luna", dni: "32004918", tipo: "EMPLEADO", nivel: 2, activo: false, dentro: false, cred: { tipo: "QR", codigo: "QR-3006" } }
+    ],
+    visitas: [
+      { id: "v1", nom: "Andrea", ape: "Giménez", motivo: "Reunión comercial", anfitrion: "Lucía Méndez", qr: "VIS-7001", desde: horas(-1), hasta: horas(5), estado: "PREREGISTRADA" },
+      { id: "v2", nom: "Pablo", ape: "Roldán", motivo: "Entrevista", anfitrion: "Tomás Aguirre", qr: "VIS-7002", desde: horas(-2), hasta: horas(3), estado: "PREREGISTRADA" },
+      { id: "v3", nom: "Sofía", ape: "Núñez", motivo: "Auditoría externa", anfitrion: "Carolina Díaz", qr: "VIS-7003", desde: dias(-2), hasta: dias(-2), estado: "PREREGISTRADA" }
+    ],
+    ronda: null,
+    novedades: [
+      { titulo: "Simulacro de evacuación", detalle: "Se ejecutó el simulacro trimestral. Molinetes en modo emergencia por 12 minutos.", sev: "BAJA", ts: horas(-30), quien: "Recepcion Torre A" }
+    ]
+  },
+  {
+    slug: "robles", nombre: "Barrio Los Robles", rubro: "COUNTRY",
+    color: "#10b981", canal: "REVENTA", partner: "custodia",
+    sede: "Acceso Principal", aforo: 1200,
+    puntos: [
+      { id: "b1", nombre: "Barrera Ingreso", tipo: "BARRERA", zona: "Garita", nivel: 1, online: true, passback: false },
+      { id: "b2", nombre: "Molinete Peatonal", tipo: "MOLINETE", zona: "Sector residencial", nivel: 2, online: true, passback: true },
+      { id: "b3", nombre: "Puerta House", tipo: "PUERTA", zona: "House / amenities", nivel: 2, online: true, passback: true }
+    ],
+    camaras: [
+      { id: "c21", nombre: "CAM-21 Garita", ubic: "Acceso principal", online: true, caps: ["LPR", "FACIAL"] },
+      { id: "c22", nombre: "CAM-22 Perímetro", ubic: "Perímetro este", online: true, caps: ["INTRUSION", "MERODEO"] }
+    ],
+    personas: [
+      { id: "s1", nom: "Gabriela", ape: "Ibarra", dni: "29774102", tipo: "RESIDENTE", nivel: 2, activo: true, dentro: true, cred: { tipo: "PATENTE", codigo: "AB123CD" } },
+      { id: "s2", nom: "Martín", ape: "Rossi", dni: "31998220", tipo: "RESIDENTE", nivel: 2, activo: true, dentro: false, cred: { tipo: "PATENTE", codigo: "AD456EF" } },
+      { id: "s3", nom: "Elena", ape: "Cabrera", dni: "27110945", tipo: "RESIDENTE", nivel: 2, activo: true, dentro: false, cred: { tipo: "QR", codigo: "QR-4003" } },
+      { id: "s4", nom: "Jorge", ape: "Peralta", dni: "33887201", tipo: "GUARDIA", nivel: 5, activo: true, dentro: true, cred: { tipo: "RFID", codigo: "RF-4004" } }
+    ],
+    visitas: [
+      { id: "v8", nom: "Delivery", ape: "Express", motivo: "Entrega a lote 44", anfitrion: "Gabriela Ibarra", qr: "VIS-8001", desde: horas(-1), hasta: horas(2), estado: "PREREGISTRADA" }
+    ],
+    ronda: {
+      nombre: "Ronda interna barrio", guardia: "Jorge Peralta", inicio: mins(-40),
+      puntos: [
+        { id: "rb1", nombre: "Garita", nfc: "NFC-B01" },
+        { id: "rb2", nombre: "Canchas", nfc: "NFC-B02" },
+        { id: "rb3", nombre: "House", nfc: "NFC-B03" },
+        { id: "rb4", nombre: "Perímetro este", nfc: "NFC-B04" }
+      ],
+      marcas: [{ punto: "rb1", ts: mins(-40), obs: null }, { punto: "rb2", ts: mins(-22), obs: null }]
+    },
+    novedades: [
+      { titulo: "Vehículo desconocido en perímetro", detalle: "Se le solicitó identificación, se retiró del lugar sin incidentes.", sev: "ALTA", ts: mins(-21), quien: "Jorge Peralta" }
+    ]
+  },
+  {
+    slug: "distribuidora", nombre: "Distribuidora Sur — Depósito Central", rubro: "LOGISTICA",
+    color: "#8b5cf6", canal: "DIRECTO", partner: null,
+    plan: "base", estadoSusc: "TRIAL", desdeSusc: dias(-12),
+    sede: "Depósito Central", aforo: 180,
+    puntos: [
+      { id: "d1", nombre: "Barrera Playa", tipo: "BARRERA", zona: "Playa de maniobras", nivel: 1, online: true, passback: false },
+      { id: "d2", nombre: "Molinete Depósito", tipo: "MOLINETE", zona: "Depósito", nivel: 2, online: true, passback: true },
+      { id: "d3", nombre: "Puerta Cámara de Frío", tipo: "PUERTA", zona: "Cámara de frío", nivel: 3, online: true, passback: true }
+    ],
+    camaras: [
+      { id: "c31", nombre: "CAM-31 Playa", ubic: "Playa de maniobras", online: true, caps: ["LPR", "MERODEO"] },
+      { id: "c32", nombre: "CAM-32 Depósito", ubic: "Depósito", online: true, caps: ["EPP", "OBJETO_ABANDONADO"] }
+    ],
+    personas: [
+      { id: "e1", nom: "Alejandro", ape: "Vega", dni: "30447712", tipo: "EMPLEADO", nivel: 3, activo: true, dentro: true, cred: { tipo: "RFID", codigo: "RF-5001" } },
+      { id: "e2", nom: "Romina", ape: "Salas", dni: "34119082", tipo: "EMPLEADO", nivel: 2, activo: true, dentro: false, cred: { tipo: "QR", codigo: "QR-5002" } },
+      { id: "e3", nom: "Cristian", ape: "Maldonado", dni: "28990174", tipo: "EMPLEADO", nivel: 2, activo: true, dentro: false, cred: { tipo: "RFID", codigo: "RF-5003" } },
+      { id: "e4", nom: "Transporte", ape: "Andino", dni: "sin dato", tipo: "CONTRATISTA", empresa: "Transportes Andino", nivel: 1, activo: true, dentro: false,
+        cred: { tipo: "PATENTE", codigo: "AE884RT" }, docs: [{ t: "SEGURO_VIDA", v: dias(75) }] }
+    ],
+    visitas: [], ronda: null, novedades: []
+  }
+];
+
+const ALERTAS = [
+  { id: "au-a1", t: "aurora", cam: "CAM-42 Picking", tipo: "EPP", sev: "ALTA", conf: 0.91, txt: "Operario sin chaleco reflectivo en pasillo de autoelevadores", estado: "NUEVO", ts: mins(-3) },
+  { id: "au-a2", t: "aurora", cam: "CAM-41 Ingreso", tipo: "LPR", sev: "MEDIA", conf: 0.94, txt: "Camión sin turno asignado en playa de maniobras", patente: "AG551MK", estado: "NUEVO", ts: mins(-11) },
+  { id: "au-a3", t: "aurora", cam: "CAM-43 Andenes", tipo: "OBJETO_ABANDONADO", sev: "ALTA", conf: 0.78, txt: "Pallet sin movimiento hace 14 minutos frente al andén 2", estado: "EN_REVISION", ts: mins(-29) },
+  { id: "au-a4", t: "aurora", cam: "CAM-41 Ingreso", tipo: "TAILGATING", sev: "ALTA", conf: 0.86, txt: "Dos personas cruzaron el molinete con una sola lectura", estado: "NUEVO", ts: mins(-47) },
+  { id: "au-a5", t: "aurora", cam: "CAM-42 Picking", tipo: "CAIDA", sev: "CRITICA", conf: 0.74, txt: "Posible persona caída junto al sector de estanterías", estado: "FALSO_POSITIVO", ts: horas(-3) },
+  { id: "me-a1", t: "mercurio", cam: "CAM-51 Recepción", tipo: "TAILGATING", sev: "MEDIA", conf: 0.83, txt: "Acompañante sin credencial en molinete de recepción", estado: "NUEVO", ts: mins(-8) },
+  { id: "me-a2", t: "mercurio", cam: "CAM-51 Recepción", tipo: "AFORO", sev: "MEDIA", conf: 1, txt: "Recepción al 91% del aforo declarado", estado: "EN_REVISION", ts: mins(-22) },
+  { id: "me-a3", t: "mercurio", cam: "CAM-52 Cochera", tipo: "LPR", sev: "BAJA", conf: 0.96, txt: "Vehículo autorizado ingresando a cochera", patente: "AD204FR", estado: "RESUELTO", ts: mins(-40) },
+  { id: "me-a4", t: "mercurio", cam: "CAM-53 Directorio", tipo: "FACIAL", sev: "ALTA", conf: 0.89, txt: "Rostro no registrado en el piso de directorio", estado: "NUEVO", ts: mins(-64) },
+  { id: "a1", t: "metalurgica", cam: "CAM-02 Nave A", tipo: "EPP", sev: "ALTA", conf: 0.93, txt: "Operario sin casco en zona de puente grúa", estado: "NUEVO", ts: mins(-4) },
+  { id: "a2", t: "metalurgica", cam: "CAM-01 Portería", tipo: "TAILGATING", sev: "ALTA", conf: 0.88, txt: "Dos personas cruzaron el molinete con una sola lectura", estado: "NUEVO", ts: mins(-12) },
+  { id: "a3", t: "metalurgica", cam: "CAM-03 Playa", tipo: "LPR", sev: "BAJA", conf: 0.97, txt: "Camión de proveedor ingresando a playa", patente: "AF902LK", estado: "RESUELTO", ts: mins(-38) },
+  { id: "a4", t: "metalurgica", cam: "CAM-04 Perímetro", tipo: "INTRUSION", sev: "CRITICA", conf: 0.81, txt: "Cruce de línea virtual en perímetro norte", estado: "EN_REVISION", ts: mins(-52) },
+  { id: "a5", t: "metalurgica", cam: "CAM-02 Nave A", tipo: "CAIDA", sev: "CRITICA", conf: 0.76, txt: "Posible persona caída en pasillo central", estado: "FALSO_POSITIVO", ts: mins(-95) },
+  { id: "a6", t: "metalurgica", cam: "CAM-01 Portería", tipo: "FACIAL", sev: "MEDIA", conf: 0.9, txt: "Rostro no registrado en base de personal", estado: "NUEVO", ts: mins(-140) },
+  { id: "a7", t: "torre", cam: "CAM-11 Lobby", tipo: "TAILGATING", sev: "MEDIA", conf: 0.84, txt: "Acompañante sin credencial en molinete de lobby", estado: "NUEVO", ts: mins(-7) },
+  { id: "a8", t: "torre", cam: "CAM-12 Cochera", tipo: "LPR", sev: "BAJA", conf: 0.95, txt: "Vehículo autorizado ingresando a cochera", patente: "AC771QP", estado: "RESUELTO", ts: mins(-25) },
+  { id: "a9", t: "torre", cam: "CAM-13 Datacenter", tipo: "OBJETO_ABANDONADO", sev: "ALTA", conf: 0.79, txt: "Bulto sin movimiento hace 8 minutos frente a rack 3", estado: "EN_REVISION", ts: mins(-33) },
+  { id: "a10", t: "torre", cam: "CAM-11 Lobby", tipo: "AFORO", sev: "MEDIA", conf: 1, txt: "Lobby al 88% del aforo declarado", estado: "NUEVO", ts: mins(-60) },
+  { id: "a11", t: "robles", cam: "CAM-21 Garita", tipo: "LPR", sev: "MEDIA", conf: 0.92, txt: "Patente sin autorización vigente en barrera", patente: "AA333ZZ", estado: "NUEVO", ts: mins(-9) },
+  { id: "a12", t: "robles", cam: "CAM-22 Perímetro", tipo: "MERODEO", sev: "ALTA", conf: 0.86, txt: "Vehículo detenido 11 minutos sobre perímetro este", estado: "EN_REVISION", ts: mins(-21) },
+  { id: "a13", t: "distribuidora", cam: "CAM-31 Playa", tipo: "LPR", sev: "BAJA", conf: 0.96, txt: "Camión de reparto ingresando a playa", patente: "AE884RT", estado: "RESUELTO", ts: mins(-15) },
+  { id: "a14", t: "distribuidora", cam: "CAM-32 Depósito", tipo: "EPP", sev: "MEDIA", conf: 0.82, txt: "Operario sin chaleco reflectivo en pasillo de autoelevadores", estado: "NUEVO", ts: mins(-6) }
+];
+
+const TIPOS_IA = {
+  FACIAL: "Reconocimiento facial", LPR: "Lectura de patente", TAILGATING: "Tailgating",
+  MERODEO: "Merodeo", EPP: "Falta de EPP", AFORO: "Aforo excedido",
+  INTRUSION: "Intrusión perimetral", OBJETO_ABANDONADO: "Objeto abandonado", CAIDA: "Persona caída"
+};
+
+const TIPOS_DOC = {
+  ART: "ART", SEGURO_VIDA: "Seguro de vida", CURSO_ALTURA: "Curso de altura",
+  APTO_MEDICO: "Apto médico", MATRICULA: "Matrícula profesional", INDUCCION: "Inducción de seguridad"
+};
+
+const RUBROS = {
+  CORPORATIVO: "Corporativo / oficinas", INDUSTRIAL: "Planta industrial / obra",
+  COUNTRY: "Country / barrio cerrado", CLUB: "Club / gimnasio", LOGISTICA: "Logística / depósito"
+};
+</script>
+<script>
+"use strict";
+
+/* =========================================================================
+   ESTADO Y UTILIDADES
+   ========================================================================= */
+
+/**
+ * Modo de un solo partner.
+ *
+ * En `null` la demo es la completa: se puede cambiar de partner y entrar al
+ * back-office de plataforma. Con el slug de un partner queda encerrada en su
+ * cuenta — sin selector de vista y sin back-office.
+ *
+ * build-partner.mjs no se limita a prender esta bandera: tambien borra del
+ * archivo los datos de los demas partners. Lo que no esta en el archivo no se
+ * puede espiar desde la consola del navegador.
+ */
+const SOLO_PARTNER = null;
+
+// La demo abre en la vista de un partner: muestra la consola marca blanca
+// desde el primer segundo, no la nuestra.
+const estado = {
+  vista: SOLO_PARTNER || "austral",  // "plataforma" | slug de partner
+  tenant: "aurora",                    // slug del cliente final activo
+  seccion: "monitoreo",
+  menu: null,
+  credSel: null,
+  puntoSel: null,
+  pasos: [],
+  veredicto: null,
+  filtroAlertas: "ABIERTAS"
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const plan = (id) => PLANES.find((p) => p.id === id);
+const partnerDe = (slug) => PARTNERS.find((p) => p.slug === slug) || null;
+const tenantDe = (slug) => TENANTS.find((t) => t.slug === slug) || null;
+
+function hoyCorto(d) {
+  const f = new Date(d);
+  const hoy = new Date().toDateString() === f.toDateString();
+  return hoy
+    ? f.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+    : f.toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+const fecha = (d) => new Date(d).toLocaleDateString("es-AR");
+const iniciales = (n, a) => ((n[0] || "") + (a[0] || "")).toUpperCase();
+const diasHasta = (v) => Math.ceil((new Date(v).getTime() - Date.now()) / 86400000);
+
+/// Clientes finales visibles segun la vista: un partner solo ve su cartera.
+function tenantsVisibles() {
+  return estado.vista === "plataforma" ? TENANTS : TENANTS.filter((t) => t.partner === estado.vista);
+}
+
+function tenantActivo() {
+  const vis = tenantsVisibles();
+  return vis.find((t) => t.slug === estado.tenant) || vis[0] || null;
+}
+
+/// Marca visible: la del partner en reventa; la nuestra desde la vista interna.
+function marcaActiva() {
+  if (estado.vista !== "plataforma") {
+    const p = partnerDe(estado.vista);
+    return { color: p.color, producto: p.marca, logo: p.logo || null, bajada: "Seguridad física unificada" };
+  }
+  const t = tenantActivo();
+  return { color: t ? t.color : "#4d94ff", producto: "guardia-core", logo: null, bajada: "Back-office SaaS" };
+}
+
+/* =========================================================================
+   EVENTOS DE ACCESO
+   Historico generado con un PRNG con semilla: la demo se ve igual en cada
+   apertura y los reportes no arrancan vacios.
+   ========================================================================= */
+
+let semilla = 20260905;
+function rnd() {
+  semilla = (semilla * 1664525 + 1013904223) % 4294967296;
+  return semilla / 4294967296;
+}
+const elegir = (xs) => xs[Math.floor(rnd() * xs.length)];
+
+const MOTIVOS_NO = [
+  "Anti-passback: ya figura dentro",
+  "Nivel de acceso insuficiente para la zona",
+  "Documentación habilitante vencida",
+  "Credencial no reconocida"
+];
+
+const eventos = [];
+TENANTS.forEach((t) => {
+  for (let i = 0; i < 150; i++) {
+    const per = elegir(t.personas);
+    const no = rnd() < 0.13;
+    eventos.push({
+      t: t.slug,
+      punto: elegir(t.puntos).nombre,
+      quien: per.nom + " " + per.ape,
+      ok: !no,
+      motivo: no ? elegir(MOTIVOS_NO) : "Acceso autorizado",
+      sentido: i % 2 === 0 ? "ENTRADA" : "SALIDA",
+      ts: mins(-Math.floor(rnd() * 1440))
+    });
+  }
+});
+eventos.sort((a, b) => b.ts - a.ts);
+
+const eventosDe = (slug) => eventos.filter((e) => e.t === slug);
+
+/* =========================================================================
+   MOTOR DE ACCESO
+   Mismo orden de reglas que src/lib/motor-acceso.ts. Cada regla devuelve
+   true (pasa), false (corta) o null (no aplica a esta credencial).
+   ========================================================================= */
+
+// Varias reglas solo tienen sentido al entrar: al salir devuelven null y la
+// escalera las marca como "no aplica". A nadie se lo retiene adentro por tener
+// un papel vencido.
+const REGLAS = [
+  { txt: "Punto de acceso en línea", f: (c, p) => p.online, no: () => "Punto fuera de línea" },
+  { txt: "Credencial reconocida", f: (c) => !c.desconocida, no: (c) => "Código " + c.codigo + " sin registrar" },
+  { txt: "Credencial vigente", f: (c) => !c.credVencida, no: (c) => "Venció el " + fecha(c.venceCred) },
+  { txt: "Persona habilitada", f: (c) => c.personaActiva, no: () => "Persona dada de baja" },
+  { txt: "Visita dentro de la ventana", f: (c) => (c.visita ? c.visitaVigente : null), no: () => "Fuera del horario autorizado" },
+  { txt: "Documentación al día", f: (c, p, t, s) => (s === "SALIDA" ? null : !c.docVencido), no: (c) => c.docVencido },
+  { txt: "Nivel suficiente para la zona", f: (c, p, t, s) => (s === "SALIDA" ? null : c.nivel >= p.nivel), no: (c, p) => "Requiere nivel " + p.nivel + ", tiene " + c.nivel },
+  { txt: "Anti-passback", f: (c, p, t, s) => (!p.passback ? null : s === "ENTRADA" ? !c.dentro : c.dentro), no: (c, p, t, s) => (s === "ENTRADA" ? "Ya figura dentro del predio" : "No hay ingreso previo registrado") },
+  { txt: "Aforo disponible", f: (c, p, t, s) => (s === "SALIDA" ? null : t.personas.filter((x) => x.dentro).length < t.aforo), no: (c, p, t) => "Aforo de " + t.aforo + " alcanzado" }
+];
+
+/// Arma el objeto que evaluan las reglas, desde una credencial o un QR de visita.
+function resolverCredencial(codigo, t) {
+  const per = t.personas.find((p) => p.cred && p.cred.codigo === codigo);
+  if (per) {
+    const venc = (per.docs || []).filter((d) => new Date(d.v) < new Date());
+    return {
+      codigo, ref: per, nombre: per.nom + " " + per.ape, tipo: per.tipo, empresa: per.empresa || null,
+      nivel: per.nivel, personaActiva: per.activo, dentro: per.dentro,
+      credVencida: per.cred.vence ? new Date(per.cred.vence) < new Date() : false,
+      venceCred: per.cred.vence,
+      docVencido: venc.length ? venc.map((d) => (TIPOS_DOC[d.t] || d.t) + " venció el " + fecha(d.v)).join(" · ") : null,
+      visita: false
+    };
+  }
+
+  const vis = (t.visitas || []).find((v) => v.qr === codigo);
+  if (vis) {
+    const ahora = new Date();
+    return {
+      codigo, ref: vis, nombre: vis.nom + " " + vis.ape, tipo: "VISITANTE", empresa: null,
+      nivel: 1, personaActiva: true, dentro: vis.estado === "EN_CURSO",
+      credVencida: false, docVencido: null,
+      visita: true, visitaVigente: ahora >= new Date(vis.desde) && ahora <= new Date(vis.hasta)
+    };
+  }
+
+  return { codigo, ref: null, nombre: "Credencial desconocida", tipo: null, nivel: 0,
+           personaActiva: true, dentro: false, credVencida: false, docVencido: null,
+           visita: false, desconocida: true };
+}
+
+/**
+ * Evalua un acceso y registra el evento.
+ * Devuelve los pasos para pintar la escalera de reglas y el veredicto.
+ */
+function evaluarAcceso(codigo, punto, t) {
+  const c = resolverCredencial(codigo, t);
+  const sentido = c.dentro ? "SALIDA" : "ENTRADA";
+  const pasos = [];
+  let corto = null;
+
+  REGLAS.forEach((r) => {
+    if (corto) { pasos.push({ txt: r.txt, estado: "omitida", nota: "no evaluada" }); return; }
+    const res = r.f(c, punto, t, sentido);
+    if (res === null) { pasos.push({ txt: r.txt, estado: "omitida", nota: "no aplica" }); return; }
+    if (res) { pasos.push({ txt: r.txt, estado: "pasa", nota: "" }); return; }
+    corto = r;
+    pasos.push({ txt: r.txt, estado: "falla", nota: r.no(c, punto, t, sentido) });
+  });
+
+  const ok = !corto;
+  const motivo = ok ? (c.visita ? "Visita vigente autorizada" : "Acceso autorizado") : corto.no(c, punto, t, sentido);
+
+  // La presencia solo cambia cuando el giro se autoriza de verdad.
+  if (ok && c.ref) {
+    if (c.visita) c.ref.estado = sentido === "ENTRADA" ? "EN_CURSO" : "FINALIZADA";
+    else c.ref.dentro = sentido === "ENTRADA";
+  }
+
+  eventos.unshift({
+    t: t.slug, punto: punto.nombre, quien: c.nombre, ok, motivo, sentido, ts: new Date()
+  });
+
+  return { pasos, ok, motivo, nombre: c.nombre, tipo: c.tipo, empresa: c.empresa, sentido, zona: punto.zona };
+}
+
+/* =========================================================================
+   CUENTAS FACTURABLES (back-office)
+   ========================================================================= */
+
+function cuentas() {
+  const filas = PARTNERS.map((p) => {
+    const ts = TENANTS.filter((t) => t.partner === p.slug);
+    return {
+      clave: p.slug, canal: "REVENTA", nombre: p.nombre, marca: p.marca, color: p.color,
+      plan: plan(p.plan), estado: p.estado, desde: p.desde, nota: p.nota,
+      uso: {
+        puntos: ts.reduce((a, t) => a + t.puntos.length, 0),
+        tenants: ts.length,
+        camaras: ts.reduce((a, t) => a + t.camaras.length, 0),
+        personas: ts.reduce((a, t) => a + t.personas.length, 0)
+      }
+    };
+  });
+
+  TENANTS.filter((t) => t.canal === "DIRECTO").forEach((t) => {
+    filas.push({
+      clave: t.slug, canal: "DIRECTO", nombre: t.nombre, marca: null, color: t.color,
+      plan: plan(t.plan), estado: t.estadoSusc, desde: fecha(t.desdeSusc), nota: null,
+      uso: { puntos: t.puntos.length, tenants: 1, camaras: t.camaras.length, personas: t.personas.length }
+    });
+  });
+
+  return filas;
+}
+
+/// Serie de 6 meses: el mes actual es el consumo real y hacia atras decrece.
+function serieMeses(actual) {
+  const out = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date();
+    d.setMonth(d.getMonth() - i);
+    out.push({
+      etiqueta: String(d.getMonth() + 1).padStart(2, "0"),
+      valor: Math.max(1, Math.round(actual * (1 - i * 0.11)))
+    });
+  }
+  return out;
+}
+
+/* =========================================================================
+   ICONOS (inline, sin dependencias)
+   ========================================================================= */
+
+const ICO = {
+  actividad: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  puerta: '<path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"/>',
+  camara: '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+  escudo: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  gente: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  persona: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  insignia: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>',
+  reporte: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  lupa: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  edificio: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/>',
+  medidor: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+  paleta: '<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+  camion: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'
+};
+
+const svg = (d, w) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.8) + '" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
+
+/* =========================================================================
+   NAVEGACION
+   ========================================================================= */
+
+function secciones() {
+  // Con SOLO_PARTNER activo el back-office de plataforma no existe para nadie.
+  const propias = estado.vista === "plataforma" && !SOLO_PARTNER
+    ? { titulo: "Plataforma", items: [{ id: "plataforma", label: "Cuentas y consumo", ico: ICO.medidor }] }
+    : { titulo: "Mi cuenta", items: [{ id: "marca", label: "Mi marca", ico: ICO.paleta }] };
+
+  return [
+    propias,
+    { titulo: "Operación", items: [
+      { id: "monitoreo", label: "Centro de monitoreo", ico: ICO.actividad },
+      { id: "accesos", label: "Control de acceso", ico: ICO.puerta },
+      { id: "camaras", label: "Analítica de video", ico: ICO.camara },
+      { id: "rondas", label: "Rondas de vigilancia", ico: ICO.escudo }
+    ]},
+    { titulo: "Personas", items: [
+      { id: "personas", label: "Personal y credenciales", ico: ICO.gente },
+      { id: "visitantes", label: "Visitantes", ico: ICO.persona },
+      { id: "contratistas", label: "Contratistas", ico: ICO.insignia }
+    ]},
+    { titulo: "Gestión", items: [
+      { id: "reportes", label: "Reportes", ico: ICO.reporte },
+      { id: "auditoria", label: "Auditoría", ico: ICO.lupa },
+      { id: "clientes", label: estado.vista === "plataforma" ? "Clientes" : "Mis clientes", ico: ICO.edificio }
+    ]}
+  ];
+}
+</script>
+<script>
+"use strict";
+
+/* =========================================================================
+   ARMAZON: marca, navegacion y selectores
+   ========================================================================= */
+
+function pintarArmazon() {
+  const m = marcaActiva();
+  document.documentElement.style.setProperty("--acento", m.color);
+  // Con logo cargado manda la imagen del partner; sin el, el escudo generico.
+  const caja = $("marcaCaja");
+  if (m.logo) {
+    caja.dataset.logo = "1";
+    caja.innerHTML =
+      '<img class="marca-logo" src="' + m.logo + '" alt="' + esc(m.producto) + '">' +
+      '<p class="marca-pie">' + esc(m.bajada) + "</p>";
+  } else {
+    delete caja.dataset.logo;
+    caja.innerHTML =
+      '<span class="glifo">' + svg(ICO.escudo, 2) + "</span>" +
+      "<span><b>" + esc(m.producto) + '</b><span class="marca-pie">' + esc(m.bajada) + "</span></span>";
+  }
+
+  const secs = secciones();
+
+  $("nav").innerHTML = secs.map((g) => `
+    <div class="grupo">
+      <p class="grupo-t">${esc(g.titulo)}</p>
+      ${g.items.map((i) => `
+        <button class="nav-item" type="button" data-ir="${i.id}" ${estado.seccion === i.id ? 'aria-current="page"' : ""}>
+          ${svg(i.ico)}${esc(i.label)}
+        </button>`).join("")}
+    </div>`).join("");
+
+  $("navMovil").innerHTML = secs.map((g) =>
+    `<optgroup label="${esc(g.titulo)}">` +
+    g.items.map((i) => `<option value="${i.id}" ${estado.seccion === i.id ? "selected" : ""}>${esc(i.label)}</option>`).join("") +
+    "</optgroup>").join("");
+
+  // En modo de un solo partner no hay de donde elegir: el selector se va.
+  if (SOLO_PARTNER) {
+    $("cajaVista").hidden = true;
+    $("sepVista").hidden = true;
+  }
+
+  const p = estado.vista === "plataforma" ? null : partnerDe(estado.vista);
+  $("vistaBolita").style.background = p ? p.color : "#4d94ff";
+  $("vistaNombre").textContent = p ? p.nombre : "Plataforma";
+  $("vistaTipo").textContent = p ? "partner · reventa" : "vista interna";
+
+  const t = tenantActivo();
+  $("tenantNombre").textContent = t ? t.nombre : "Sin cliente";
+  // El canal de venta no se muestra en la version de un solo partner.
+  $("tenantTipo").textContent = t
+    ? (SOLO_PARTNER ? t.rubro.toLowerCase() : t.rubro.toLowerCase() + " · " + t.canal.toLowerCase())
+    : "—";
+}
+
+function pintarMenus() {
+  const mv = $("menuVista");
+  if (estado.menu === "vista") {
+    mv.hidden = false;
+    mv.className = "menu";
+    mv.innerHTML = `
+      <p class="menu-t">Punto de vista</p>
+      <button class="menu-item" type="button" data-vista="plataforma" data-activo="${estado.vista === "plataforma" ? 1 : 0}">
+        <span class="bolita" style="background:#4d94ff"></span>
+        <span><b>Plataforma</b><small>nosotros · todos los partners y clientes directos</small></span>
+      </button>
+      <p class="menu-t">Ver como partner</p>
+      ${PARTNERS.map((p) => `
+        <button class="menu-item" type="button" data-vista="${p.slug}" data-activo="${estado.vista === p.slug ? 1 : 0}">
+          <span class="bolita" style="background:${p.color}"></span>
+          <span><b>${esc(p.nombre)}</b><small>marca: ${esc(p.marca)}</small></span>
+        </button>`).join("")}`;
+  } else {
+    mv.hidden = true;
+    mv.innerHTML = "";
+  }
+
+  const mt = $("menuTenant");
+  if (estado.menu === "tenant") {
+    const vis = tenantsVisibles();
+    mt.hidden = false;
+    mt.className = "menu";
+    mt.innerHTML = `<p class="menu-t">Cliente final</p>` + (vis.length === 0
+      ? `<p class="vacio">Este partner no tiene clientes.</p>`
+      : vis.map((t) => `
+        <button class="menu-item" type="button" data-tenant="${t.slug}" data-activo="${estado.tenant === t.slug ? 1 : 0}">
+          <span class="bolita" style="background:${t.color}"></span>
+          <span style="flex:1; min-width:0"><b>${esc(t.nombre)}</b><small>${esc(RUBROS[t.rubro] || t.rubro)}</small></span>
+          ${SOLO_PARTNER
+            ? ""
+            : `<span class="chip ${t.canal === "DIRECTO" ? "info" : ""}">${t.canal === "DIRECTO" ? "directo" : "reventa"}</span>`}
+        </button>`).join(""));
+  } else {
+    mt.hidden = true;
+    mt.innerHTML = "";
+  }
+
+  $("btnVista").setAttribute("aria-expanded", String(estado.menu === "vista"));
+  $("btnTenant").setAttribute("aria-expanded", String(estado.menu === "tenant"));
+}
+
+/* =========================================================================
+   PIEZAS REUTILIZABLES
+   ========================================================================= */
+
+const kpi = (e, v, d, tono) =>
+  `<div class="kpi"><p class="kpi-e">${esc(e)}</p><p class="kpi-v ${tono ? "v-" + tono : ""}">${esc(v)}</p>${d ? `<p class="kpi-d">${esc(d)}</p>` : ""}</div>`;
+
+const panel = (titulo, cuerpo, extra) =>
+  `<section class="panel">${titulo ? `<div class="panel-cab"><h2>${esc(titulo)}</h2>${extra || ""}</div>` : ""}${cuerpo}</section>`;
+
+const vacio = (txt) => `<p class="vacio">${esc(txt)}</p>`;
+
+const TONO_SEV = { BAJA: "info", MEDIA: "warn", ALTA: "warn", CRITICA: "bad" };
+const chipSev = (s) => `<span class="chip ${TONO_SEV[s] || ""}">${esc(s)}</span>`;
+
+function medidor(etiqueta, actual, maximo) {
+  const pct = maximo ? Math.min(Math.round((actual / maximo) * 100), 100) : 0;
+  const color = pct >= 100 ? "var(--bad)" : pct >= 80 ? "var(--warn)" : "var(--acento)";
+  return `<div>
+    <div class="medidor-cab"><span>${esc(etiqueta)}</span><code>${actual}<span class="tenue">/${maximo}</span></code></div>
+    <div class="barra-fondo"><i style="width:${pct}%; background:${color}"></i></div>
+  </div>`;
+}
+
+/* =========================================================================
+   CENTRO DE MONITOREO
+   ========================================================================= */
+
+function vistaMonitoreo(t) {
+  const evs = eventosDe(t.slug);
+  const dentro = t.personas.filter((p) => p.dentro).length;
+  const desde24 = evs.filter((e) => new Date(e.ts) > mins(-1440));
+  const ok24 = desde24.filter((e) => e.ok).length;
+  const no24 = desde24.length - ok24;
+  const alertas = ALERTAS.filter((a) => a.t === t.slug && (a.estado === "NUEVO" || a.estado === "EN_REVISION"));
+  const caidas = t.camaras.filter((c) => !c.online).length;
+  const ocup = Math.round((dentro / t.aforo) * 100);
+
+  const feed = evs.slice(0, 12).map((e) => `
+    <li style="display:flex; align-items:center; gap:10px;">
+      <span class="chip ${e.ok ? "ok" : "bad"}" style="width:26px; justify-content:center">${e.ok ? "✓" : "✕"}</span>
+      <span style="flex:1; min-width:0">
+        <span style="display:block; font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">${esc(e.quien)} <span class="tenue">· ${esc(e.punto)}</span></span>
+        <span style="display:block; font-size:11px" class="tenue">${esc(e.motivo)}</span>
+      </span>
+      <span class="chip ${e.sentido === "ENTRADA" ? "info" : ""}">${esc(e.sentido)}</span>
+      <span class="mono tenue num" style="font-size:10.5px; width:42px; text-align:right">${hoyCorto(e.ts)}</span>
+    </li>`).join("");
+
+  const listaAlertas = alertas.length === 0 ? vacio("Nada pendiente. Todo tranquilo.") : `<ul class="lista">` + alertas.slice(0, 5).map((a) => `
+    <li>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px">
+        <b style="font-size:12px">${esc(TIPOS_IA[a.tipo] || a.tipo)}</b>${chipSev(a.sev)}
+      </div>
+      <p class="tenue" style="font-size:11px; margin-top:3px">${esc(a.txt)}</p>
+      <p class="tenue" style="font-size:10px">${esc(a.cam)} · ${hoyCorto(a.ts)}</p>
+    </li>`).join("") + `</ul>`;
+
+  let ronda = vacio("No hay rondas activas ahora.");
+  if (t.ronda) {
+    const hechos = t.ronda.marcas.length, total = t.ronda.puntos.length;
+    const pct = Math.round((hechos / total) * 100);
+    ronda = `<div class="panel-cuerpo">
+      <div style="display:flex; justify-content:space-between; gap:8px; font-size:12px"><b>${esc(t.ronda.nombre)}</b><span class="num tenue">${hechos}/${total}</span></div>
+      <p class="tenue" style="font-size:11px">${esc(t.ronda.guardia)} · inicio ${hoyCorto(t.ronda.inicio)}</p>
+      <div class="barra-fondo" style="margin-top:8px"><i style="width:${pct}%"></i></div>
+    </div>`;
+  }
+
+  const puntos = t.puntos.map((p) => `
+    <div style="border:1px solid var(--line); border-radius:9px; background:color-mix(in srgb, var(--surface-2) 55%, transparent); padding:10px 11px">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px">
+        <b style="font-size:12.5px">${esc(p.nombre)}</b>
+        <span style="width:8px; height:8px; border-radius:50%; background:${p.online ? "var(--ok)" : "var(--bad)"}; ${p.online ? "animation:pulso 1.9s ease-in-out infinite" : ""}"></span>
+      </div>
+      <p class="tenue" style="font-size:11px">${esc(t.sede)} · ${esc(p.zona)}</p>
+      <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:7px">
+        <span class="chip">${esc(p.tipo)}</span><span class="chip info">nivel ${p.nivel}</span>
+        ${p.passback ? '<span class="chip warn">anti-passback</span>' : ""}
+      </div>
+    </div>`).join("");
+
+  return `
+    <div class="encabezado">
+      <div><h1>Centro de monitoreo</h1><p>${esc(t.nombre)} · sede ${esc(t.sede)}</p></div>
+      <button class="btn" type="button" data-ir="accesos">Simular lectura de credencial</button>
+    </div>
+
+    <div class="rejilla r4 mb">
+      ${kpi("Personas dentro", dentro, ocup + "% del aforo declarado", "acento")}
+      ${kpi("Accesos 24 h", ok24, "autorizados", "ok")}
+      ${kpi("Rechazos 24 h", no24, "requieren revisión", no24 ? "warn" : null)}
+      ${kpi("Alertas abiertas", alertas.length, "analítica de video", alertas.some((a) => a.sev === "CRITICA") ? "bad" : "warn")}
+      ${kpi("Cámaras", (t.camaras.length - caidas) + "/" + t.camaras.length, caidas ? caidas + " fuera de línea" : "todas en línea", caidas ? "warn" : "ok")}
+    </div>
+
+    <div class="rejilla mb" style="grid-template-columns: minmax(0,2fr) minmax(0,1fr);">
+      ${panel("Eventos de acceso en vivo", `<ul class="lista scroll">${feed}</ul>`)}
+      <div style="display:flex; flex-direction:column; gap:12px; min-width:0">
+        ${panel("Alertas de IA sin resolver", listaAlertas, '<button class="btn btn-fantasma" type="button" data-ir="camaras" style="padding:3px 9px; font-size:11px">Bandeja</button>')}
+        ${panel("Ronda en curso", ronda)}
+      </div>
+    </div>
+
+    ${panel("Estado de los puntos de acceso", `<div class="panel-cuerpo"><div class="rejilla r3">${puntos}</div></div>`)}`;
+}
+
+/* =========================================================================
+   CONTROL DE ACCESO
+   ========================================================================= */
+
+function atajosDe(t) {
+  const lista = t.personas.filter((p) => p.cred).map((p) => {
+    const docV = (p.docs || []).some((d) => new Date(d.v) < new Date());
+    const credV = p.cred.vence ? new Date(p.cred.vence) < new Date() : false;
+    return {
+      codigo: p.cred.codigo,
+      etiqueta: p.nom + " " + p.ape,
+      sub: p.cred.tipo + " · " + p.tipo.toLowerCase() + (p.empresa ? " · " + p.empresa : ""),
+      problema: !p.activo ? "persona de baja" : credV ? "credencial vencida" : docV ? "documentación vencida" : p.dentro ? "figura dentro" : null
+    };
+  });
+
+  (t.visitas || []).forEach((v) => lista.push({
+    codigo: v.qr, etiqueta: v.nom + " " + v.ape, sub: "visita · " + v.motivo,
+    problema: new Date(v.hasta) < new Date() ? "fuera de ventana" : v.estado === "EN_CURSO" ? "figura dentro" : null
+  }));
+
+  return lista;
+}
+
+function vistaAccesos(t) {
+  if (!estado.puntoSel || !t.puntos.some((p) => p.id === estado.puntoSel)) {
+    const molinete = t.puntos.find((p) => p.tipo === "MOLINETE");
+    estado.puntoSel = molinete ? molinete.id : t.puntos[0].id;
+  }
+  const punto = t.puntos.find((p) => p.id === estado.puntoSel);
+
+  const escalera = estado.pasos.length === 0
+    ? `<p class="tenue" style="font-size:12.5px">Elegí una credencial para ver cómo el motor la evalúa, regla por regla.</p>`
+    : estado.pasos.map((p) => `
+      <div class="regla" data-e="${p.estado}">
+        <span class="marca-r">${p.estado === "falla" ? "✕" : "✓"}</span>
+        <span>${esc(p.txt)}</span>
+        <span class="regla-nota">${esc(p.nota)}</span>
+      </div>`).join("");
+
+  const v = estado.veredicto;
+  const veredicto = `
+    <div class="veredicto" data-r="${v ? (v.ok ? "ok" : "no") : "espera"}" style="margin-top:12px">
+      <b>${v ? (v.ok ? "Paso liberado · " + v.sentido : "Acceso denegado") : "En espera de lectura"}</b>
+      <p>${v ? esc(v.motivo) : "Simula el paso de una persona por el punto elegido."}</p>
+      ${v && v.nombre ? `<small>${esc(v.nombre)}${v.tipo ? " · " + esc(v.tipo.toLowerCase()) : ""}${v.empresa ? " · " + esc(v.empresa) : ""}${v.ok && v.zona ? " · " + esc(v.zona) : ""}</small>` : ""}
+    </div>`;
+
+  const credenciales = atajosDe(t).map((a) => `
+    <button class="cred" type="button" data-cred="${esc(a.codigo)}" aria-pressed="${estado.credSel === a.codigo}">
+      <span class="cred-fila"><b>${esc(a.etiqueta)}</b><code>${esc(a.codigo)}</code></span>
+      <small>${esc(a.sub)}</small>
+      ${a.problema ? `<span class="chip warn" style="margin-top:5px">${esc(a.problema)}</span>` : ""}
+    </button>`).join("");
+
+  const log = eventosDe(t.slug).slice(0, 22).map((e) => `
+    <li>
+      <div style="display:flex; justify-content:space-between; gap:8px">
+        <span style="font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">${esc(e.quien)}</span>
+        <span class="chip ${e.ok ? "ok" : "bad"}">${e.ok ? "OK" : "NO"}</span>
+      </div>
+      <p class="tenue" style="font-size:11px">${esc(e.punto)} · ${esc(e.motivo)}</p>
+      <p class="mono tenue" style="font-size:10px">${hoyCorto(e.ts)}</p>
+    </li>`).join("");
+
+  return `
+    <div class="encabezado">
+      <div><h1>Control de acceso</h1><p>Simula la lectura de una credencial y mirá la decisión del motor, con el motivo exacto del rechazo.</p></div>
+    </div>
+
+    <div class="rejilla" style="grid-template-columns: minmax(0,1fr) minmax(0,1.15fr) minmax(0,0.85fr);">
+      <div style="display:flex; flex-direction:column; gap:12px; min-width:0">
+        ${panel("Lector de credencial", `<div class="panel-cuerpo">
+          <label class="rotulo" for="selPunto">Punto de acceso</label>
+          <select class="campo" id="selPunto">
+            ${t.puntos.map((p) => `<option value="${p.id}" ${p.id === punto.id ? "selected" : ""}>${esc(p.nombre)}${p.online ? "" : " (fuera de línea)"}</option>`).join("")}
+          </select>
+          <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:9px">
+            <span class="chip">${esc(punto.tipo)}</span>
+            <span class="chip info">${esc(punto.zona)} · nivel ${punto.nivel}</span>
+            ${punto.passback ? '<span class="chip warn">anti-passback</span>' : ""}
+            <span class="chip ${punto.online ? "ok" : "bad"}">${punto.online ? "en línea" : "caído"}</span>
+          </div>
+        </div>`)}
+        ${panel("Credenciales de prueba", `<div class="panel-cuerpo" style="display:flex; flex-direction:column; gap:6px">
+          ${credenciales}
+          <button class="cred" type="button" data-cred="XX-0000" style="border-style:dashed">
+            <span class="cred-fila"><b class="tenue">Credencial clonada</b><code>XX-0000</code></span>
+            <small>probá el rechazo por código inexistente</small>
+          </button>
+        </div>`)}
+      </div>
+
+      ${panel("Evaluación del motor", `<div class="panel-cuerpo"><div class="escalera">${escalera}</div>${veredicto}</div>`)}
+      ${panel("Últimos eventos", `<ul class="lista scroll" style="max-height:520px">${log}</ul>`)}
+    </div>`;
+}
+
+/* =========================================================================
+   ANALITICA DE VIDEO
+   ========================================================================= */
+
+function vistaCamaras(t) {
+  const alertas = ALERTAS.filter((a) => a.t === t.slug);
+  const abiertas = alertas.filter((a) => a.estado === "NUEVO" || a.estado === "EN_REVISION");
+  const criticas = abiertas.filter((a) => a.sev === "CRITICA");
+  const falsos = alertas.filter((a) => a.estado === "FALSO_POSITIVO");
+  const tasa = alertas.length ? Math.round((falsos.length / alertas.length) * 100) : 0;
+
+  const grilla = t.camaras.map((c) => `
+    <div style="border:1px solid ${c.online ? "var(--line)" : "rgba(248,113,113,0.3)"}; border-radius:10px; background:${c.online ? "color-mix(in srgb, var(--surface-2) 55%, transparent)" : "rgba(248,113,113,0.05)"}; padding:11px">
+      <div class="marco ${c.online ? "" : "off"}">
+        <span class="marco-txt">
+          ${svg(c.online ? ICO.camara : ICO.camara)}
+          ${c.online ? '<span class="rec"><i></i>transmitiendo</span>' : "<span>sin señal</span>"}
+        </span>
+      </div>
+      <b style="font-size:12.5px">${esc(c.nombre)}</b>
+      <p class="tenue" style="font-size:11px">${esc(t.sede)} · ${esc(c.ubic)}</p>
+      <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:7px">
+        ${c.caps.map((x) => `<span class="chip info">${esc(TIPOS_IA[x] || x)}</span>`).join("")}
+      </div>
+    </div>`).join("");
+
+  const f = estado.filtroAlertas;
+  const visibles = alertas.filter((a) =>
+    f === "TODAS" ? true :
+    f === "ABIERTAS" ? (a.estado === "NUEVO" || a.estado === "EN_REVISION") :
+    f === "CRITICA" ? a.sev === "CRITICA" : a.estado === "FALSO_POSITIVO");
+
+  const ACCIONES = [
+    { e: "EN_REVISION", l: "Revisar" }, { e: "RESUELTO", l: "Resolver" }, { e: "FALSO_POSITIVO", l: "Falso positivo" }
+  ];
+
+  const bandeja = visibles.length === 0 ? vacio("No hay alertas con este filtro.") :
+    `<ul class="lista">` + visibles.map((a) => `
+      <li style="display:flex; flex-wrap:wrap; align-items:center; gap:10px">
+        <div style="flex:1; min-width:190px">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px">
+            <b style="font-size:12.5px">${esc(TIPOS_IA[a.tipo] || a.tipo)}</b>
+            ${chipSev(a.sev)}
+            <span class="chip mono">${Math.round(a.conf * 100)}% conf.</span>
+            ${a.patente ? `<span class="chip mono">${esc(a.patente)}</span>` : ""}
+          </div>
+          <p class="tenue" style="font-size:11.5px; margin-top:2px">${esc(a.txt)}</p>
+          <p class="tenue" style="font-size:10px">${esc(a.cam)} · ${hoyCorto(a.ts)} · estado <span style="color:var(--ink)">${esc(a.estado.toLowerCase().replace("_", " "))}</span></p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:5px">
+          ${ACCIONES.filter((x) => x.e !== a.estado).map((x) => `<button class="btn btn-fantasma" type="button" data-alerta="${a.id}" data-estado="${x.e}" style="padding:3px 8px; font-size:11px">${x.l}</button>`).join("")}
+        </div>
+      </li>`).join("") + `</ul>`;
+
+  const filtros = ["ABIERTAS", "TODAS", "CRITICA", "FALSO_POSITIVO"].map((x) =>
+    `<button class="btn ${x === f ? "" : "btn-fantasma"}" type="button" data-filtro="${x}" style="padding:3px 9px; font-size:11px">${esc(x.toLowerCase().replace("_", " ").replace("critica", "crítica"))}</button>`).join("");
+
+  return `
+    <div class="encabezado">
+      <div><h1>Analítica de video</h1><p>Las cámaras solo generan las analíticas que tienen declaradas. Cada detección abre un caso que alguien tiene que cerrar.</p></div>
+    </div>
+
+    <div class="rejilla r4 mb">
+      ${kpi("Cámaras en línea", t.camaras.filter((c) => c.online).length + "/" + t.camaras.length, null, t.camaras.some((c) => !c.online) ? "warn" : "ok")}
+      ${kpi("Alertas abiertas", abiertas.length, "nuevas o en revisión", "acento")}
+      ${kpi("Críticas", criticas.length, null, criticas.length ? "bad" : null)}
+      ${kpi("Falsos positivos", tasa + "%", "sobre el total registrado")}
+    </div>
+
+    ${panel("Cámaras y analíticas habilitadas", `<div class="panel-cuerpo"><div class="rejilla r3">${grilla}</div></div>`)}
+    <div style="height:14px"></div>
+    ${panel("Bandeja de alertas", bandeja, `<div style="display:flex; flex-wrap:wrap; gap:5px">${filtros}<button class="btn btn-fantasma" type="button" id="simIA" style="padding:3px 9px; font-size:11px">Simular detección</button></div>`)}`;
+}
+</script>
+<script>
+"use strict";
+
+/* ------------------------------------------------------------- RONDAS */
+
+function vistaRondas(t) {
+  if (!t.ronda) {
+    return `<div class="encabezado"><div><h1>Rondas de vigilancia</h1><p>Este cliente no tiene rondas configuradas.</p></div></div>` +
+      panel(null, vacio("Sin rondas para " + t.nombre + "."));
+  }
+
+  const r = t.ronda;
+  const hechos = r.marcas.map((m) => m.punto);
+  const pendientes = r.puntos.filter((p) => !hechos.includes(p.id));
+  const completa = pendientes.length === 0;
+
+  const hitos = r.puntos.map((p, i) => {
+    const marca = r.marcas.find((m) => m.punto === p.id);
+    const hecho = Boolean(marca);
+    return `<div class="hito ${hecho ? "hecho" : ""}">
+      <span class="hito-eje">
+        <span style="color:${hecho ? "var(--ok)" : "var(--ink-3)"}">${svg(hecho ? '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>' : '<circle cx="12" cy="12" r="10"/>')}</span>
+        ${i < r.puntos.length - 1 ? '<span class="hito-linea"></span>' : ""}
+      </span>
+      <span class="hito-cuerpo">
+        <p>${esc(p.nombre)} <span class="mono tenue" style="font-size:10px">${esc(p.nfc)}</span></p>
+        ${marca ? `<small>marcado ${hoyCorto(marca.ts)}${marca.obs ? " · " + esc(marca.obs) : ""}</small>` : ""}
+      </span>
+    </div>`;
+  }).join("");
+
+  const botones = completa ? "" : `
+    <div style="border-top:1px solid var(--line); margin-top:10px; padding-top:11px">
+      <p class="rotulo">Simular escaneo NFC del guardia</p>
+      <div style="display:flex; flex-wrap:wrap; gap:6px">
+        ${pendientes.map((p) => `<button class="btn btn-fantasma" type="button" data-marcar="${p.id}" style="padding:5px 10px; font-size:12px">${esc(p.nombre)}</button>`).join("")}
+      </div>
+    </div>`;
+
+  const novedades = t.novedades.length === 0 ? vacio("Sin novedades cargadas.") :
+    `<ul class="lista">` + t.novedades.map((n) => `
+      <li>
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px">
+          <b style="font-size:12.5px">${esc(n.titulo)}</b>${chipSev(n.sev)}
+        </div>
+        <p class="tenue" style="font-size:11.5px; margin-top:2px">${esc(n.detalle)}</p>
+        <p class="tenue" style="font-size:10px">${esc(n.quien)} · ${esc(t.sede)} · ${hoyCorto(n.ts)}</p>
+      </li>`).join("") + `</ul>`;
+
+  return `
+    <div class="encabezado">
+      <div><h1>Rondas de vigilancia</h1><p>Cada punto lleva una etiqueta NFC. El guardia la escanea y queda la hora exacta: el cuaderno de papel deja de existir.</p></div>
+    </div>
+
+    <div class="rejilla r4 mb">
+      ${kpi("Puntos de control", r.puntos.length, esc(r.nombre))}
+      ${kpi("Marcados", hechos.length + "/" + r.puntos.length, completa ? "recorrido completo" : "en curso", completa ? "ok" : "acento")}
+      ${kpi("Guardia", r.guardia.split(" ")[0], esc(r.guardia))}
+      ${kpi("Novedades", t.novedades.length, "en el parte")}
+    </div>
+
+    <div class="rejilla" style="grid-template-columns: minmax(0,1.4fr) minmax(0,1fr)">
+      ${panel(r.nombre, `<div class="panel-cuerpo">
+        <p class="tenue" style="font-size:12px; margin-bottom:11px">${esc(r.guardia)} · inicio ${hoyCorto(r.inicio)}</p>
+        ${hitos}${botones}
+      </div>`, `<span class="chip ${completa ? "ok" : "info"}">${completa ? "completado" : "en curso"}</span>`)}
+      ${panel("Parte de novedades", novedades)}
+    </div>`;
+}
+
+/* ------------------------------------------------------------- PERSONAS */
+
+function vistaPersonas(t) {
+  const gente = t.personas;
+  const filas = gente.map((p) => {
+    const docV = (p.docs || []).some((d) => new Date(d.v) < new Date());
+    const credV = p.cred && p.cred.vence ? new Date(p.cred.vence) < new Date() : false;
+    return `<tr>
+      <td>
+        <div style="display:flex; align-items:center; gap:9px">
+          <span style="width:30px; height:30px; flex-shrink:0; display:grid; place-items:center; border-radius:50%; background:var(--surface-2); font-size:10.5px; font-weight:600">${esc(iniciales(p.nom, p.ape))}</span>
+          <span><b style="font-weight:500">${esc(p.nom)} ${esc(p.ape)}</b><br><span class="tenue" style="font-size:10.5px">DNI ${esc(p.dni)}</span></span>
+        </div>
+      </td>
+      <td>${esc(p.tipo.charAt(0) + p.tipo.slice(1).toLowerCase())}${p.empresa ? `<br><span class="tenue" style="font-size:10.5px">${esc(p.empresa)}</span>` : ""}</td>
+      <td>${p.cred ? `<span class="chip ${credV ? "bad" : ""}"><span class="mono">${esc(p.cred.codigo)}</span><span class="tenue">${esc(p.cred.tipo)}</span></span>` : '<span class="tenue">—</span>'}</td>
+      <td>
+        <span style="display:inline-flex; align-items:center; gap:5px">
+          <span class="mono num">${p.nivel}</span>
+          <span style="display:flex; gap:2px">${[1,2,3,4,5].map((n) => `<span style="width:4px; height:12px; border-radius:2px; background:${n <= p.nivel ? "var(--acento)" : "var(--line)"}"></span>`).join("")}</span>
+        </span>
+      </td>
+      <td>
+        ${!p.activo ? '<span class="chip bad">de baja</span>' : docV ? '<span class="chip warn">doc. vencida</span>' : '<span class="chip ok">habilitado</span>'}
+        ${p.dentro ? ' <span class="chip info">dentro</span>' : ""}
+      </td>
+    </tr>`;
+  }).join("");
+
+  return `
+    <div class="encabezado">
+      <div><h1>Personal y credenciales</h1><p>Padrón único del cliente. El nivel de acceso define hasta qué zona puede llegar cada persona.</p></div>
+    </div>
+
+    <div class="rejilla r4 mb">
+      ${kpi("Personas", gente.length, "alta en el padrón")}
+      ${kpi("Dentro ahora", gente.filter((p) => p.dentro).length, "según último giro", "acento")}
+      ${kpi("Credenciales activas", gente.filter((p) => p.cred && p.activo).length, null, "ok")}
+      ${kpi("Bajas", gente.filter((p) => !p.activo).length, "acceso bloqueado", "warn")}
+    </div>
+
+    ${panel("Padrón de " + t.nombre, `<div class="tabla-wrap"><table>
+      <thead><tr><th>Persona</th><th>Vínculo</th><th>Credencial</th><th>Nivel</th><th>Estado</th></tr></thead>
+      <tbody>${filas}</tbody></table></div>`)}`;
+}
+
+/* ------------------------------------------------------------- VISITANTES */
+
+function vistaVisitantes(t) {
+  const ahora = new Date();
+  const vs = t.visitas || [];
+  const vigentes = vs.filter((v) => new Date(v.desde) <= ahora && new Date(v.hasta) >= ahora);
+  const enCurso = vs.filter((v) => v.estado === "EN_CURSO");
+  const expiradas = vs.filter((v) => new Date(v.hasta) < ahora && v.estado === "PREREGISTRADA");
+
+  const tono = (e) => e === "EN_CURSO" ? "info" : e === "FINALIZADA" ? "" : "ok";
+
+  const lista = vs.length === 0 ? vacio("Todavía no hay visitas cargadas para este cliente.") :
+    `<ul class="lista">` + vs.map((v) => `
+      <li style="display:flex; align-items:center; gap:12px">
+        <span style="width:52px; height:52px; flex-shrink:0; display:grid; place-items:center; border:1px solid var(--line); border-radius:8px; background:var(--surface-2)">
+          <span class="mono" style="font-size:9px; text-align:center; line-height:1.3; color:var(--ink-3)">QR<br>${esc(v.qr.split("-")[1] || "")}</span>
+        </span>
+        <span style="flex:1; min-width:0">
+          <span style="display:flex; flex-wrap:wrap; align-items:center; gap:6px">
+            <b style="font-size:12.5px">${esc(v.nom)} ${esc(v.ape)}</b>
+            <span class="chip ${tono(v.estado)}">${esc(v.estado.toLowerCase())}</span>
+            <code class="mono tenue" style="font-size:10.5px">${esc(v.qr)}</code>
+          </span>
+          <span style="display:block; font-size:11.5px" class="tenue">${esc(v.motivo)} · anfitrión ${esc(v.anfitrion)}</span>
+          <span style="display:block; font-size:10.5px" class="tenue">Ventana: ${hoyCorto(v.desde)} → ${hoyCorto(v.hasta)}</span>
+        </span>
+      </li>`).join("") + `</ul>`;
+
+  return `
+    <div class="encabezado">
+      <div><h1>Visitantes</h1><p>El anfitrión preregistra, el sistema emite el código y el molinete lo valida contra la ventana horaria autorizada.</p></div>
+      <button class="btn" type="button" id="nuevaVisita">Preregistrar visita</button>
+    </div>
+
+    <div class="rejilla r4 mb">
+      ${kpi("Visitas registradas", vs.length)}
+      ${kpi("Vigentes ahora", vigentes.length, null, "acento")}
+      ${kpi("Dentro del predio", enCurso.length, null, "ok")}
+      ${kpi("Expiradas sin uso", expiradas.length, null, expiradas.length ? "warn" : null)}
+    </div>
+
+    ${panel("Visitas de " + t.nombre, lista)}`;
+}
+
+/* ------------------------------------------------------------- CONTRATISTAS */
+
+function vistaContratistas(t) {
+  const cs = t.personas.filter((p) => p.tipo === "CONTRATISTA");
+  const bloqueados = cs.filter((c) => (c.docs || []).some((d) => new Date(d.v) < new Date()));
+  const porVencer = cs.filter((c) => !bloqueados.includes(c) && (c.docs || []).some((d) => diasHasta(d.v) >= 0 && diasHasta(d.v) <= 30));
+  const empresas = new Set(cs.map((c) => c.empresa).filter(Boolean));
+
+  if (cs.length === 0) {
+    return `<div class="encabezado"><div><h1>Contratistas y documentación</h1><p>Este cliente no tiene contratistas cargados.</p></div></div>` +
+      panel(null, vacio("Elegí otro cliente de la lista para ver el control de documentación."));
+  }
+
+  const tarjetas = cs.map((c) => {
+    const bloqueado = (c.docs || []).some((d) => new Date(d.v) < new Date());
+    const docs = (c.docs || []).slice().sort((a, b) => new Date(a.v) - new Date(b.v)).map((d) => {
+      const dd = diasHasta(d.v);
+      const tono = dd < 0 ? "bad" : dd <= 30 ? "warn" : "ok";
+      return `<li style="display:flex; align-items:center; justify-content:space-between; gap:10px">
+        <span><span style="font-size:12.5px">${esc(TIPOS_DOC[d.t] || d.t)}</span> <span class="tenue" style="font-size:10px">bloqueante</span>
+        <br><span class="tenue" style="font-size:10.5px">vence ${fecha(d.v)}</span></span>
+        <span class="chip ${tono}">${dd < 0 ? "vencido hace " + (-dd) + " d" : dd + " d"}</span>
+      </li>`;
+    }).join("");
+
+    return `<section class="panel">
+      <div class="panel-cab">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0">
+          <span style="width:36px; height:36px; flex-shrink:0; display:grid; place-items:center; border-radius:50%; background:var(--surface-2); font-size:11px; font-weight:600">${esc(iniciales(c.nom, c.ape))}</span>
+          <span style="min-width:0"><b style="font-size:13px">${esc(c.nom)} ${esc(c.ape)}</b><br><span class="tenue" style="font-size:11.5px">${esc(c.empresa || "sin empresa")}</span></span>
+        </div>
+        <span class="chip ${bloqueado ? "bad" : "ok"}">${bloqueado ? "Acceso bloqueado" : "Habilitado"}</span>
+      </div>
+      <ul class="lista">${docs || vacio("Sin documentación cargada.")}</ul>
+      <p style="border-top:1px solid var(--line); padding:9px 14px; font-size:11px" class="tenue">Credencial: <span class="mono" style="color:var(--ink)">${esc(c.cred ? c.cred.codigo : "sin asignar")}</span></p>
+    </section>`;
+  }).join("");
+
+  return `
+    <div class="encabezado">
+      <div><h1>Contratistas y documentación</h1><p>Si un documento bloqueante vence, el motor frena a la persona en el molinete. No hace falta que nadie lo recuerde.</p></div>
+    </div>
+
+    <div class="rejilla r4 mb">
+      ${kpi("Contratistas", cs.length, empresas.size + " empresas")}
+      ${kpi("Habilitados", cs.length - bloqueados.length, null, "ok")}
+      ${kpi("Bloqueados", bloqueados.length, "documentación vencida", bloqueados.length ? "bad" : null)}
+      ${kpi("Por vencer", porVencer.length, "próximos 30 días", porVencer.length ? "warn" : null)}
+    </div>
+
+    <div class="rejilla r3">${tarjetas}</div>`;
+}
+
+/* ------------------------------------------------------------- REPORTES */
+
+function vistaReportes(t) {
+  const evs = eventosDe(t.slug).filter((e) => new Date(e.ts) > mins(-1440));
+  const ok = evs.filter((e) => e.ok);
+  const no = evs.filter((e) => !e.ok);
+  const tasa = evs.length ? Math.round((no.length / evs.length) * 100) : 0;
+  const dentro = t.personas.filter((p) => p.dentro);
+
+  const cuenta = {};
+  no.forEach((e) => { cuenta[e.motivo] = (cuenta[e.motivo] || 0) + 1; });
+  const motivos = Object.entries(cuenta).sort((a, b) => b[1] - a[1]);
+  const maxM = motivos.length ? motivos[0][1] : 1;
+
+  const porHora = Array.from({ length: 24 }, (_, h) => evs.filter((e) => new Date(e.ts).getHours() === h).length);
+  const maxH = Math.max(...porHora, 1);
+
+  const porPunto = t.puntos.map((p) => ({
+    nombre: p.nombre,
+    total: evs.filter((e) => e.punto === p.nombre).length,
+    no: no.filter((e) => e.punto === p.nombre).length
+  })).sort((a, b) => b.total - a.total);
+
+  return `
+    <div class="encabezado">
+      <div><h1>Reportes</h1><p>Últimas 24 horas. La lista de evacuación se arma sola con la presencia en tiempo real.</p></div>
+    </div>
+
+    <div class="rejilla r4 mb">
+      ${kpi("Movimientos 24 h", evs.length, "entradas y salidas")}
+      ${kpi("Autorizados", ok.length, null, "ok")}
+      ${kpi("Rechazados", no.length, tasa + "% del total", "warn")}
+      ${kpi("Ocupación", dentro.length + "/" + t.aforo, Math.round((dentro.length / t.aforo) * 100) + "% del aforo", "acento")}
+    </div>
+
+    <div class="rejilla r2">
+      ${panel("Motivos de rechazo", `<div class="panel-cuerpo" style="display:flex; flex-direction:column; gap:10px">
+        ${motivos.length === 0 ? vacio("Sin rechazos en el período.") : motivos.map(([m, c]) => `
+          <div>
+            <div class="medidor-cab"><span style="color:var(--ink-2)">${esc(m)}</span><code>${c}</code></div>
+            <div class="barra-fondo"><i style="width:${(c / maxM) * 100}%; background:var(--warn)"></i></div>
+          </div>`).join("")}
+      </div>`)}
+
+      ${panel("Actividad por hora", `<div class="panel-cuerpo">
+        <div class="columnas">${porHora.map((v) => `<div style="height:${Math.max((v / maxH) * 100, 2)}%" title="${v} movimientos"></div>`).join("")}</div>
+        <div class="eje"><span>00 h</span><span>06 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div>
+      </div>`)}
+
+      ${panel("Tráfico por punto de acceso", `<div class="tabla-wrap"><table>
+        <thead><tr><th>Punto</th><th class="der">Movimientos</th><th class="der">Rechazos</th></tr></thead>
+        <tbody>${porPunto.map((p) => `<tr><td>${esc(p.nombre)}</td><td class="der num">${p.total}</td><td class="der num" style="${p.no ? "color:var(--warn)" : "color:var(--ink-3)"}">${p.no}</td></tr>`).join("")}</tbody>
+      </table></div>`)}
+
+      ${panel("Lista de evacuación en vivo", (dentro.length === 0 ? vacio("No hay nadie dentro del predio.") :
+        `<ul class="lista scroll" style="max-height:270px">` + dentro.map((p) => `
+          <li style="display:flex; align-items:center; gap:9px">
+            <span style="width:28px; height:28px; flex-shrink:0; display:grid; place-items:center; border-radius:50%; background:var(--surface-2); font-size:10px; font-weight:600">${esc(iniciales(p.nom, p.ape))}</span>
+            <span style="flex:1; min-width:0"><span style="display:block; font-size:12px">${esc(p.nom)} ${esc(p.ape)}</span><span class="tenue" style="display:block; font-size:10px">${esc(t.sede)}${p.empresa ? " · " + esc(p.empresa) : ""}</span></span>
+            <span class="chip ${p.tipo === "CONTRATISTA" ? "warn" : p.tipo === "VISITANTE" ? "info" : ""}">${esc(p.tipo.toLowerCase())}</span>
+          </li>`).join("") + `</ul>`) +
+        `<p style="border-top:1px solid var(--line); padding:9px 14px; font-size:11px" class="tenue">Ante una emergencia este listado se imprime o se envía al jefe de evacuación. Se actualiza con cada giro de molinete.</p>`,
+        `<span class="chip warn">${dentro.length} dentro</span>`)}
+    </div>`;
+}
+
+/* ------------------------------------------------------------- AUDITORIA */
+
+function vistaAuditoria(t) {
+  const evs = eventosDe(t.slug).slice(0, 60);
+  const filas = evs.map((e) => `<tr>
+    <td class="mono tenue num" style="white-space:nowrap; font-size:11px">${new Date(e.ts).toLocaleString("es-AR")}</td>
+    <td class="tenue">operador@demo</td>
+    <td><span class="chip ${e.ok ? "ok" : "bad"}">${e.ok ? "acceso" : "rechazo"}</span></td>
+    <td class="tenue">EventoAcceso</td>
+    <td>${esc(e.quien)} en ${esc(e.punto)} — ${esc(e.motivo)}</td>
+  </tr>`).join("");
+
+  return `
+    <div class="encabezado">
+      <div><h1>Auditoría</h1><p>Traza de lo que pasa dentro del sistema. Es lo primero que pide un auditor y lo que respalda al cliente ante un reclamo.</p></div>
+    </div>
+
+    <div class="rejilla r3 mb">
+      ${kpi("Registros", evs.length, "últimos movimientos")}
+      ${kpi("Rechazos trazados", evs.filter((e) => !e.ok).length, "con motivo exacto", "warn")}
+      ${kpi("Retención", "12 meses", "configurable por cliente")}
+    </div>
+
+    ${panel("Bitácora de " + t.nombre, `<div class="tabla-wrap"><table>
+      <thead><tr><th>Fecha y hora</th><th>Operador</th><th>Acción</th><th>Entidad</th><th>Detalle</th></tr></thead>
+      <tbody>${filas}</tbody></table></div>`)}`;
+}
+
+/* ------------------------------------------------------------- CLIENTES */
+
+function vistaClientes() {
+  const esPartner = estado.vista !== "plataforma";
+  const lista = tenantsVisibles();
+  let cupo = null;
+  if (esPartner) {
+    const p = partnerDe(estado.vista);
+    cupo = { actual: lista.length, max: plan(p.plan).maxTenants, plan: plan(p.plan).nombre };
+  }
+
+  const totalPuntos = lista.reduce((a, t) => a + t.puntos.length, 0);
+  const totalCam = lista.reduce((a, t) => a + t.camaras.length, 0);
+
+  const tarjetas = lista.map((t) => `
+    <section class="panel">
+      <div class="tira" style="background:${t.color}"></div>
+      <div class="panel-cuerpo">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px">
+          <span style="min-width:0"><b style="font-size:13px">${esc(t.nombre)}</b><br><span class="tenue" style="font-size:11.5px">${esc(RUBROS[t.rubro] || t.rubro)}</span></span>
+          <span class="chip ok">activo</span>
+        </div>
+        ${!esPartner ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:8px">
+          <span class="chip ${t.canal === "DIRECTO" ? "info" : ""}">${t.canal === "DIRECTO" ? "venta directa" : "reventa"}</span>
+          ${t.partner ? `<span class="chip">vía ${esc(partnerDe(t.partner).nombre)}</span>` : ""}
+        </div>` : ""}
+        <div class="rejilla r2" style="margin-top:11px; gap:7px">
+          <span class="dato">${svg(ICO.edificio)}<b>1</b><span class="tenue">sede</span></span>
+          <span class="dato">${svg(ICO.gente)}<b>${t.personas.length}</b><span class="tenue">personas</span></span>
+          <span class="dato">${svg(ICO.puerta)}<b>${t.puntos.length}</b><span class="tenue">accesos</span></span>
+          <span class="dato">${svg(ICO.camara)}<b>${t.camaras.length}</b><span class="tenue">cámaras</span></span>
+        </div>
+        
+      </div>
+    </section>`).join("");
+
+  return `
+    <div class="encabezado">
+      <div>
+        <h1>${esPartner ? "Mis clientes" : "Clientes de la plataforma"}</h1>
+        <p>${esPartner ? "Cartera de " + esc(partnerDe(estado.vista).nombre) + ". Cada cliente que sumás cuenta contra el tope de tu plan." : "Todos los clientes finales, por reventa y por venta directa."}</p>
+      </div>
+      <button class="btn" type="button" id="nuevoCliente" ${cupo && cupo.actual >= cupo.max ? "disabled" : ""}>Nuevo cliente</button>
+    </div>
+
+    <div class="rejilla r4 mb">
+      ${kpi("Clientes finales", cupo ? cupo.actual + "/" + cupo.max : lista.length, cupo ? "plan " + cupo.plan : "en toda la plataforma", "acento")}
+      ${kpi("Sedes", lista.length)}
+      ${kpi("Puntos de acceso", totalPuntos, "métrica de facturación")}
+      ${kpi("Cámaras", totalCam)}
+    </div>
+
+    ${cupo && cupo.actual >= cupo.max ? `<div class="aviso-caja mb">Llegaste al tope de ${cupo.max} clientes del plan ${esc(cupo.plan)}. Para sumar otro hay que ampliar el plan — los clientes ya cargados siguen operando normalmente.</div>` : ""}
+
+    <div class="rejilla r3">${tarjetas}</div>`;
+}
+
+/* ------------------------------------------------------------- PLATAFORMA */
+
+function vistaPlataforma() {
+  const cs = cuentas();
+  const reventa = cs.filter((c) => c.canal === "REVENTA");
+  const directo = cs.filter((c) => c.canal === "DIRECTO");
+  const puntos = cs.reduce((a, c) => a + c.uso.puntos, 0);
+  const finales = cs.reduce((a, c) => a + c.uso.tenants, 0);
+  const riesgo = cs.filter((c) => c.estado === "MOROSA" || c.estado === "SUSPENDIDA");
+
+  const TONO = { ACTIVA: "ok", TRIAL: "info", MOROSA: "warn", SUSPENDIDA: "bad", BAJA: "" };
+
+  const tarjetas = cs.map((c) => {
+    const serie = serieMeses(c.uso.puntos);
+    const maxS = Math.max(...serie.map((s) => s.valor), 1);
+    const delta = serie[5].valor - serie[4].valor;
+    return `<section class="panel">
+      <div class="tira" style="background:${c.color}"></div>
+      <div class="panel-cab">
+        <div style="min-width:0">
+          <div style="display:flex; align-items:center; gap:7px">
+            <span class="ico-cuenta">${svg(c.canal === "REVENTA" ? ICO.gente : ICO.edificio)}</span>
+            <b style="font-size:13px">${esc(c.nombre)}</b>
+          </div>
+          <p class="tenue" style="font-size:11px; margin-top:2px">${c.canal === "REVENTA" ? 'Reventa · marca "' + esc(c.marca) + '"' : "Venta directa"} · plan ${esc(c.plan.nombre)} · desde ${esc(c.desde)}</p>
+        </div>
+        <span class="chip ${TONO[c.estado] || ""}">${esc(c.estado.toLowerCase())}</span>
+      </div>
+
+      <div class="panel-cuerpo rejilla r2" style="gap:11px">
+        ${medidor("Puntos de acceso", c.uso.puntos, c.plan.maxPuntos)}
+        ${medidor("Clientes finales", c.uso.tenants, c.plan.maxTenants)}
+        ${medidor("Cámaras", c.uso.camaras, c.plan.maxCamaras)}
+        ${medidor("Personas", c.uso.personas, c.plan.maxPersonas)}
+      </div>
+
+      <div style="border-top:1px solid var(--line); padding:11px 14px">
+        <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:7px">
+          <span class="rotulo" style="margin:0">Puntos facturados · 6 meses</span>
+          ${delta > 0 ? `<span style="font-size:10.5px; color:var(--ok)">+${delta} vs mes anterior</span>` : ""}
+        </div>
+        <div class="spark">${serie.map((s) => `<div><i style="height:${(s.valor / maxS) * 100}%"></i><span>${s.etiqueta}</span></div>`).join("")}</div>
+      </div>
+
+      ${c.nota ? `<p style="border-top:1px solid var(--line); padding:9px 14px; font-size:11.5px; color:#f5d98a">${esc(c.nota)}</p>` : ""}
+    </section>`;
+  }).join("");
+
+  return `
+    <div class="encabezado">
+      <div><h1>Cuentas y consumo</h1><p>Vista interna. Cada cuenta paga por punto de acceso activo: los partners por toda su cartera, los clientes directos por los suyos.</p></div>
+    </div>
+
+    <div class="rejilla r4 mb">
+      ${kpi("Puntos facturables", puntos, "métrica de cobro", "acento")}
+      ${kpi("Partners de reventa", reventa.length, finales + " clientes finales")}
+      ${kpi("Clientes directos", directo.length, "venta sin partner")}
+      ${kpi("Cuentas en riesgo", riesgo.length, "mora o suspensión", riesgo.length ? "warn" : "ok")}
+    </div>
+
+    <div class="aviso-caja info mb">
+      El sistema ya mide el consumo por punto de acceso: al definir el precio unitario, la facturación sale de estas mismas mediciones.
+    </div>
+
+    <div class="rejilla r2 mb">${tarjetas}</div>
+
+    ${panel("Planes y topes", `<div class="tabla-wrap"><table>
+      <thead><tr><th>Plan</th><th class="der">Puntos</th><th class="der">Clientes</th><th class="der">Cámaras</th><th class="der">Personas</th><th class="der">Precio por punto</th></tr></thead>
+      <tbody>${PLANES.map((p) => `<tr>
+        <td style="font-weight:500">${esc(p.nombre)}</td>
+        <td class="der num">${p.maxPuntos}</td><td class="der num">${p.maxTenants}</td>
+        <td class="der num">${p.maxCamaras}</td><td class="der num">${p.maxPersonas.toLocaleString("es-AR")}</td>
+        <td class="der mono tenue" style="font-size:11px">a definir</td>
+      </tr>`).join("")}</tbody>
+    </table></div>`)}`;
+}
+
+/* ------------------------------------------------------------- MARCA */
+
+function vistaMarca() {
+  const p = partnerDe(estado.vista);
+  const ts = TENANTS.filter((t) => t.partner === p.slug);
+  const pl = plan(p.plan);
+  const uso = {
+    puntos: ts.reduce((a, t) => a + t.puntos.length, 0),
+    camaras: ts.reduce((a, t) => a + t.camaras.length, 0),
+    personas: ts.reduce((a, t) => a + t.personas.length, 0)
+  };
+
+  return `
+    <div class="encabezado">
+      <div><h1>Mi marca</h1><p>Tus clientes ven esta marca, no la nuestra. El color se aplica a toda la consola apenas lo cambiás.</p></div>
+    </div>
+
+    <div class="rejilla r4 mb">
+      ${kpi("Clientes", ts.length, "de " + pl.maxTenants, "acento")}
+      ${kpi("Puntos de acceso", uso.puntos, "de " + pl.maxPuntos + " · se factura por acá")}
+      ${kpi("Cámaras", uso.camaras, "de " + pl.maxCamaras)}
+      ${kpi("Personas", uso.personas, "de " + pl.maxPersonas)}
+    </div>
+
+    <div class="rejilla r2">
+      ${panel("Identidad visible para tus clientes", `<div class="panel-cuerpo" style="display:flex; flex-direction:column; gap:12px">
+        <div class="previa">
+          <p class="rotulo">Vista previa</p>
+          ${p.logo
+            ? `<div style="max-width:210px">
+                 <img src="${p.logo}" alt="${esc(p.marca)}" style="display:block;width:100%;height:auto">
+                 <p class="tenue" style="font-size:11px; margin-top:6px">Seguridad física unificada</p>
+               </div>`
+            : `<div style="display:flex; align-items:center; gap:10px">
+                 <span class="glifo" id="previaGlifo">${svg(ICO.escudo, 2)}</span>
+                 <span><b style="font-size:13.5px" id="previaNombre">${esc(p.marca)}</b><br><span class="tenue" style="font-size:11px">Seguridad física unificada</span></span>
+               </div>`}
+          <div style="display:flex; gap:7px; margin-top:11px">
+            <span class="btn" style="pointer-events:none">Botón principal</span>
+            <span class="chip info" id="previaChip" style="padding:8px 12px">Ítem activo</span>
+          </div>
+        </div>
+
+        <label><span class="rotulo">Nombre del producto</span>
+          <input class="campo" id="inpMarca" value="${esc(p.marca)}">
+        </label>
+        <label><span class="rotulo">Color de marca</span>
+          <input type="color" class="campo" id="inpColor" value="${p.color}" style="height:40px; padding:3px">
+        </label>
+        <button class="btn" type="button" id="guardarMarca">Guardar marca</button>
+        <p class="tenue" style="font-size:11.5px" id="msgMarca"></p>
+      </div>`)}
+
+      ${panel("Mi suscripción", `<div class="panel-cuerpo" style="display:flex; flex-direction:column; gap:11px">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px">
+          <span style="font-size:13px">Plan ${esc(pl.nombre)}</span>
+          <span class="chip ${p.estado === "ACTIVA" ? "ok" : "warn"}">${esc(p.estado.toLowerCase())}</span>
+        </div>
+        <div class="rejilla r2" style="gap:8px">
+          <span class="dato"><span class="tenue">Ciclo</span><b>mensual</b></span>
+          <span class="dato"><span class="tenue">Desde</span><b>${esc(p.desde)}</b></span>
+          <span class="dato"><span class="tenue">Se factura por</span><b>punto activo</b></span>
+          <span class="dato"><span class="tenue">Precio</span><b class="mono">a definir</b></span>
+        </div>
+        ${p.nota ? `<div class="aviso-caja">${esc(p.nota)}</div>` : ""}
+        <p class="tenue" style="font-size:11.5px">Si la cuenta entra en mora se restringe el panel y las altas nuevas, pero los molinetes y las puertas siguen operando. La seguridad física no se corta por una factura.</p>
+      </div>`)}
+    </div>`;
+}
+</script>
+<script>
+"use strict";
+
+/* =========================================================================
+   ENRUTADOR
+   ========================================================================= */
+
+const VISTAS = {
+  monitoreo: vistaMonitoreo, accesos: vistaAccesos, camaras: vistaCamaras, rondas: vistaRondas,
+  personas: vistaPersonas, visitantes: vistaVisitantes, contratistas: vistaContratistas,
+  reportes: vistaReportes, auditoria: vistaAuditoria
+};
+
+function pintar() {
+  pintarArmazon();
+  pintarMenus();
+
+  const t = tenantActivo();
+  if (t) estado.tenant = t.slug;
+
+  let html;
+  if (estado.seccion === "plataforma") html = vistaPlataforma();
+  else if (estado.seccion === "marca") html = vistaMarca();
+  else if (estado.seccion === "clientes") html = vistaClientes();
+  else if (!t) html = panel(null, vacio("No hay clientes en esta vista."));
+  else html = (VISTAS[estado.seccion] || vistaMonitoreo)(t);
+
+  $("vista").innerHTML = html;
+}
+
+function ir(seccion) {
+  // Al cambiar de seccion se limpia el estado del simulador.
+  estado.seccion = seccion;
+  estado.menu = null;
+  if (seccion !== "accesos") { estado.pasos = []; estado.veredicto = null; estado.credSel = null; }
+  pintar();
+  // Solo al cambiar de pantalla: en un re-render comun el scroll no se toca.
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+/// La seccion propia depende de la vista: al cambiarla hay que reubicarse.
+function seccionValida() {
+  if (estado.seccion === "plataforma" && estado.vista !== "plataforma") return "marca";
+  if (estado.seccion === "marca" && estado.vista === "plataforma") return "plataforma";
+  return estado.seccion;
+}
+
+/* =========================================================================
+   MODAL
+   ========================================================================= */
+
+function abrirModal(titulo, cuerpo, alGuardar) {
+  $("modal").innerHTML = `
+    <div class="telon" id="telon">
+      <div class="modal entrar">
+        <div class="modal-cab">
+          <h2>${esc(titulo)}</h2>
+          <button class="btn btn-fantasma" type="button" id="cerrarModal" style="padding:3px 9px">✕</button>
+        </div>
+        <form class="modal-cuerpo" id="formModal">
+          ${cuerpo}
+          <div style="display:flex; gap:8px; margin-top:3px">
+            <button class="btn btn-fantasma" type="button" id="cancelarModal" style="flex:1">Cancelar</button>
+            <button class="btn" type="submit" style="flex:1">Confirmar</button>
+          </div>
+        </form>
+      </div>
+    </div>`;
+
+  const cerrar = () => { $("modal").innerHTML = ""; };
+  $("cerrarModal").onclick = cerrar;
+  $("cancelarModal").onclick = cerrar;
+  $("telon").onclick = (e) => { if (e.target.id === "telon") cerrar(); };
+  $("formModal").onsubmit = (e) => {
+    e.preventDefault();
+    const datos = Object.fromEntries(new FormData(e.target));
+    if (alGuardar(datos) !== false) cerrar();
+  };
+}
+
+/* =========================================================================
+   ACCIONES
+   ========================================================================= */
+
+/// Corre el motor y pinta la escalera de reglas con un retardo por paso.
+let temporizadores = [];
+function leerCredencial(codigo) {
+  const t = tenantActivo();
+  const punto = t.puntos.find((p) => p.id === estado.puntoSel);
+  if (!punto) return;
+
+  temporizadores.forEach(clearTimeout);
+  temporizadores = [];
+
+  estado.credSel = codigo;
+  const r = evaluarAcceso(codigo, punto, t);
+
+  const lento = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!lento) {
+    estado.pasos = r.pasos;
+    estado.veredicto = r;
+    pintar();
+    return;
+  }
+
+  // Se muestran los pasos de a uno: se ve donde corta la evaluacion.
+  estado.pasos = r.pasos.map((p) => ({ txt: p.txt, estado: "pendiente", nota: "" }));
+  estado.veredicto = null;
+  pintar();
+
+  r.pasos.forEach((paso, i) => {
+    temporizadores.push(setTimeout(() => {
+      const filas = document.querySelectorAll("#vista .regla");
+      if (!filas[i]) return;
+      filas[i].dataset.e = paso.estado;
+      filas[i].querySelector(".marca-r").textContent = paso.estado === "falla" ? "✕" : "✓";
+      filas[i].querySelector(".regla-nota").textContent = paso.nota;
+      estado.pasos[i] = paso;
+
+      const esUltimo = paso.estado === "falla" || i === r.pasos.length - 1;
+      if (esUltimo && !estado.veredicto) {
+        estado.veredicto = r;
+        const v = document.querySelector("#vista .veredicto");
+        if (v) {
+          v.dataset.r = r.ok ? "ok" : "no";
+          v.querySelector("b").textContent = r.ok ? "Paso liberado · " + r.sentido : "Acceso denegado";
+          v.querySelector("p").textContent = r.motivo;
+          const s = v.querySelector("small");
+          const detalle = r.nombre + (r.tipo ? " · " + r.tipo.toLowerCase() : "") + (r.empresa ? " · " + r.empresa : "") + (r.ok && r.zona ? " · " + r.zona : "");
+          if (s) s.textContent = detalle;
+          else v.insertAdjacentHTML("beforeend", "<small>" + esc(detalle) + "</small>");
+        }
+      }
+    }, i * 105));
+  });
+}
+
+const CATALOGO_IA = {
+  FACIAL: { sev: "MEDIA", txt: ["Rostro no registrado en base de personal", "Coincidencia con lista de atención"] },
+  LPR: { sev: "BAJA", txt: ["Patente autorizada ingresando", "Patente sin autorización vigente"] },
+  TAILGATING: { sev: "ALTA", txt: ["Dos personas cruzaron con una sola lectura", "Acompañante sin credencial"] },
+  MERODEO: { sev: "ALTA", txt: ["Persona detenida más de 10 minutos en zona restringida"] },
+  EPP: { sev: "ALTA", txt: ["Operario sin casco en zona de riesgo", "Falta de chaleco reflectivo"] },
+  INTRUSION: { sev: "CRITICA", txt: ["Cruce de línea virtual en perímetro"] },
+  OBJETO_ABANDONADO: { sev: "ALTA", txt: ["Bulto sin movimiento hace 8 minutos"] },
+  CAIDA: { sev: "CRITICA", txt: ["Posible persona caída"] },
+  AFORO: { sev: "MEDIA", txt: ["Sector por encima del aforo declarado"] }
+};
+
+/// Simula lo que hara el worker de vision cuando procese el stream real.
+function simularDeteccion() {
+  const t = tenantActivo();
+  const enLinea = t.camaras.filter((c) => c.online);
+  if (enLinea.length === 0) return;
+
+  const cam = enLinea[Math.floor(Math.random() * enLinea.length)];
+  const caps = cam.caps.filter((c) => CATALOGO_IA[c]);
+  const tipo = caps[Math.floor(Math.random() * caps.length)] || "MERODEO";
+  const plantilla = CATALOGO_IA[tipo];
+
+  ALERTAS.unshift({
+    id: "n" + Date.now(), t: t.slug, cam: cam.nombre, tipo,
+    sev: plantilla.sev, conf: Number((0.72 + Math.random() * 0.27).toFixed(2)),
+    txt: plantilla.txt[Math.floor(Math.random() * plantilla.txt.length)],
+    patente: tipo === "LPR" ? "A" + "BCDEFGH"[Math.floor(Math.random() * 7)] + Math.floor(100 + Math.random() * 899) + "XY" : null,
+    estado: "NUEVO", ts: new Date()
+  });
+  pintar();
+}
+
+/* =========================================================================
+   EVENTOS
+   ========================================================================= */
+
+document.addEventListener("click", (e) => {
+  const btnVista = e.target.closest("#btnVista");
+  const btnTenant = e.target.closest("#btnTenant");
+
+  if (btnVista) { estado.menu = estado.menu === "vista" ? null : "vista"; pintarMenus(); return; }
+  if (btnTenant) { estado.menu = estado.menu === "tenant" ? null : "tenant"; pintarMenus(); return; }
+
+  const opVista = e.target.closest("[data-vista]");
+  if (opVista) {
+    estado.vista = opVista.dataset.vista;
+    const vis = tenantsVisibles();
+    if (!vis.some((t) => t.slug === estado.tenant)) estado.tenant = vis.length ? vis[0].slug : null;
+    estado.seccion = seccionValida();
+    estado.menu = null;
+    estado.pasos = []; estado.veredicto = null; estado.credSel = null; estado.puntoSel = null;
+    pintar();
+    return;
+  }
+
+  const opTenant = e.target.closest("[data-tenant]");
+  if (opTenant) {
+    estado.tenant = opTenant.dataset.tenant;
+    estado.menu = null;
+    estado.pasos = []; estado.veredicto = null; estado.credSel = null; estado.puntoSel = null;
+    pintar();
+    return;
+  }
+
+  const nav = e.target.closest("[data-ir]");
+  if (nav) { ir(nav.dataset.ir); return; }
+
+  const cred = e.target.closest("[data-cred]");
+  if (cred) { leerCredencial(cred.dataset.cred); return; }
+
+  const alerta = e.target.closest("[data-alerta]");
+  if (alerta) {
+    const a = ALERTAS.find((x) => x.id === alerta.dataset.alerta);
+    if (a) a.estado = alerta.dataset.estado;
+    pintar();
+    return;
+  }
+
+  const filtro = e.target.closest("[data-filtro]");
+  if (filtro) { estado.filtroAlertas = filtro.dataset.filtro; pintar(); return; }
+
+  if (e.target.closest("#simIA")) { simularDeteccion(); return; }
+
+  const marcar = e.target.closest("[data-marcar]");
+  if (marcar) {
+    const t = tenantActivo();
+    t.ronda.marcas.push({ punto: marcar.dataset.marcar, ts: new Date(), obs: null });
+    pintar();
+    return;
+  }
+
+  if (e.target.closest("#guardarMarca")) {
+    const p = partnerDe(estado.vista);
+    p.marca = $("inpMarca").value.trim() || p.marca;
+    p.color = $("inpColor").value;
+    pintar();
+    const msg = $("msgMarca");
+    if (msg) msg.textContent = "Marca actualizada. La consola ya toma el color nuevo.";
+    return;
+  }
+
+  if (e.target.closest("#nuevaVisita")) {
+    abrirModal("Preregistrar visita", `
+      <div class="par">
+        <label><span class="rotulo">Nombre</span><input class="campo" name="nom" required></label>
+        <label><span class="rotulo">Apellido</span><input class="campo" name="ape" required></label>
+      </div>
+      <label><span class="rotulo">Motivo</span><input class="campo" name="motivo" required placeholder="Reunión comercial"></label>
+      <label><span class="rotulo">Anfitrión</span>
+        <select class="campo" name="anfitrion">
+          ${tenantActivo().personas.filter((p) => p.activo && p.tipo !== "GUARDIA").map((p) => `<option>${esc(p.nom)} ${esc(p.ape)}</option>`).join("")}
+        </select>
+      </label>
+      <label><span class="rotulo">Vale por</span>
+        <select class="campo" name="horas"><option value="2">2 horas</option><option value="4" selected>4 horas</option><option value="8">8 horas</option></select>
+      </label>`,
+      (d) => {
+        const t = tenantActivo();
+        const codigo = "VIS-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+        t.visitas.push({
+          id: codigo, nom: d.nom, ape: d.ape, motivo: d.motivo, anfitrion: d.anfitrion,
+          qr: codigo, desde: new Date(), hasta: horas(Number(d.horas)), estado: "PREREGISTRADA"
+        });
+        pintar();
+      });
+    return;
+  }
+
+  if (e.target.closest("#nuevoCliente")) {
+    const esPartner = estado.vista !== "plataforma";
+    abrirModal(esPartner ? "Nuevo cliente" : "Nuevo cliente directo", `
+      <label><span class="rotulo">Nombre del cliente</span><input class="campo" name="nombre" required placeholder="Clinica San Andres"></label>
+      <div class="par">
+        <label><span class="rotulo">Rubro</span>
+          <select class="campo" name="rubro">${Object.entries(RUBROS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("")}</select>
+        </label>
+        <label><span class="rotulo">Color</span><input type="color" class="campo" name="color" value="#3b82f6" style="height:38px; padding:3px"></label>
+      </div>
+      <p class="tenue" style="font-size:11.5px">${esPartner ? "Cuenta contra el tope de clientes de tu plan." : "En venta directa la suscripción es del propio cliente."}</p>`,
+      (d) => {
+        const slug = d.nombre.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("cliente-" + Date.now());
+        TENANTS.push({
+          slug, nombre: d.nombre, rubro: d.rubro, color: d.color,
+          canal: esPartner ? "REVENTA" : "DIRECTO", partner: esPartner ? estado.vista : null,
+          plan: "base", estadoSusc: "TRIAL", desdeSusc: new Date(),
+          sede: "Sede principal", aforo: 200,
+          puntos: [{ id: slug + "-1", nombre: "Molinete Ingreso", tipo: "MOLINETE", zona: "Ingreso general", nivel: 1, online: true, passback: true }],
+          camaras: [], personas: [], visitas: [], ronda: null, novedades: []
+        });
+        estado.tenant = slug;
+        pintar();
+      });
+    return;
+  }
+
+  // Clic fuera de los menues desplegables.
+  if (!e.target.closest(".selector") && estado.menu) { estado.menu = null; pintarMenus(); }
+});
+
+document.addEventListener("change", (e) => {
+  if (e.target.id === "selPunto") {
+    estado.puntoSel = e.target.value;
+    estado.pasos = []; estado.veredicto = null; estado.credSel = null;
+    pintar();
+  }
+  if (e.target.id === "navMovil") ir(e.target.value);
+});
+
+document.addEventListener("input", (e) => {
+  // Vista previa de la marca sin guardar todavia.
+  if (e.target.id === "inpColor") {
+    document.documentElement.style.setProperty("--acento", e.target.value);
+    const g = $("previaGlifo");
+    if (g) {
+      g.style.background = "color-mix(in srgb, " + e.target.value + " 20%, transparent)";
+      g.style.color = e.target.value;
+    }
+  }
+  if (e.target.id === "inpMarca") {
+    const n = $("previaNombre");
+    if (n) n.textContent = e.target.value || "Nombre del producto";
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if ($("modal").innerHTML) $("modal").innerHTML = "";
+    else if (estado.menu) { estado.menu = null; pintarMenus(); }
+  }
+});
+
+/* =========================================================================
+   ARRANQUE
+   ========================================================================= */
+
+function reloj() {
+  $("reloj").textContent = new Date().toLocaleTimeString("es-AR");
+}
+reloj();
+setInterval(reloj, 1000);
+
+pintar();
+</script>
+</body>
+</html>

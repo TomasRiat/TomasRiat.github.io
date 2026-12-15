@@ -1,0 +1,18 @@
+order: 14
+category: saas
+kind: own
+status: mvp
+year: "2026"
+accent: "#fb923c"
+demo: "/demos/pidda/index.html"
+gallery: ["../../assets/shots/pidda-1.png", "../../assets/shots/pidda-2.png", "../../assets/shots/pidda-3.png", "../../assets/shots/pidda-4.png"]
+title: { es: "Pidda — menú digital con pedidos por WhatsApp", en: "Pidda — digital menu with WhatsApp ordering" }
+tagline: { es: "SaaS multi-tienda sin comisiones, con pedidos en tiempo real y moderación.", en: "Commission-free multi-store SaaS with real-time orders and moderation." }
+summary: { es: "Menú digital autoadministrable para restaurantes: el cliente arma el pedido y lo envía por WhatsApp. Multi-tienda, con súper admin, moderación, notificaciones push y cobros.", en: "Self-managed digital menu for restaurants: customers build their order and send it via WhatsApp. Multi-store, with a super admin, moderation, push notifications and payments." }
+challenge: { es: "La primera versión estaba en Firebase y escalaba mal en costos y consultas; además, el local necesitaba ver los pedidos en vivo.", en: "The first version ran on Firebase and scaled poorly in cost and querying; stores also needed to see orders live." }
+solution: { es: "Migré todo a PostgreSQL con un script de migración desde Firestore, y armé tiempo real con Server-Sent Events alimentados por LISTEN/NOTIFY de Postgres. Rate limiting con Redis, CSP estricta y tests de integración contra una base real.", en: "I migrated everything to PostgreSQL with a Firestore migration script, and built real-time updates with Server-Sent Events fed by Postgres LISTEN/NOTIFY. Redis rate limiting, strict CSP and integration tests against a real database." }
+highlights:
+  es: ["Tiempo real con SSE + LISTEN/NOTIFY de PostgreSQL", "Migración de Firestore a PostgreSQL (22 modelos)", "Rate limiting con Redis y CSP estricta", "Tests unitarios y de integración con Vitest + CI"]
+  en: ["Real-time with SSE + PostgreSQL LISTEN/NOTIFY", "Firestore to PostgreSQL migration (22 models)", "Redis rate limiting and strict CSP", "Unit and integration tests with Vitest + CI"]
+role: { es: "Fundador · desarrollo completo", en: "Founder · full development" }
+stack: ["Next.js 16", "React 19", "Prisma 7", "PostgreSQL", "Redis", "Stripe", "Mercado Pago", "FCM", "Vitest"]

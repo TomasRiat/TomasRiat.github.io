@@ -1,0 +1,18 @@
+order: 8
+category: ai
+kind: own
+status: mvp
+year: "2026"
+accent: "#4ea8ff"
+demo: "/demos/marketasist/index.html"
+gallery: ["../../assets/shots/marketasist-1.png", "../../assets/shots/marketasist-2.png", "../../assets/shots/marketasist-3.png", "../../assets/shots/marketasist-4.png"]
+title: { es: "MarketAsist — agente IA para Facebook Marketplace", en: "MarketAsist — AI agent for Facebook Marketplace" }
+tagline: { es: "Extensión de Chrome que responde mensajes, califica al comprador y manda el lead a WhatsApp.", en: "Chrome extension that replies to messages, qualifies buyers and sends the lead to WhatsApp." }
+summary: { es: "Extensión de Chrome + SaaS: un agente de IA contesta en español o inglés los mensajes de Marketplace, consigue ciudad y teléfono, guarda el lead y avisa al vendedor. Piloto con un vendedor real en EE. UU.", en: "Chrome extension + SaaS: an AI agent replies to Marketplace messages in Spanish or English, gets the buyer's city and phone, saves the lead and notifies the seller. Piloted with a real seller in the US." }
+challenge: { es: "Facebook no tiene API para Marketplace: había que leer y escribir en el chat como una persona, sin entrar en loops con otros bots ni disparar alertas de la cuenta.", en: "Facebook has no Marketplace API: the agent had to read and write in the chat like a person, without looping with other bots or triggering account flags." }
+solution: { es: "Un content script reconstruye la conversación desde el DOM del chat, el backend decide la respuesta con un LLM y la extensión escribe con ritmo humano. Protección contra loops entre bots y multi-tenancy por workspace desde el día uno.", en: "A content script rebuilds the conversation from the chat DOM, the backend decides the reply with an LLM and the extension types at a human pace. Bot-loop protection and per-workspace multi-tenancy from day one." }
+highlights:
+  es: ["Lectura del DOM del chat (role=log) para reconstruir la conversación", "Escritura con delays humanos y protección anti-loop", "Publicada en la Chrome Web Store", "Backend Next.js multi-workspace con LLM", "Deploy en Railway con Caddy"]
+  en: ["Chat DOM parsing (role=log) to rebuild the conversation", "Human-paced typing and anti-loop protection", "Published on the Chrome Web Store", "Multi-workspace Next.js backend with an LLM", "Deployed on Railway behind Caddy"]
+role: { es: "Fundador · desarrollo completo", en: "Founder · full development" }
+stack: ["Chrome Extension MV3", "TypeScript", "Vite", "Next.js", "Prisma", "PostgreSQL", "LLM API", "Vitest"]

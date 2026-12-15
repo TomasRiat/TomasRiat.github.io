@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0E1626">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>AutoUsados — Gestión de usados · Demo</title>
+<style>
+  :root{
+    --bg:#F3F5F8; --card:#FFFFFF; --ink:#1B2430; --muted:#66717F; --hair:#E4E8EE;
+    --side:#0E1626; --side2:#152036; --accent:#FF6B1A; --accent-dark:#E05A0E; --accent-soft:#FFF1E8;
+    --ok:#16A34A; --ok-soft:#E7F7EC; --warn:#D97706; --warn-soft:#FEF3E0; --bad:#DC2626; --bad-soft:#FDECEC;
+    --info:#2563EB; --info-soft:#E8EFFD; --r:12px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0B1220;color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow:hidden}
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;-webkit-tap-highlight-color:transparent}
+  input,select,textarea{font:inherit;color:inherit}
+  svg{display:block}
+
+  /* ---------- TELÉFONO ---------- */
+  #phone{position:fixed;inset:0;background:var(--bg);overflow:hidden}
+  .note{display:none}
+  @media (min-width:900px){
+    body{display:flex;align-items:center;justify-content:center;gap:56px;padding:30px;overflow:auto;background:radial-gradient(900px 500px at 30% 0%,#1D2B47 0%,#0B1220 60%)}
+    #phone{position:relative;inset:auto;width:393px;height:852px;flex:none;border-radius:52px;border:11px solid #0A0F1A;box-shadow:0 0 0 2px #2A3447,0 40px 100px rgba(0,0,0,.6);}
+    #phone::before{content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);width:118px;height:34px;background:#0A0F1A;border-radius:20px;z-index:100;pointer-events:none}
+    #phone::after{content:"";position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:130px;height:5px;background:rgba(0,0,0,.35);border-radius:5px;z-index:100;pointer-events:none}
+    .topbar{padding-top:52px!important}
+    #login{padding-top:60px}
+    .note{display:block;max-width:300px;color:#B6C1D0;font-size:14px;line-height:1.6}
+    .note .mark{width:52px;height:52px;border-radius:14px;background:var(--accent);display:grid;place-items:center;color:#fff;font-weight:900;font-size:20px;margin-bottom:16px}
+    .note h1{color:#fff;font-size:24px;letter-spacing:-.3px;margin-bottom:6px}
+    .note p{margin-bottom:12px}
+    .note ul{margin:10px 0 0 18px}
+    .note li{margin-bottom:6px}
+    .note b{color:#fff}
+    .note .by{margin-top:22px;font-size:12.5px;color:#8593A6;border-top:1px solid #253049;padding-top:14px}
+  }
+
+  /* ---------- LOGIN ---------- */
+  #login{position:absolute;inset:0;background:radial-gradient(600px 400px at 30% -10%,#1D2B47 0%,var(--side) 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px;z-index:50;overflow:auto}
+  .login-box{width:100%;max-width:380px;background:var(--card);border-radius:20px;padding:26px 22px 20px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  .logo{display:flex;align-items:center;gap:11px}
+  .logo .mark{width:42px;height:42px;border-radius:12px;background:var(--accent);display:grid;place-items:center;color:#fff;font-weight:900;font-size:16px;letter-spacing:-.5px;flex:none}
+  .logo .name{font-weight:800;font-size:18px;letter-spacing:-.3px;line-height:1.1}
+  .logo .name small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+  .login-box h1{font-size:18px;margin:20px 0 4px}
+  .login-box p{color:var(--muted);font-size:13px;margin-bottom:14px}
+  .roles{display:flex;flex-direction:column;gap:8px}
+  .role{border:1.5px solid var(--hair);border-radius:12px;padding:11px 12px;text-align:left;transition:.15s;display:flex;align-items:center;gap:12px}
+  .role:active,.role:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .role b{font-size:14px;display:block}
+  .role span{font-size:12px;color:var(--muted)}
+  .role .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;flex:none}
+  .role .arr{margin-left:auto;color:var(--muted)}
+  .login-foot{margin-top:16px;font-size:11.5px;color:var(--muted);text-align:center}
+
+  /* ---------- APP ---------- */
+  #app{position:absolute;inset:0;display:none;flex-direction:column}
+  #app.on{display:flex}
+  .topbar{flex:none;background:var(--side);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+  .topbar .logo .name{color:#fff;font-size:16px}
+  .topbar .logo .name small{color:#8593A6}
+  .topbar .logo .mark{width:34px;height:34px;font-size:13px;border-radius:10px}
+  .topbar .me{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--side2);border-radius:20px;padding:4px 10px 4px 4px}
+  .topbar .me .av{width:28px;height:28px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:#fff;font-weight:800;font-size:11px}
+  .topbar .me span{font-size:12px;font-weight:700;color:#fff}
+  #scroller{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:14px 14px 28px;overscroll-behavior:contain}
+  .bnav{flex:none;display:flex;background:#fff;border-top:1px solid var(--hair);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:40}
+  .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--muted);padding:6px 2px;border-radius:10px}
+  .bnav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .bnav button.on{color:var(--accent-dark)}
+
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .top h2{font-size:19px;letter-spacing:-.3px}
+  .top .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;font-weight:700;padding:10px 15px;border-radius:10px;font-size:13.5px;transition:.15s;white-space:nowrap}
+  .btn:active,.btn:hover{background:var(--accent-dark)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--hair)}
+  .btn.ghost:active,.btn.ghost:hover{border-color:var(--ink);background:#fff}
+  .btn.sm{padding:7px 12px;font-size:12.5px;border-radius:8px}
+  .btn.w{width:100%;justify-content:center}
+  .btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+  .screen{display:none}
+  .screen.on{display:block;animation:fade .2s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--card);border:1px solid var(--hair);border-radius:var(--r);padding:16px}
+  .card+.card{margin-top:12px}
+  .card h3{font-size:14.5px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .card h3 span{font-weight:500;font-size:11.5px;color:var(--muted)}
+
+  /* KPIs */
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .kpi{background:var(--card);border:1px solid var(--hair);border-radius:var(--r);padding:12px 14px;position:relative;overflow:hidden}
+  .kpi .k{font-size:11.5px;color:var(--muted);font-weight:600}
+  .kpi .v{font-size:28px;font-weight:800;letter-spacing:-1px;margin-top:2px}
+  .kpi .d{font-size:11px;color:var(--muted)}
+  .kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--accent))}
+
+  /* Pipeline */
+  .pipe{display:flex;gap:10px;overflow-x:auto;padding:0 0 8px;margin:0 -16px;padding-left:16px;padding-right:16px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .col{background:#EAEEF3;border-radius:12px;padding:10px;flex:0 0 210px;scroll-snap-align:start}
+  .col .ch{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:2px 4px 10px}
+  .col .ch b{background:#fff;border-radius:20px;padding:1px 8px;font-size:11px;color:var(--ink)}
+  .vcard{background:#fff;border-radius:10px;padding:10px 11px;margin-bottom:8px;border:1px solid var(--hair);cursor:pointer;transition:.15s}
+  .vcard:active,.vcard:hover{border-color:var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.06)}
+  .vcard .mo{font-weight:700;font-size:13px;margin-top:6px}
+  .vcard .mt{font-size:11.5px;color:var(--muted)}
+  .vcard .tg{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .tag{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--info-soft);color:var(--info);white-space:nowrap}
+  .tag.ok{background:var(--ok-soft);color:var(--ok)}
+  .tag.warn{background:var(--warn-soft);color:var(--warn)}
+  .tag.bad{background:var(--bad-soft);color:var(--bad)}
+  .tag.acc{background:var(--accent-soft);color:var(--accent-dark)}
+  .tag.gray{background:#EEF1F5;color:var(--muted)}
+
+  .list{list-style:none}
+  .list li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--hair);font-size:13px}
+  .list li:last-child{border-bottom:0}
+  .list .t{font-family:Consolas,monospace;font-size:12px;color:var(--muted);white-space:nowrap;padding-top:2px}
+  .list .x{flex:1;min-width:0}
+  .list .x b{display:block;font-size:13px}
+  .list .x span{color:var(--muted);font-size:12px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);margin-top:6px;flex:none}
+  .dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.info{background:var(--info)}
+
+  /* Lista de vehículos */
+  .vrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--hair);cursor:pointer}
+  .vrow:last-child{border-bottom:0}
+  .vrow .ph{width:64px;aspect-ratio:4/3;flex:none;border-radius:8px}
+  .vrow .ph svg{width:60%}
+  .vrow .x{flex:1;min-width:0}
+  .vrow .x b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vrow .x span{font-size:12px;color:var(--muted);display:block}
+  .vrow .arr{color:var(--muted);flex:none}
+  .dom{font-family:Consolas,monospace;font-weight:800;font-size:12px;background:var(--ink);color:#fff;display:inline-block;padding:1px 7px;border-radius:5px;letter-spacing:.5px;white-space:nowrap}
+  .chips{display:flex;gap:6px;overflow-x:auto;margin:0 -14px 12px;padding:0 14px 4px;-webkit-overflow-scrolling:touch}
+  .chip{flex:none;border:1.5px solid var(--hair);background:#fff;border-radius:20px;padding:6px 12px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .chip.on{border-color:var(--ink);background:var(--ink);color:#fff}
+  .search{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--hair);border-radius:10px;padding:9px 12px;width:100%;margin-bottom:10px}
+  .search input{border:0;outline:0;flex:1;background:none;font-size:14px;min-width:0}
+  .search svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2;flex:none}
+
+  /* Form */
+  .form{display:grid;grid-template-columns:1fr;gap:12px}
+  .form.two{grid-template-columns:1fr 1fr}
+  .form .full{grid-column:1/-1}
+  .f label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}
+  .f input,.f select,.f textarea{width:100%;border:1.5px solid var(--hair);border-radius:9px;padding:10px 12px;background:#fff;outline:0;transition:.15s;font-size:14px}
+  .f input:focus,.f select:focus,.f textarea:focus{border-color:var(--accent)}
+  .f textarea{min-height:80px;resize:vertical}
+  .docs{display:flex;gap:8px;flex-wrap:wrap}
+  .doc{display:flex;align-items:center;gap:8px;border:1.5px solid var(--hair);border-radius:9px;padding:8px 11px;font-size:13px;cursor:pointer;user-select:none}
+  .doc.on{border-color:var(--ok);background:var(--ok-soft)}
+  .doc i{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--hair);display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff;flex:none}
+  .doc.on i{background:var(--ok);border-color:var(--ok)}
+  .photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ph{aspect-ratio:4/3;border-radius:10px;background:linear-gradient(160deg,#E9EDF2,#D6DCE4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#6B7A90;font-size:12px;font-weight:600;position:relative;overflow:hidden;cursor:pointer;border:1.5px dashed transparent}
+  .ph svg{width:46%;height:auto;fill:#9AA6B6}
+  .ph.empty{background:#fff;border-color:var(--hair)}
+  .ph.empty svg{width:26px;stroke:var(--muted);fill:none;stroke-width:2}
+  .ph .n{position:absolute;top:8px;left:8px;background:rgba(27,36,48,.85);color:#fff;font-size:10.5px;padding:2px 7px;border-radius:5px}
+  .ph.bad{background:linear-gradient(160deg,#F7E3E0,#EBC9C4)}
+  .ph.bad svg{fill:#C17A73}
+  .actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+
+  /* Checklist */
+  .ck-head{margin-bottom:12px}
+  .bar{height:8px;background:#E4E8EE;border-radius:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:8px;transition:.3s}
+  .stat{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+  .stat b{color:var(--ink)}
+  .sec{border:1px solid var(--hair);border-radius:12px;background:#fff;margin-bottom:10px;overflow:hidden}
+  .sec .sh{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;user-select:none}
+  .sec .sh b{flex:1;font-size:14px}
+  .sec .sh .cnt{font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .sec .sh .chev{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;transition:.2s;flex:none}
+  .sec.open .sh .chev{transform:rotate(180deg)}
+  .sec .sb{display:none;border-top:1px solid var(--hair)}
+  .sec.open .sb{display:block}
+  .it{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 10px;padding:10px 14px;border-bottom:1px solid var(--hair);align-items:center}
+  .it:last-child{border-bottom:0}
+  .it .nm{font-size:13.5px;flex:1;min-width:0}
+  .it .nm small{display:block;color:var(--muted);font-size:11px}
+  .tog{display:flex;gap:4px;flex:none}
+  .tog button{padding:7px 13px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid var(--hair);color:var(--muted);background:#fff}
+  .tog button.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}
+  .tog button.bad.on{background:var(--bad);border-color:var(--bad);color:#fff}
+  .it .ext{flex-basis:100%;display:none;gap:10px;align-items:flex-start;background:var(--bad-soft);border-radius:10px;padding:10px}
+  .it.bad .ext{display:flex;flex-wrap:wrap}
+  .it .ext .ph{width:84px;aspect-ratio:4/3;flex:none;border-radius:8px}
+  .it .ext textarea{flex:1;min-width:140px;border:1.5px solid #F1C9C9;border-radius:8px;padding:8px 10px;min-height:56px;font-size:12.5px;background:#fff;resize:vertical;outline:0}
+  .it .ext .add{flex-basis:100%}
+
+  /* Ficha */
+  .fh{margin-bottom:14px}
+  .fh .ph{width:100%;cursor:default;margin-bottom:12px}
+  .fh h2{font-size:19px;margin-top:6px}
+  .fh .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .fh .tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+  .tabs{display:flex;gap:2px;border-bottom:1.5px solid var(--hair);margin:0 -14px 14px;padding:0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tabs button{padding:10px 12px;font-weight:700;font-size:13px;color:var(--muted);border-bottom:2.5px solid transparent;margin-bottom:-1.5px;white-space:nowrap;flex:none}
+  .tabs button.on{color:var(--accent-dark);border-color:var(--accent)}
+  .tab{display:none}.tab.on{display:block}
+  .kv{display:grid;grid-template-columns:1fr;gap:0;font-size:13px}
+  .kv div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--hair)}
+  .kv span{color:var(--muted)}
+  .kv b{text-align:right}
+  .falla{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--hair);align-items:flex-start}
+  .falla:last-child{border-bottom:0}
+  .falla .ph{width:82px;aspect-ratio:4/3;flex:none;border-radius:8px;cursor:default}
+  .falla > div:last-child{min-width:0}
+  .falla b{display:block;font-size:13.5px}
+  .falla span{font-size:12.5px;color:var(--muted)}
+  .falla .sec-l{font-size:10.5px;font-weight:700;color:var(--accent-dark);letter-spacing:.6px;text-transform:uppercase}
+  .money{font-size:26px;font-weight:800;letter-spacing:-.6px}
+  .obs{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:8px}
+  .obs b{font-size:12px;color:var(--muted)}
+  .tl{list-style:none;position:relative;padding-left:22px}
+  .tl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--hair)}
+  .tl li{position:relative;padding:0 0 16px}
+  .tl li::before{content:"";position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--hair)}
+  .tl li b{display:block;font-size:13.5px}
+  .tl li span{font-size:12px;color:var(--muted)}
+
+  /* Órdenes */
+  .orden{border:1px solid var(--hair);border-radius:12px;padding:14px;margin-bottom:10px;background:#fff}
+  .orden .t{font-weight:700;font-size:14px}
+  .orden .p{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .orden .dt{display:flex;gap:12px;margin-top:8px;font-size:12.5px;flex-wrap:wrap;align-items:center}
+  .orden .dt span{color:var(--muted)}
+  .orden .val{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--hair);font-weight:800;font-size:17px}
+  .orden .val small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+  .total{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:12px;padding:14px 16px;margin-top:6px;font-size:13px}
+  .total b{font-size:19px;white-space:nowrap}
+
+  /* Agenda */
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px}
+  .day{background:#fff;border:1.5px solid var(--hair);border-radius:10px;padding:8px 2px;text-align:center;cursor:pointer}
+  .day small{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .day b{font-size:16px}
+  .day i{display:block;font-style:normal;font-size:9.5px;color:var(--muted);margin-top:1px}
+  .day.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .day.on small,.day.on i{color:#B6C1D0}
+  .task{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--hair)}
+  .task:last-child{border-bottom:0}
+  .task .h{font-family:Consolas,monospace;font-size:12px;color:var(--muted);width:40px}
+  .task .n{font-size:13.5px;font-weight:600;min-width:0}
+  .task .n small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  .task.done .n{text-decoration:line-through;color:var(--muted)}
+  .st{font-size:11px;font-weight:700;padding:5px 9px;border-radius:20px;cursor:pointer;white-space:nowrap;user-select:none}
+  .st.p{background:#EEF1F5;color:var(--muted)}.st.c{background:var(--warn-soft);color:var(--warn)}.st.d{background:var(--ok-soft);color:var(--ok)}
+  .addt{display:flex;gap:8px;margin-top:12px}
+  .addt input{flex:1;min-width:0;border:1.5px solid var(--hair);border-radius:9px;padding:9px 12px;outline:0;font-size:14px}
+  .addt input:focus{border-color:var(--accent)}
+
+  /* Métricas */
+  .mline{padding:10px 0;border-bottom:1px solid var(--hair)}
+  .mline:last-child{border-bottom:0}
+  .mline .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}
+  .mline .h b{font-size:13px;font-weight:600}
+  .mline .h em{font-style:normal;font-weight:800;font-size:13.5px;white-space:nowrap}
+  .mline .m{font-size:11px;color:var(--muted);margin-top:4px}
+  .bar i.ok{background:var(--ok)}.bar i.warn{background:var(--warn)}.bar i.bad{background:var(--bad)}
+  .prow{display:flex;gap:11px;align-items:center;padding:11px 0;border-bottom:1px solid var(--hair);cursor:pointer}
+  .prow:last-child{border-bottom:0}
+  .prow .av{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:11px;flex:none;background:var(--ok)}
+  .prow .x{flex:1;min-width:0}
+  .prow .x b{display:block;font-size:13.5px}
+  .prow .x span{display:block;font-size:11.5px;color:var(--muted)}
+  .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+  .mgrid > div{background:var(--bg);border-radius:10px;padding:9px 4px}
+  .mgrid b{display:block;font-size:17px;font-weight:800;letter-spacing:-.4px}
+  .mgrid small{font-size:10.5px;color:var(--muted);line-height:1.25;display:block}
+  .expo{display:grid;gap:8px}
+  .foot-m{font-size:11.5px;color:var(--muted);margin-top:10px}
+
+  /* Usuarios */
+  .urow{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--hair)}
+  .urow:last-child{border-bottom:0}
+  .urow .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;flex:none}
+  .urow .x{flex:1;min-width:0}
+  .urow .x b{display:block;font-size:13.5px}
+  .urow .x span{font-size:12px;color:var(--muted);display:block}
+
+  /* Modal / sheet / toast */
+  .modal{position:absolute;inset:0;background:rgba(14,22,38,.6);display:none;align-items:flex-end;justify-content:center;z-index:60}
+  .modal.on{display:flex}
+  .mbox{background:#fff;border-radius:18px 18px 0 0;width:100%;max-height:90%;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+  .mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--hair);position:sticky;top:0;background:#fff}
+  .mhead b{font-size:15px}
+  .mbody{padding:16px}
+  .mfoot{display:flex;gap:8px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--hair);position:sticky;bottom:0;background:#fff}
+  .mfoot .btn{flex:1;justify-content:center}
+  .pdf{border:1px solid var(--hair);border-radius:8px;padding:18px;font-size:12px;background:#fff}
+  .pdf .ph-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:12px}
+  .pdf h4{font-size:14px}
+  .pdf table{width:100%;border-collapse:collapse}
+  .pdf table td{padding:6px 0;border-bottom:1px solid var(--hair);font-size:12px;vertical-align:top}
+  .pdf .tot td{font-weight:800;font-size:13.5px;border-bottom:0;padding-top:10px}
+  .pdf .sign{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:30px}
+  .pdf .sign div{border-top:1px solid var(--ink);padding-top:6px;text-align:center;color:var(--muted);font-size:11px}
+  .sheet-item{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--hair);font-weight:600;font-size:14px;width:100%;text-align:left}
+  .sheet-item:last-child{border-bottom:0}
+  .sheet-item svg{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .sheet-item small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  #toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;transition:.25s;z-index:70;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:88%;text-align:center}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .demo-foot{margin-top:28px;text-align:center;font-size:11.5px;color:var(--muted)}
+  .demo-foot b{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="car" viewBox="0 0 120 50">
+    <path d="M8 34c-3 0-5-2-5-5v-6c0-3 2-5 5-6l14-3 12-10c2-1 4-2 7-2h28c3 0 6 1 8 3l11 9 19 3c3 1 5 3 5 6v6c0 3-2 5-5 5h-6a10 10 0 0 1-20 0H36a10 10 0 0 1-20 0H8z"/>
+    <circle cx="26" cy="36" r="6" fill="#fff" opacity=".6"/><circle cx="91" cy="36" r="6" fill="#fff" opacity=".6"/>
+    <path d="M40 12h22l7 7H38z" fill="#fff" opacity=".45"/>
+  </symbol>
+</svg>
+
+<!-- Nota lateral (solo en pantalla grande) -->
+<div class="note">
+  <div class="mark">AU</div>
+  <h1>AutoUsados<br>Gestión de usados</h1>
+  <p>Demo navegable de la app para el circuito de vehículos tomados en parte de pago.</p>
+  <ul>
+    <li>Entrá con cualquiera de los <b>4 usuarios</b>: cada rol ve lo que le corresponde.</li>
+    <li>Recorré <b>ingreso → checklist de 100 puntos → cotización con PDF → puesta a punto → agenda</b>.</li>
+    <li>El <b>proveedor</b> entra y ve únicamente las órdenes que le asignaron.</li>
+    <li>Todo se puede tocar; los datos son de ejemplo.</li>
+  </ul>
+  <div class="by">Demo de portfolio · datos ficticios</div>
+</div>
+
+<div id="phone">
+
+  <!-- ================= LOGIN ================= -->
+  <div id="login">
+    <div class="login-box">
+      <div class="logo"><div class="mark">AU</div><div class="name">AutoUsados<small>Gestión de usados</small></div></div>
+      <h1>Ingresar</h1>
+      <p>Cada persona que interviene tiene su usuario. Elegí con quién entrar:</p>
+      <div class="roles">
+        <button class="role" onclick="login('recepcion')"><span class="av" style="background:#2563EB">LP</span><div><b>Lucas Paredes</b><span>Recepción · ingresa autos y hace el checklist</span></div><span class="arr">›</span></button>
+        <button class="role" onclick="login('gerencia')"><span class="av" style="background:#0E1626">MG</span><div><b>Martín Gómez</b><span>Gerencia · cotiza, aprueba y administra</span></div><span class="arr">›</span></button>
+        <button class="role" onclick="login('negociador')"><span class="av" style="background:#FF6B1A">SR</span><div><b>Sofía Ruiz</b><span>Negociador · cotiza y trata con el cliente</span></div><span class="arr">›</span></button>
+        <button class="role" onclick="login('proveedor')"><span class="av" style="background:#16A34A">TP</span><div><b>Taller El Pistón</b><span>Proveedor · solo ve sus órdenes asignadas</span></div><span class="arr">›</span></button>
+      </div>
+      <div class="login-foot">Demo · datos ficticios de ejemplo</div>
+    </div>
+  </div>
+
+  <!-- ================= APP ================= -->
+  <div id="app">
+    <div class="topbar">
+      <div class="logo"><div class="mark">AU</div><div class="name">AutoUsados<small>Gestión de usados</small></div></div>
+      <button class="me" onclick="openSheet()"><span class="av" id="meAv">LP</span><span id="meName">Lucas</span></button>
+    </div>
+
+    <div id="scroller">
+
+      <!-- ===== PANEL ===== -->
+      <section class="screen" id="s-panel">
+        <div class="top"><div><h2>Panel</h2><div class="sub">Viernes 28 de agosto · 8 vehículos en circuito</div></div></div>
+        <div class="kpis">
+          <div class="kpi" style="--c:#2563EB"><div class="k">Ingresados / checklist</div><div class="v">2</div><div class="d">1 checklist en curso</div></div>
+          <div class="kpi" style="--c:#FF6B1A"><div class="k">A cotizar / cotizados</div><div class="v">2</div><div class="d">1 PDF por enviar</div></div>
+          <div class="kpi" style="--c:#D97706"><div class="k">En puesta a punto</div><div class="v">3</div><div class="d">$ 2.480.000 comprometidos</div></div>
+          <div class="kpi" style="--c:#16A34A"><div class="k">Listos para venta</div><div class="v">1</div><div class="d">11 días promedio</div></div>
+        </div>
+        <button class="btn ghost w r-gerencia" style="margin-bottom:8px" onclick="go('metricas')"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Métricas e informes del mes</button>
+        <button class="btn w r-recepcion r-gerencia" style="margin-bottom:12px" onclick="go('ingreso')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ingresar vehículo</button>
+        <div class="card">
+          <h3>Circuito del vehículo <span>deslizá → · tocá un auto</span></h3>
+          <div class="pipe" id="pipe"></div>
+        </div>
+        <div class="card">
+          <h3>Actividades de hoy <span>viernes 28</span></h3>
+          <ul class="list">
+            <li><span class="t">09:00</span><span class="dot ok"></span><div class="x"><b>Checklist Fiat Cronos AE 205 TR</b><span>Lucas · en curso (62/100)</span></div></li>
+            <li><span class="t">10:30</span><span class="dot"></span><div class="x"><b>Cotizar Renault Kangoo AE 640 CV</b><span>Martín + Sofía · ficha técnica lista</span></div></li>
+            <li><span class="t">11:00</span><span class="dot warn"></span><div class="x"><b>Retirar Corolla de Taller El Pistón</b><span>chapa y pintura · salida estimada hoy</span></div></li>
+            <li><span class="t">15:00</span><span class="dot info"></span><div class="x"><b>Enviar PDF al Sr. Giménez</b><span>Sofía · Amarok AF 482 KL</span></div></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Alertas</h3>
+          <ul class="list">
+            <li><span class="dot bad"></span><div class="x"><b>Ford Ranger: orden de mecánica sin valor</b><span>Mecánica Central · hace 3 días</span></div></li>
+            <li><span class="dot warn"></span><div class="x"><b>Chevrolet Onix: ingresado sin checklist</b><span>Ingresó ayer 17:40 · asignado a Lucas</span></div></li>
+            <li><span class="dot warn"></span><div class="x"><b>VTV vencida en 2 vehículos</b><span>Amarok AF 482 KL · Ranger AB 456 JD</span></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===== VEHÍCULOS ===== -->
+      <section class="screen" id="s-vehiculos">
+        <div class="top"><div><h2>Vehículos</h2><div class="sub">Tomados en parte de pago, con su etapa actual</div></div></div>
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input placeholder="Dominio, modelo o titular" oninput="filtro()" id="q"></div>
+        <div class="chips" id="chips">
+          <button class="chip on" onclick="setEtapa(this,'')">Todos</button>
+          <button class="chip" onclick="setEtapa(this,'Ingresado')">Ingresado</button>
+          <button class="chip" onclick="setEtapa(this,'En checklist')">En checklist</button>
+          <button class="chip" onclick="setEtapa(this,'A cotizar')">A cotizar</button>
+          <button class="chip" onclick="setEtapa(this,'Cotizado')">Cotizado</button>
+          <button class="chip" onclick="setEtapa(this,'Puesta a punto')">Puesta a punto</button>
+          <button class="chip" onclick="setEtapa(this,'Listo')">Listo</button>
+        </div>
+        <div class="card" style="padding:4px 14px" id="vlist"></div>
+      </section>
+
+      <!-- ===== INGRESO ===== -->
+      <section class="screen" id="s-ingreso">
+        <div class="top"><div><h2>Ingresar vehículo</h2><div class="sub">Paso 1 de 2 · auto, titular, documentación y 4 fotos</div></div></div>
+        <div class="card">
+          <h3>Datos del vehículo</h3>
+          <div class="form">
+            <div class="f"><label>Dominio</label><input value="AG 117 BN" style="font-family:Consolas,monospace;font-weight:700;letter-spacing:1px;font-size:16px"></div>
+            <div class="f"><label>Marca y modelo</label><input value="Volkswagen Gol Trend 1.6 Trendline"></div>
+            <div class="form two">
+              <div class="f"><label>Año</label><input value="2019"></div>
+              <div class="f"><label>Kilometraje</label><input value="74.300 km"></div>
+            </div>
+            <div class="f"><label>Operación asociada</label><select><option>Parte de pago — Fiat Cronos 0 km (#1042)</option><option>Parte de pago — Peugeot 208 2022</option><option>Compra directa</option></select></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Titular y documentación</h3>
+          <div class="form">
+            <div class="f"><label>Titular</label><input value="Nicolás Aguirre"></div>
+            <div class="form two">
+              <div class="f"><label>DNI</label><input value="33.842.190"></div>
+              <div class="f"><label>Teléfono</label><input value="555-4470"></div>
+            </div>
+            <div class="f"><label>Documentación presentada</label>
+              <div class="docs">
+                <div class="doc on" onclick="this.classList.toggle('on')"><i>✓</i>Título</div>
+                <div class="doc on" onclick="this.classList.toggle('on')"><i>✓</i>Cédula verde</div>
+                <div class="doc" onclick="this.classList.toggle('on')"><i>✓</i>VTV vigente</div>
+                <div class="doc on" onclick="this.classList.toggle('on')"><i>✓</i>Libre deuda patentes</div>
+                <div class="doc" onclick="this.classList.toggle('on')"><i>✓</i>Libre deuda multas</div>
+                <div class="doc on" onclick="this.classList.toggle('on')"><i>✓</i>Formulario 08</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Fotos del vehículo <span>4 obligatorias · con la cámara</span></h3>
+          <div class="photos">
+            <div class="ph"><span class="n">1 · Frente</span><svg><use href="#car"/></svg></div>
+            <div class="ph"><span class="n">2 · Lateral izq.</span><svg><use href="#car"/></svg></div>
+            <div class="ph"><span class="n">3 · Lateral der.</span><svg><use href="#car"/></svg></div>
+            <div class="ph empty" onclick="this.classList.remove('empty');this.innerHTML='<span class=n>4 · Trasera</span><svg><use href=#car /></svg>';toast('Foto 4 cargada')"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Sacar foto 4<br>Trasera</div>
+          </div>
+          <div class="f" style="margin-top:12px"><label>Observaciones de ingreso</label><textarea>Cliente comenta ruido en tren delantero al pasar lomos de burro. Trae segunda llave.</textarea></div>
+          <div class="actions">
+            <button class="btn w" onclick="toast('Vehículo AG 117 BN ingresado · ahora el checklist');go('checklist')">Guardar y pasar al checklist <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <button class="btn w ghost" onclick="toast('Borrador guardado en la ficha')">Guardar borrador</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== CHECKLIST ===== -->
+      <section class="screen" id="s-checklist">
+        <div class="top"><div><h2>Checklist 100 puntos</h2><div class="sub">Paso 2 de 2 · <span class="dom">AE 205 TR</span> &nbsp;Fiat Cronos Drive 1.3 · 2021</div></div></div>
+        <div class="card">
+          <div class="ck-head">
+            <div class="bar"><i id="pbar" style="width:62%"></i></div>
+            <div class="stat"><span><b id="pRev">62</b>/100 revisados</span><span><b id="pOk">55</b> OK</span><span style="color:var(--bad)"><b id="pBad" style="color:var(--bad)">7</b> con obs.</span></div>
+            <div class="hint">Revisa <b>Lucas Paredes</b> · iniciado hoy 09:05 · se guarda solo</div>
+          </div>
+          <div id="secs"></div>
+          <button class="btn w" onclick="toast('Checklist guardado · el auto pasa a cotización');go('ficha',3)">Finalizar checklist <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></button>
+        </div>
+      </section>
+
+      <!-- ===== FICHA ===== -->
+      <section class="screen" id="s-ficha">
+        <div class="top" style="margin-bottom:10px"><button class="btn ghost sm" onclick="go('vehiculos')"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Vehículos</button><button class="btn ghost sm" onclick="toast('Observación agregada a la ficha')">+ Observación</button></div>
+        <div id="fichaBody"></div>
+      </section>
+
+      <!-- ===== TALLER ===== -->
+      <section class="screen" id="s-taller">
+        <div class="top"><div><h2 id="tallerTitle">Puesta a punto</h2><div class="sub" id="tallerSub">Órdenes de reparación por proveedor</div></div></div>
+        <button class="btn w r-gerencia" style="margin-bottom:12px" onclick="toast('Nueva orden creada desde el checklist')">+ Nueva orden</button>
+        <div id="ordenes"></div>
+      </section>
+
+      <!-- ===== AGENDA ===== -->
+      <section class="screen" id="s-agenda">
+        <div class="top"><div><h2>Planificación diaria</h2><div class="sub">Semana del 24 al 30 de agosto</div></div></div>
+        <div class="week" id="week"></div>
+        <div class="card">
+          <h3 id="agTitle">Viernes 28 <span>tocá el estado para avanzarlo</span></h3>
+          <div id="tasks"></div>
+          <div class="addt"><input id="newTask" placeholder="Nueva actividad…"><button class="btn" onclick="addTask()">+</button></div>
+        </div>
+      </section>
+
+      <!-- ===== MÉTRICAS ===== -->
+      <section class="screen" id="s-metricas">
+        <div class="top"><div><h2>Métricas e informes</h2><div class="sub">Gerencia · agosto 2026</div></div></div>
+        <div class="chips" id="perchips">
+          <button class="chip on" onclick="setPer(this,'Agosto 2026')">Este mes</button>
+          <button class="chip" onclick="setPer(this,'Junio a agosto 2026')">Últimos 3 meses</button>
+          <button class="chip" onclick="setPer(this,'Año 2026')">Año 2026</button>
+          <button class="chip" onclick="toast('Elegí desde y hasta en el calendario')">Personalizado</button>
+        </div>
+        <div class="kpis">
+          <div class="kpi" style="--c:#FF6B1A"><div class="k">Cotizaciones del mes</div><div class="v">14</div><div class="d">9 aceptadas · 64%</div></div>
+          <div class="kpi" style="--c:#2563EB"><div class="k">Autos ingresados</div><div class="v">11</div><div class="d">8 todavía en circuito</div></div>
+          <div class="kpi" style="--c:#16A34A"><div class="k">Ciclo promedio</div><div class="v">13 d</div><div class="d">del ingreso a listo</div></div>
+          <div class="kpi" style="--c:#D97706"><div class="k">Puesta a punto prom.</div><div class="v">$ 1,24 M</div><div class="d">6% sobre lo estimado</div></div>
+        </div>
+
+        <div class="card">
+          <h3>Tiempos por proceso <span>promedio del período · meta</span></h3>
+          <div class="mline"><div class="h"><b>Ingreso → checklist</b><em>0,6 d</em></div><div class="bar"><i class="ok" style="width:30%"></i></div><div class="m">Meta 1 día · 10 de 11 autos en fecha</div></div>
+          <div class="mline"><div class="h"><b>Checklist → cotización</b><em>1,8 d</em></div><div class="bar"><i class="ok" style="width:60%"></i></div><div class="m">Meta 2 días · Martín 1,4 d · Sofía 2,3 d</div></div>
+          <div class="mline"><div class="h"><b>Cotización → respuesta del titular</b><em>2,4 d</em></div><div class="bar"><i class="warn" style="width:70%"></i></div><div class="m">Meta 2 días · 2 cotizaciones sin respuesta hace más de 5 días</div></div>
+          <div class="mline"><div class="h"><b>Puesta a punto</b><em>7,2 d</em></div><div class="bar"><i class="bad" style="width:100%"></i></div><div class="m">Meta 5 días · es la etapa que más demora el ciclo</div></div>
+          <div class="mline"><div class="h"><b>Ciclo total hasta listo</b><em>13,1 d</em></div><div class="bar"><i class="warn" style="width:92%"></i></div><div class="m">Meta 12 días · mes anterior 15,4 d (mejoró 2,3 d)</div></div>
+        </div>
+
+        <div class="card">
+          <h3>Proveedores <span>tocá uno para ver el detalle</span></h3>
+          <div class="prow" onclick="toast('Neumáticos Norte · 21 órdenes · detalle por trabajo')"><span class="av">NN</span><div class="x"><b>Neumáticos Norte</b><span>21 órdenes · demora 1,1 d · responde en 3 h</span><span>$ 5.900.000 acumulado · $ 281.000 promedio</span></div><span class="tag ok">96% en fecha</span></div>
+          <div class="prow" onclick="toast('Taller El Pistón · 18 órdenes · detalle por trabajo')"><span class="av" style="background:#2563EB">TP</span><div class="x"><b>Taller El Pistón</b><span>18 órdenes · demora 4,2 d · responde en 5 h</span><span>$ 6.480.000 acumulado · $ 360.000 promedio</span></div><span class="tag ok">83% en fecha</span></div>
+          <div class="prow" onclick="toast('Mecánica Central · 12 órdenes · 5 fuera de fecha')"><span class="av" style="background:#DC2626">MC</span><div class="x"><b>Mecánica Central</b><span>12 órdenes · demora 7,8 d · responde en 2,1 d</span><span>$ 4.120.000 acumulado · 1 orden sin valor cargado</span></div><span class="tag bad">58% en fecha</span></div>
+          <div class="prow" onclick="toast('Detailing García · 3 órdenes')"><span class="av" style="background:#66717F">DG</span><div class="x"><b>Detailing García</b><span>3 órdenes · demora 2,0 d · responde en 8 h</span><span>$ 380.000 acumulado · proveedor nuevo</span></div><span class="tag ok">100% en fecha</span></div>
+          <div class="foot-m">54 órdenes en el período · $ 16.880.000 · Mecánica Central concentra el 24% del gasto y el 61% de las demoras.</div>
+        </div>
+
+        <div class="card">
+          <h3>Cotizaciones del mes <span>14 realizadas</span></h3>
+          <div class="mgrid">
+            <div><b style="color:var(--ok)">9</b><small>aceptadas</small></div>
+            <div><b style="color:var(--bad)">3</b><small>rechazadas</small></div>
+            <div><b style="color:var(--warn)">2</b><small>sin respuesta</small></div>
+          </div>
+          <div class="mline" style="margin-top:12px"><div class="h"><b>Martín Gómez · Gerencia</b><em>9</em></div><div class="bar"><i style="width:64%"></i></div><div class="m">6 aceptadas · valor ofrecido 89% del de mercado</div></div>
+          <div class="mline"><div class="h"><b>Sofía Ruiz · Negociador</b><em>5</em></div><div class="bar"><i style="width:36%"></i></div><div class="m">3 aceptadas · valor ofrecido 91% del de mercado</div></div>
+          <div class="foot-m">Mes anterior: 11 cotizaciones · 6 aceptadas (55%).</div>
+        </div>
+
+        <div class="card">
+          <h3>Autos que se pasaron del tiempo esperado</h3>
+          <ul class="list">
+            <li><span class="dot bad"></span><div class="x"><b>Ford Ranger AB 456 JD</b><span>7 días en puesta a punto (esperado 5) · Mecánica Central · orden sin valor</span></div></li>
+            <li><span class="dot warn"></span><div class="x"><b>Toyota Corolla AD 913 MP</b><span>9 días en circuito · esperando salida de Taller El Pistón</span></div></li>
+            <li><span class="dot warn"></span><div class="x"><b>VW Amarok AF 482 KL</b><span>4 días esperando respuesta del titular a la cotización</span></div></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Informes</h3>
+          <div class="expo">
+            <button class="btn ghost w" onclick="toast('Exportado: metricas-agosto-2026.xlsx')"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M4 17v3h16v-3"/></svg>Exportar a Excel</button>
+            <button class="btn ghost w" onclick="toast('Informe de gerencia · agosto 2026 generado')"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Informe del mes en PDF</button>
+            <button class="btn w" onclick="toast('Comparación agosto vs julio 2026')"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Comparar con el mes anterior</button>
+          </div>
+          <div class="foot-m">El informe mensual se genera solo al cerrar el mes y queda en el historial de gerencia.</div>
+        </div>
+      </section>
+
+      <!-- ===== USUARIOS ===== -->
+      <section class="screen" id="s-usuarios">
+        <div class="top"><div><h2>Usuarios y roles</h2><div class="sub">Un usuario por persona · permisos por etapa</div></div></div>
+        <button class="btn w" style="margin-bottom:12px" onclick="toast('Invitación enviada por WhatsApp')">+ Nuevo usuario</button>
+        <div class="card" style="padding:4px 14px">
+          <div class="urow"><span class="av" style="background:#0E1626">MG</span><div class="x"><b>Martín Gómez</b><span>Gerencia · todo, cotiza, aprueba, usuarios</span><span>Último acceso: hoy 08:52</span></div><span class="tag ok">Activo</span></div>
+          <div class="urow"><span class="av" style="background:#FF6B1A">SR</span><div class="x"><b>Sofía Ruiz</b><span>Negociador · fichas, cotización, PDF</span><span>Hoy 09:10</span></div><span class="tag ok">Activo</span></div>
+          <div class="urow"><span class="av" style="background:#2563EB">LP</span><div class="x"><b>Lucas Paredes</b><span>Recepción · ingreso, checklist, fotos</span><span>Hoy 09:05</span></div><span class="tag ok">Activo</span></div>
+          <div class="urow"><span class="av" style="background:#2563EB">FB</span><div class="x"><b>Federico Bazán</b><span>Recepción · ingreso, checklist, fotos</span><span>Ayer 18:20</span></div><span class="tag ok">Activo</span></div>
+          <div class="urow"><span class="av" style="background:#16A34A">TP</span><div class="x"><b>Taller El Pistón</b><span>Proveedor · solo sus órdenes</span><span>Ayer 16:05</span></div><span class="tag ok">Activo</span></div>
+          <div class="urow"><span class="av" style="background:#16A34A">NN</span><div class="x"><b>Neumáticos Norte</b><span>Proveedor · solo sus órdenes</span><span>27/08 12:40</span></div><span class="tag ok">Activo</span></div>
+          <div class="urow"><span class="av" style="background:#16A34A">MC</span><div class="x"><b>Mecánica Central</b><span>Proveedor · solo sus órdenes</span><span>25/08 10:15</span></div><span class="tag warn">Orden sin cargar</span></div>
+          <div class="urow"><span class="av" style="background:#66717F">DG</span><div class="x"><b>Detailing García</b><span>Proveedor · solo sus órdenes</span><span>Invitado, sin acceso todavía</span></div><span class="tag gray">Invitado</span></div>
+        </div>
+      </section>
+
+      <div class="demo-foot">Demo de portfolio · datos ficticios de ejemplo</div>
+    </div>
+
+    <div class="bnav r-recepcion r-gerencia r-negociador">
+      <button data-s="panel" onclick="go('panel')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Panel</button>
+      <button data-s="vehiculos" onclick="go('vehiculos')"><svg viewBox="0 0 24 24"><path d="M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v5H3z"/><circle cx="7.5" cy="16" r="1.5"/><circle cx="16.5" cy="16" r="1.5"/></svg>Autos</button>
+      <button data-s="ingreso" onclick="go('ingreso')" class="r-recepcion r-gerencia"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Ingreso</button>
+      <button data-s="taller" onclick="go('taller')"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.1-.6-.6-2.1z"/></svg>Taller</button>
+      <button data-s="agenda" onclick="go('agenda')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
+    </div>
+  </div>
+
+  <!-- ===== MENÚ DE USUARIO ===== -->
+  <div class="modal" id="sheet" onclick="if(event.target===this)this.classList.remove('on')">
+    <div class="mbox">
+      <div class="mhead"><div><b id="shName">Lucas Paredes</b><small style="display:block;color:var(--muted)" id="shRole">Recepción</small></div><button class="btn sm ghost" onclick="closeSheet()">Cerrar</button></div>
+      <div class="mbody" style="padding:6px 16px 10px">
+        <button class="sheet-item r-recepcion r-gerencia" onclick="closeSheet();go('checklist')"><svg viewBox="0 0 24 24"><path d="M9 11l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="2"/></svg><div>Checklist en curso<small>Fiat Cronos AE 205 TR · 62/100</small></div></button>
+        <button class="sheet-item r-gerencia" onclick="closeSheet();go('metricas')"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><div>Métricas e informes<small>Tiempos, proveedores, cotizaciones · exportar</small></div></button>
+        <button class="sheet-item r-gerencia" onclick="closeSheet();go('usuarios')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5a5 5 0 0 1 6 5"/></svg><div>Usuarios y roles<small>Crear cuentas y asignar permisos</small></div></button>
+        <button class="sheet-item" onclick="closeSheet();toast('Notificaciones: 3 sin leer')"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0v5l2 3H4l2-3z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><div>Notificaciones<small>Nueva cotización · orden lista · tarea del día</small></div></button>
+        <button class="sheet-item" onclick="logout()"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M21 4v16"/></svg><div>Cambiar de usuario<small>Volver a la pantalla de ingreso</small></div></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL PDF ===== -->
+  <div class="modal" id="pdfModal" onclick="if(event.target===this)this.classList.remove('on')">
+    <div class="mbox">
+      <div class="mhead"><b>Cotización — PDF</b><button class="btn sm ghost" onclick="document.getElementById('pdfModal').classList.remove('on')">Cerrar</button></div>
+      <div class="mbody"><div class="pdf" id="pdfBody"></div></div>
+      <div class="mfoot"><button class="btn ghost" onclick="toast('PDF compartido por WhatsApp al titular')">Compartir</button><button class="btn" onclick="toast('PDF guardado en la ficha del vehículo');document.getElementById('pdfModal').classList.remove('on')">Guardar en la ficha</button></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+/* ---------- DATOS DE EJEMPLO ---------- */
+const V = [
+  {id:1, dom:'AF 482 KL', mo:'Volkswagen Amarok 2.0 TDI Highline', anio:2019, km:'98.400', color:'Blanco', tit:'Roberto Giménez', dni:'24.000.000', tel:'555-2210', ing:'24/08', etapa:'Cotizado', resp:'Sofía Ruiz', fallas:7, dias:4,
+   docs:['Título','Cédula verde','Libre deuda patentes','Formulario 08'], docsNo:['VTV vigente','Libre deuda multas'],
+   cot:{mercado:'36.800.000', rep:'2.150.000', ofrecido:'33.500.000', por:'Martín Gómez', fecha:'26/08 14:32', obs:'Pickup con buena demanda. Se descuenta el costo estimado de puesta a punto y un margen por VTV vencida. Cliente pide respuesta antes del viernes.'}},
+  {id:2, dom:'AD 913 MP', mo:'Toyota Corolla XEI 1.8 CVT', anio:2017, km:'121.000', color:'Gris oscuro', tit:'Ana Pereyra', dni:'28.000.000', tel:'555-9032', ing:'19/08', etapa:'Puesta a punto', resp:'Taller El Pistón', fallas:5, dias:9,
+   docs:['Título','Cédula verde','VTV vigente','Libre deuda patentes','Libre deuda multas','Formulario 08'], docsNo:[],
+   cot:{mercado:'21.900.000', rep:'1.320.000', ofrecido:'19.800.000', por:'Martín Gómez', fecha:'20/08 11:05', obs:'Aceptada por la titular el 20/08. Pasa a puesta a punto.'}},
+  {id:3, dom:'AE 205 TR', mo:'Fiat Cronos Drive 1.3', anio:2021, km:'45.200', color:'Rojo', tit:'Julián Sosa', dni:'35.000.000', tel:'555-1150', ing:'28/08', etapa:'En checklist', resp:'Lucas Paredes', fallas:7, dias:0,
+   docs:['Título','Cédula verde','VTV vigente','Formulario 08'], docsNo:['Libre deuda patentes','Libre deuda multas'], cot:null},
+  {id:4, dom:'AC 771 HG', mo:'Peugeot 208 Allure 1.6', anio:2018, km:'88.700', color:'Blanco', tit:'Carla Méndez', dni:'31.000.000', tel:'555-7781', ing:'12/08', etapa:'Listo', resp:'Martín Gómez', fallas:3, dias:16,
+   docs:['Título','Cédula verde','VTV vigente','Libre deuda patentes','Libre deuda multas','Formulario 08'], docsNo:[],
+   cot:{mercado:'15.400.000', rep:'640.000', ofrecido:'14.200.000', por:'Sofía Ruiz', fecha:'13/08 16:20', obs:'Aceptada. Puesta a punto terminada el 26/08, publicado en stock.'}},
+  {id:5, dom:'AF 038 QZ', mo:'Chevrolet Onix Premier 1.0 Turbo', anio:2020, km:'62.300', color:'Azul', tit:'Diego Ferreyra', dni:'37.000.000', tel:'555-4406', ing:'27/08', etapa:'Ingresado', resp:'Lucas Paredes', fallas:0, dias:1,
+   docs:['Título','Cédula verde','Formulario 08'], docsNo:['VTV vigente','Libre deuda patentes','Libre deuda multas'], cot:null},
+  {id:6, dom:'AB 456 JD', mo:'Ford Ranger XLT 3.2 4x4', anio:2016, km:'154.000', color:'Gris', tit:'Marcelo Ríos', dni:'22.000.000', tel:'555-2214', ing:'21/08', etapa:'Puesta a punto', resp:'Mecánica Central', fallas:11, dias:7,
+   docs:['Título','Cédula verde','Libre deuda patentes','Formulario 08'], docsNo:['VTV vigente','Libre deuda multas'],
+   cot:{mercado:'31.500.000', rep:'3.900.000', ofrecido:'26.900.000', por:'Martín Gómez', fecha:'22/08 10:48', obs:'Muchas observaciones en mecánica. Aceptada con ajuste el 22/08.'}},
+  {id:7, dom:'AE 640 CV', mo:'Renault Kangoo II Express 1.6', anio:2020, km:'71.900', color:'Blanco', tit:'Distribuidora Norte SRL', dni:'30-00000000-0', tel:'555-8800', ing:'26/08', etapa:'A cotizar', resp:'Martín Gómez', fallas:4, dias:2,
+   docs:['Título','Cédula verde','VTV vigente','Libre deuda patentes','Libre deuda multas','Formulario 08'], docsNo:[], cot:null},
+  {id:8, dom:'AD 122 LM', mo:'Honda HR-V EX 1.8 CVT', anio:2018, km:'96.500', color:'Negro', tit:'Valeria Torres', dni:'29.000.000', tel:'555-5591', ing:'22/08', etapa:'Puesta a punto', resp:'Neumáticos Norte', fallas:4, dias:6,
+   docs:['Título','Cédula verde','VTV vigente','Libre deuda patentes','Libre deuda multas','Formulario 08'], docsNo:[],
+   cot:{mercado:'24.300.000', rep:'980.000', ofrecido:'22.600.000', por:'Sofía Ruiz', fecha:'23/08 12:10', obs:'Aceptada. Solo neumáticos y service.'}},
+];
+const ETAPAS = ['Ingresado','En checklist','A cotizar','Cotizado','Puesta a punto','Listo'];
+const ETAPA_CLS = {'Ingresado':'','En checklist':'','A cotizar':'acc','Cotizado':'acc','Puesta a punto':'warn','Listo':'ok'};
+
+const FALLAS = {
+  1:[['Carrocería','Paragolpes trasero rayado y hundido','Golpe lado derecho, requiere chapa y pintura',true],
+     ['Neumáticos','Neumáticos traseros al 30%','Reemplazar los dos traseros',true],
+     ['Frenos','Pastillas delanteras gastadas','Quedan ~2 mm, cambiar en service',false],
+     ['Eléctrico','Testigo check engine encendido','Escanear en mecánica',true],
+     ['Interior','Tapizado del asiento del conductor roto','Costura lateral abierta',true],
+     ['Interior','Aire acondicionado no enfría','Posible carga de gas o compresor',false],
+     ['Documentación','VTV vencida','Venció 03/2026',false]],
+  3:[['Carrocería','Rayón en puerta trasera izquierda','Superficial, pulido',true],
+     ['Carrocería','Espejo derecho con carcasa rota','Reemplazo de carcasa',true],
+     ['Neumáticos','Neumático delantero derecho con desgaste irregular','Revisar alineación',true],
+     ['Suspensión y dirección','Ruido en tren delantero','Bieletas de barra estabilizadora',false],
+     ['Interior','Falta tapa de tuerca de rueda','',false],
+     ['Eléctrico','Luz de patente quemada','',false],
+     ['Documentación','Sin libre deuda de patentes','Titular lo trae el lunes',false]],
+  2:[['Carrocería','Guardabarros delantero izquierdo abollado','Chapa y pintura',true],['Neumáticos','4 neumáticos al 20%','Reemplazo completo',true],['Motor','Service de 120.000 km pendiente','Correa de distribución + fluidos',false],['Interior','Volante con desgaste','Retapizado opcional',false],['Eléctrico','Sensor de estacionamiento trasero no funciona','',false]],
+  6:[['Motor','Pérdida de aceite en tapa de válvulas','',true],['Motor','Turbo con silbido','Diagnóstico en mecánica',false],['Transmisión','Embrague al final de su vida','Reemplazo',false],['Frenos','Discos traseros rayados','',true],['Suspensión y dirección','Amortiguadores traseros vencidos','',false],['Carrocería','Caja de carga con óxido','Tratamiento y pintura',true],['Neumáticos','Neumáticos delanteros al 25%','',false],['Eléctrico','Faro derecho opaco','Pulido',false],['Interior','Alfombra rota','',false],['Documentación','VTV vencida','',false],['Documentación','Multas pendientes','Titular a regularizar',false]],
+  7:[['Carrocería','Rayones en portón trasero','Uso de reparto',true],['Interior','Piso de carga marcado','',true],['Neumáticos','Neumáticos traseros al 40%','',false],['Eléctrico','Luz interior de carga no funciona','',false]],
+  8:[['Neumáticos','4 neumáticos al 30%','Reemplazo completo',true],['Motor','Service 100.000 km','',false],['Carrocería','Rayón en paragolpes delantero','Pulido',true],['Interior','Olor a humedad','Limpieza profunda',false]],
+  4:[['Carrocería','Rayón en puerta','Resuelto',true],['Neumáticos','2 delanteros','Resuelto',false],['Motor','Service','Resuelto',false]],
+  5:[]
+};
+
+const ORDENES = [
+  {vid:2, dom:'AD 913 MP', mo:'Toyota Corolla 2017', prov:'Taller El Pistón', que:'Chapa y pintura — guardabarros delantero izq.', in:'25/08', out:'28/08 (est.)', val:'480.000', st:'En curso', cls:'warn'},
+  {vid:2, dom:'AD 913 MP', mo:'Toyota Corolla 2017', prov:'Neumáticos Norte', que:'4 neumáticos 195/65 R15 + alineación', in:'27/08', out:'27/08', val:'620.000', st:'Completada', cls:'ok'},
+  {vid:2, dom:'AD 913 MP', mo:'Toyota Corolla 2017', prov:'Mecánica Central', que:'Service 120.000 km — distribución y fluidos', in:'—', out:'—', val:'', st:'Pendiente', cls:'gray'},
+  {vid:6, dom:'AB 456 JD', mo:'Ford Ranger 2016', prov:'Mecánica Central', que:'Diagnóstico turbo, tapa de válvulas y embrague', in:'25/08', out:'—', val:'', st:'Sin valor cargado', cls:'bad'},
+  {vid:6, dom:'AB 456 JD', mo:'Ford Ranger 2016', prov:'Taller El Pistón', que:'Caja de carga — tratamiento de óxido y pintura', in:'01/09 (est.)', out:'—', val:'890.000', st:'Programada', cls:''},
+  {vid:8, dom:'AD 122 LM', mo:'Honda HR-V 2018', prov:'Neumáticos Norte', que:'4 neumáticos 215/55 R17', in:'26/08', out:'26/08', val:'740.000', st:'Completada', cls:'ok'},
+  {vid:8, dom:'AD 122 LM', mo:'Honda HR-V 2018', prov:'Mecánica Central', que:'Service 100.000 km', in:'29/08 (est.)', out:'—', val:'240.000', st:'Programada', cls:''},
+];
+
+const HIST = {
+  1:[['26/08 14:35','Estado → Cotizado','Sistema'],['26/08 14:32','Generó el PDF de cotización · valor ofrecido $ 33.500.000','Martín Gómez · Gerencia'],['25/08 09:15','Observación: «Cliente pide respuesta antes del viernes»','Sofía Ruiz · Negociador'],['24/08 11:40','Completó el checklist de 100 puntos · 7 observaciones con 4 fotos','Lucas Paredes · Recepción'],['24/08 10:12','Ingresó el vehículo · 4 fotos · documentación: falta VTV y libre deuda de multas','Lucas Paredes · Recepción']],
+  2:[['27/08 12:40','Orden neumáticos completada · $ 620.000','Neumáticos Norte · Proveedor'],['25/08 09:30','Ingresó al taller para chapa y pintura · salida estimada 28/08','Taller El Pistón · Proveedor'],['20/08 11:20','Cotización aceptada por la titular · pasa a puesta a punto','Sofía Ruiz · Negociador'],['20/08 11:05','Generó el PDF de cotización · $ 19.800.000','Martín Gómez · Gerencia'],['19/08 15:50','Completó el checklist · 5 observaciones','Federico Bazán · Recepción'],['19/08 15:05','Ingresó el vehículo','Federico Bazán · Recepción']],
+  3:[['28/08 09:05','Inició el checklist de 100 puntos · 62/100','Lucas Paredes · Recepción'],['28/08 08:50','Ingresó el vehículo · 4 fotos','Lucas Paredes · Recepción']],
+};
+const AGENDA = {
+  '28':[['09:00','Checklist Fiat Cronos AE 205 TR','Lucas Paredes','c'],['10:30','Cotizar Renault Kangoo AE 640 CV','Martín Gómez + Sofía Ruiz','p'],['11:00','Retirar Corolla AD 913 MP de Taller El Pistón','Federico Bazán','p'],['12:00','Ingresar Chevrolet Onix al checklist','Lucas Paredes','p'],['15:00','Enviar PDF de cotización al Sr. Giménez (Amarok)','Sofía Ruiz','p'],['16:30','Fotos de stock Peugeot 208 AC 771 HG','Federico Bazán','d']],
+  '24':[['10:00','Ingreso VW Amarok AF 482 KL','Lucas Paredes','d'],['11:00','Checklist Amarok','Lucas Paredes','d'],['15:00','Llamar a Mecánica Central por Ranger','Martín Gómez','d']],
+  '25':[['09:00','Llevar Corolla a Taller El Pistón','Federico Bazán','d'],['09:30','Ranger a Mecánica Central · diagnóstico','Federico Bazán','d'],['14:00','Reunión de cotizaciones de la semana','Martín Gómez + Sofía Ruiz','d']],
+  '26':[['09:00','Ingreso Renault Kangoo AE 640 CV','Lucas Paredes','d'],['10:00','HR-V a Neumáticos Norte','Federico Bazán','d'],['14:30','Cotizar Amarok · generar PDF','Martín Gómez','d']],
+  '27':[['12:00','Neumáticos Corolla · Norte','Neumáticos Norte','d'],['17:30','Ingreso Chevrolet Onix AF 038 QZ','Lucas Paredes','d']],
+  '29':[['09:00','Service HR-V · Mecánica Central','Mecánica Central','p'],['10:00','Checklist Chevrolet Onix','Lucas Paredes','p']],
+  '30':[],
+  '31':[['09:00','Ranger a Taller El Pistón · caja de carga','Federico Bazán','p'],['10:00','Titular Cronos trae libre deuda','Sofía Ruiz','p']],
+};
+const SECS = [
+  ['Carrocería y pintura',15,['Paragolpes delantero','Paragolpes trasero','Capot','Techo','Puerta del. izq.','Puerta del. der.','Puerta tras. izq.','Puerta tras. der.','Guardabarros del.','Guardabarros tras.','Baúl / portón','Espejos','Parabrisas y cristales','Faros y ópticas','Pintura general']],
+  ['Motor',15,['Arranque en frío','Ralentí','Pérdidas de aceite','Pérdidas de refrigerante','Correas','Batería','Alternador','Sistema de escape','Filtros','Nivel y estado de aceite','Turbo / admisión','Bujías / inyección','Soportes de motor','Ruidos anormales','Sensores / testigos']],
+  ['Transmisión y embrague',8,['Cambios suaves','Embrague','Caja / palanca','Diferencial','Semiejes / homocinéticas','Pérdidas en caja','Ruidos en marcha','Retroceso']],
+  ['Frenos',8,['Pastillas delanteras','Pastillas traseras','Discos delanteros','Discos traseros','Freno de mano','Líquido de frenos','ABS','Pedal / recorrido']],
+  ['Suspensión y dirección',10,['Amortiguadores del.','Amortiguadores tras.','Bieletas','Rótulas','Bujes','Dirección / juego','Bomba hidráulica','Alineación','Ruidos en tren delantero','Altura / espirales']],
+  ['Neumáticos',6,['Del. izq.','Del. der.','Tras. izq.','Tras. der.','Auxilio','Llantas']],
+  ['Eléctrico',12,['Luces delanteras','Luces traseras','Intermitentes','Tablero / testigos','Levantavidrios','Cierre centralizado','Aire acondicionado','Calefacción','Audio / pantalla','Limpiaparabrisas','Bocina','Sensores / cámara']],
+  ['Interior y equipamiento',12,['Asientos','Tapizados','Volante','Alfombras','Techo interior','Cinturones','Airbags (testigo)','Llaves / control','Rueda de auxilio y crique','Documentación en guantera','Olores / humedad','Accesorios']],
+  ['Documentación',6,['Título','Cédula','VTV','Libre deuda patentes','Libre deuda multas','Grabado de autopartes']],
+  ['Prueba de manejo',8,['Aceleración','Frenado','Estabilidad','Ruidos en marcha','Vibraciones','Dirección recta','Temperatura','Consumo / humo']],
+];
+const PRE_BAD = {'0-7':'Rayón superficial, se pule','0-11':'Carcasa del espejo derecho rota','5-1':'Desgaste irregular, revisar alineación','4-8':'Ruido al pasar lomos de burro, bieletas','7-8':'Falta tapa de tuerca','6-1':'Luz de patente quemada','8-3':'Titular lo trae el lunes'};
+const PRE_REV = 62;
+
+/* ---------- ESTADO ---------- */
+let role = 'recepcion', etapaF = '', dayF = '28';
+const ROLES = {recepcion:['Lucas Paredes','Recepción','LP','#2563EB'],gerencia:['Martín Gómez','Gerencia','MG','#0E1626'],negociador:['Sofía Ruiz','Negociador','SR','#FF6B1A'],proveedor:['Taller El Pistón','Proveedor','TP','#16A34A']};
+const scroller = () => document.getElementById('scroller');
+
+function login(r){
+  role = r; const [n,rl,av,c] = ROLES[r];
+  document.getElementById('meName').textContent = n.split(' ')[0]; document.getElementById('shName').textContent = n; document.getElementById('shRole').textContent = rl;
+  const a = document.getElementById('meAv'); a.textContent = av; a.style.background = c;
+  document.querySelectorAll('[class*="r-"]').forEach(el=>{
+    const cls = [...el.classList].filter(x=>x.startsWith('r-'));
+    if(cls.length) el.style.display = cls.includes('r-'+r) ? '' : 'none';
+  });
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').classList.add('on');
+  if(r==='proveedor'){ document.getElementById('tallerTitle').textContent='Mis órdenes'; document.getElementById('tallerSub').textContent='Órdenes asignadas a Taller El Pistón · cargá fechas y valores'; go('taller'); }
+  else { document.getElementById('tallerTitle').textContent='Puesta a punto'; document.getElementById('tallerSub').textContent='Órdenes de reparación por proveedor'; go('panel'); }
+  toast('Hola, '+n.split(' ')[0]+' · '+rl);
+}
+function logout(){ closeSheet(); document.getElementById('app').classList.remove('on'); document.getElementById('login').style.display='flex'; }
+function openSheet(){ document.getElementById('sheet').classList.add('on'); }
+function closeSheet(){ document.getElementById('sheet').classList.remove('on'); }
+
+function go(s, id){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));
+  document.getElementById('s-'+s).classList.add('on');
+  document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on', b.dataset.s===s || (s==='ficha'&&b.dataset.s==='vehiculos') || (s==='checklist'&&b.dataset.s==='ingreso')));
+  if(s==='ficha') renderFicha(id||1);
+  if(s==='taller') renderOrdenes();
+  scroller().scrollTo({top:0});
+}
+function setPer(btn,txt){ document.querySelectorAll('#perchips .chip').forEach(c=>c.classList.remove('on')); btn.classList.add('on'); document.querySelector('#s-metricas .sub').textContent='Gerencia · '+txt.toLowerCase(); toast('Período: '+txt); }
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._x); t._x=setTimeout(()=>t.classList.remove('on'),2400); }
+
+/* ---------- PANEL ---------- */
+function renderPipe(){
+  const p = document.getElementById('pipe'); p.innerHTML='';
+  ETAPAS.forEach(e=>{
+    const vs = V.filter(v=>v.etapa===e);
+    const col = document.createElement('div'); col.className='col';
+    col.innerHTML = `<div class="ch"><span>${e}</span><b>${vs.length}</b></div>` + vs.map(v=>`
+      <div class="vcard" onclick="go('ficha',${v.id})"><span class="dom">${v.dom}</span><div class="mo">${v.mo.split(' ').slice(0,3).join(' ')}</div><div class="mt">${v.anio} · ${v.km} km · ${v.dias} d</div>
+      <div class="tg">${v.fallas?`<span class="tag ${v.fallas>6?'bad':'warn'}">${v.fallas} obs.</span>`:'<span class="tag gray">sin checklist</span>'}${v.docsNo.length?`<span class="tag warn">doc. incompleta</span>`:''}</div></div>`).join('');
+    p.appendChild(col);
+  });
+}
+
+/* ---------- VEHÍCULOS ---------- */
+function setEtapa(btn,e){ etapaF=e; document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('on')); btn.classList.add('on'); filtro(); }
+function filtro(){
+  const q = (document.getElementById('q').value||'').toLowerCase();
+  const rows = V.filter(v=>(!etapaF||v.etapa===etapaF) && (!q || (v.dom+v.mo+v.tit).toLowerCase().includes(q)));
+  document.getElementById('vlist').innerHTML = rows.map(v=>`<div class="vrow" onclick="go('ficha',${v.id})"><div class="ph"><svg><use href="#car"/></svg></div>
+    <div class="x"><b>${v.mo}</b><span><span class="dom" style="font-size:11px">${v.dom}</span> · ${v.anio} · ${v.km} km</span><span style="margin-top:4px"><span class="tag ${ETAPA_CLS[v.etapa]}">${v.etapa}</span> &nbsp;${v.tit}</span></div><span class="arr">›</span></div>`).join('') || '<p style="text-align:center;color:var(--muted);padding:24px">Sin resultados</p>';
+}
+
+/* ---------- CHECKLIST ---------- */
+let ck = {};
+function renderSecs(){
+  const wrap = document.getElementById('secs'); wrap.innerHTML='';
+  let idx=0;
+  SECS.forEach((s,si)=>{
+    const [nm,n,items]=s;
+    const sec=document.createElement('div'); sec.className='sec'+(si<2?' open':'');
+    const body = items.map((it,ii)=>{
+      const k=si+'-'+ii; const bad = PRE_BAD[k]; let st='';
+      if(idx<PRE_REV) st = bad?'bad':'ok'; else if(bad) st='bad';
+      idx++; ck[k]=st;
+      return `<div class="it ${st}" id="it-${k}"><div class="nm">${it}<small>Punto ${idx}</small></div>
+        <div class="tog"><button class="ok ${st==='ok'?'on':''}" onclick="mark('${k}','ok')">OK</button><button class="bad ${st==='bad'?'on':''}" onclick="mark('${k}','bad')">Mal</button></div>
+        <div class="ext"><div class="ph bad"><span class="n">Foto</span><svg><use href="#car"/></svg></div><textarea placeholder="Observación (queda en la ficha del auto)">${bad||''}</textarea><div class="add"><button class="btn sm ghost w" onclick="toast('Cámara: foto adjuntada al punto')">📷 Sacar otra foto</button></div></div></div>`;
+    }).join('');
+    sec.innerHTML = `<div class="sh" onclick="this.parentNode.classList.toggle('open')"><b>${nm}</b><span class="cnt" id="cnt-${si}"></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div><div class="sb">${body}</div>`;
+    wrap.appendChild(sec);
+  });
+  stats();
+}
+function mark(k,v){ ck[k]= ck[k]===v?'':v; const el=document.getElementById('it-'+k); el.classList.toggle('bad',ck[k]==='bad'); el.querySelector('.ok').classList.toggle('on',ck[k]==='ok'); el.querySelector('.bad').classList.toggle('on',ck[k]==='bad'); stats(); }
+function stats(){
+  let rev=0,ok=0,bad=0; Object.values(ck).forEach(v=>{ if(v){rev++; v==='ok'?ok++:bad++;} });
+  document.getElementById('pRev').textContent=rev; document.getElementById('pOk').textContent=ok; document.getElementById('pBad').textContent=bad; document.getElementById('pbar').style.width=rev+'%';
+  SECS.forEach((s,si)=>{ let r=0,b=0; s[2].forEach((_,ii)=>{const v=ck[si+'-'+ii]; if(v){r++; if(v==='bad')b++;}}); document.getElementById('cnt-'+si).textContent=`${r}/${s[2].length}${b?' · '+b+' mal':''}`; });
+}
+
+/* ---------- FICHA ---------- */
+let fichaId=1;
+function renderFicha(id){
+  fichaId=id; const v=V.find(x=>x.id===id); const f=FALLAS[id]||[]; const h=HIST[id]||[['—','Sin movimientos registrados todavía','']];
+  const ords=ORDENES.filter(o=>o.vid===id); const tot=ords.reduce((a,o)=>a+(parseInt((o.val||'0').replace(/\./g,''))||0),0);
+  const canCot = role==='gerencia'||role==='negociador';
+  document.getElementById('fichaBody').innerHTML = `
+    <div class="fh"><div class="ph"><span class="n">Frente</span><svg><use href="#car"/></svg></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="dom" style="font-size:13px">${v.dom}</span><span class="tag ${ETAPA_CLS[v.etapa]}">${v.etapa}</span></div>
+      <h2>${v.mo}</h2><div class="sub">${v.anio} · ${v.km} km · ${v.color} · ingresó el ${v.ing}<br>Responsable: ${v.resp}</div>
+      <div class="tags">${f.length?`<span class="tag ${f.length>6?'bad':'warn'}">${f.length} observaciones</span>`:'<span class="tag gray">Checklist pendiente</span>'}${v.docsNo.length?`<span class="tag warn">Falta: ${v.docsNo.join(', ')}</span>`:'<span class="tag ok">Documentación completa</span>'}${v.cot?`<span class="tag acc">Cotizado $ ${v.cot.ofrecido}</span>`:''}</div></div>
+    <div class="tabs"><button class="on" onclick="tab(this,'t1')">Resumen</button><button onclick="tab(this,'t2')">Checklist (${f.length})</button><button onclick="tab(this,'t3')">Cotización</button><button onclick="tab(this,'t4')">Puesta a punto (${ords.length})</button><button onclick="tab(this,'t5')">Historial</button></div>
+    <div class="tab on" id="t1">
+      <div class="card"><h3>Vehículo y titular</h3><div class="kv">
+        <div><span>Dominio</span><b>${v.dom}</b></div><div><span>Año</span><b>${v.anio}</b></div><div><span>Kilometraje</span><b>${v.km} km</b></div><div><span>Color</span><b>${v.color}</b></div>
+        <div><span>Titular</span><b>${v.tit}</b></div><div><span>DNI / CUIT</span><b>${v.dni}</b></div><div><span>Teléfono</span><b>${v.tel}</b></div><div><span>Días en circuito</span><b>${v.dias}</b></div></div></div>
+      <div class="card"><h3>Documentación</h3><div class="docs">${v.docs.map(d=>`<div class="doc on"><i>✓</i>${d}</div>`).join('')}${v.docsNo.map(d=>`<div class="doc"><i></i>${d}</div>`).join('')}</div></div>
+      <div class="card"><h3>Fotos de ingreso <span>4 / 4</span></h3><div class="photos">${['Frente','Lateral izq.','Lateral der.','Trasera'].map((p,i)=>`<div class="ph"><span class="n">${i+1} · ${p}</span><svg><use href="#car"/></svg></div>`).join('')}</div>
+        <div class="obs" style="margin-top:12px"><b>Observaciones de ingreso</b><div>${id===1?'Titular entrega con medio tanque y segunda llave. Comenta que el check engine se prendió hace un mes.':id===3?'Cliente comenta ruido en tren delantero al pasar lomos de burro. Trae segunda llave.':'Sin observaciones adicionales al ingreso.'}</div></div></div>
+    </div>
+    <div class="tab" id="t2"><div class="card"><h3>Checklist de 100 puntos <span>${f.length?'100/100 · '+f.length+' con obs.':'todavía no se hizo'}</span></h3>
+      ${f.length?f.map(x=>`<div class="falla">${x[3]?'<div class="ph bad"><span class="n">Foto</span><svg><use href="#car"/></svg></div>':'<div class="ph" style="width:82px;background:#F3F5F8"><span style="font-size:11px">sin foto</span></div>'}<div><div class="sec-l">${x[0]}</div><b>${x[1]}</b><span>${x[2]||'—'}</span></div></div>`).join(''):'<p style="color:var(--muted)">El vehículo todavía no pasó por el checklist. Recepción lo tiene asignado para hoy.</p>'}</div></div>
+    <div class="tab" id="t3">${v.cot?`
+      <div class="card"><h3>Cotización <span>${v.cot.por} · ${v.cot.fecha}</span></h3>
+        <div class="kv"><div><span>Valor de mercado de referencia</span><b>$ ${v.cot.mercado}</b></div><div><span>Reparaciones estimadas (checklist)</span><b style="color:var(--bad)">− $ ${v.cot.rep}</b></div><div><span>Margen y ajustes</span><b style="color:var(--bad)">− $ ${fmt(parseInt(v.cot.mercado.replace(/\./g,''))-parseInt(v.cot.rep.replace(/\./g,''))-parseInt(v.cot.ofrecido.replace(/\./g,'')))}</b></div></div>
+        <div style="margin-top:14px"><small style="font-size:11.5px;color:var(--muted);font-weight:700">VALOR OFRECIDO AL TITULAR</small><div class="money">$ ${v.cot.ofrecido}</div></div>
+        <div class="obs"><b>Observaciones del negociador</b><div>${v.cot.obs}</div></div></div>
+      <div class="card"><h3>PDF de resultado</h3><div class="pdf" style="padding:14px;font-size:11.5px;cursor:pointer" onclick="openPdf()"><div class="ph-head"><div><b style="font-size:13px">AutoUsados</b><br><span style="color:var(--muted)">Cotización de vehículo</span></div><div style="text-align:right;color:var(--muted)">${v.cot.fecha}</div></div><b>${v.mo}</b> · ${v.dom}<br><span style="color:var(--muted)">Titular: ${v.tit}</span><div style="margin-top:10px;font-weight:800;font-size:16px">$ ${v.cot.ofrecido}</div></div>
+        <div class="actions"><button class="btn w" onclick="openPdf()">Ver PDF</button><button class="btn w ghost" onclick="toast('PDF enviado por WhatsApp a ${v.tit}')">Enviar por WhatsApp</button></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:10px">Generado por ${v.cot.por} el ${v.cot.fecha}. Cada versión queda en el historial.</p></div>`
+    :`<div class="card"><h3>Ficha técnica para cotizar</h3><p style="font-size:13px;color:var(--muted)">${f.length?f.length+' observaciones del checklist con '+f.filter(x=>x[3]).length+' fotos. Ver pestaña «Checklist».':'Sin checklist todavía: no se puede cotizar hasta que Recepción lo complete.'}</p>${f.slice(0,4).map(x=>`<div class="falla" style="padding:8px 0"><div><div class="sec-l">${x[0]}</div><b>${x[1]}</b></div></div>`).join('')}</div>
+      ${canCot?`<div class="card"><h3>Cargar cotización <span>gerencia y negociador</span></h3>
+        <div class="form"><div class="f"><label>Valor de mercado de referencia</label><input placeholder="$" value="${id===7?'17.900.000':''}"></div><div class="f"><label>Reparaciones estimadas (checklist)</label><input value="${id===7?'560.000':''}" placeholder="$"></div><div class="f"><label>Valor ofrecido al titular</label><input placeholder="$" style="font-weight:800;font-size:18px"></div><div class="f"><label>Observaciones del negociador</label><textarea placeholder="Contexto de la negociación, motivos del ajuste..."></textarea></div></div>
+        <div class="actions"><button class="btn w" onclick="toast('Cotización guardada · PDF generado');openPdf()">Guardar y generar PDF</button></div></div>`
+      :`<div class="card"><p style="font-size:13px;color:var(--muted)">La cotización la cargan <b>Gerencia</b> y el <b>Negociador</b>. Vas a recibir una notificación cuando esté lista.</p></div>`}`}</div>
+    <div class="tab" id="t4">${ords.length?ords.map(o=>ordenHtml(o)).join('')+`<div class="total"><span>Costo de puesta a punto<br><small style="color:#B6C1D0">${ords.filter(o=>o.val).length} de ${ords.length} órdenes con valor</small></span><b>$ ${fmt(tot)}</b></div>`:`<div class="card"><p style="color:var(--muted);font-size:13px">Sin órdenes de reparación. ${v.etapa==='Listo'?'Puesta a punto finalizada.':'Se generan a partir del checklist una vez aceptada la cotización.'}</p>${f.length&&v.etapa!=='Listo'?`<button class="btn w sm" style="margin-top:10px" onclick="toast('${f.length} órdenes sugeridas a partir del checklist')">Generar órdenes desde el checklist</button>`:''}</div>`}</div>
+    <div class="tab" id="t5"><div class="card"><ul class="tl">${h.map(x=>`<li><b>${x[1]}</b><span>${x[0]}${x[2]?' · '+x[2]:''}</span></li>`).join('')}</ul></div></div>`;
+}
+function tab(b,id){ b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); document.querySelectorAll('#fichaBody .tab').forEach(t=>t.classList.remove('on')); document.getElementById(id).classList.add('on'); }
+function fmt(n){ return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+
+/* ---------- ÓRDENES ---------- */
+function ordenHtml(o){
+  const prov = role==='proveedor';
+  return `<div class="orden"><div class="t">${o.que}</div><div class="p"><span class="dom" style="font-size:11px">${o.dom}</span> ${o.mo} · <b>${o.prov}</b></div>
+    <div class="dt"><span>Entrada <b style="color:var(--ink)">${o.in}</b></span><span>Salida <b style="color:var(--ink)">${o.out}</b></span><span class="tag ${o.cls}">${o.st}</span></div>
+    ${prov&&o.prov==='Taller El Pistón'&&o.st!=='Completada'?`<div class="form" style="margin-top:12px"><div class="form two"><div class="f"><label>Fecha de salida</label><input type="date" value="2026-08-28"></div><div class="f"><label>Valor final ($)</label><input value="${o.val}" inputmode="numeric"></div></div><div class="f"><label>Detalle del trabajo</label><input placeholder="Repuestos, mano de obra, observaciones..."></div><button class="btn w" onclick="toast('Orden actualizada · gerencia notificada')">Guardar</button><button class="btn w ghost sm" onclick="toast('Cámara: foto del trabajo adjuntada')">📷 Adjuntar foto del trabajo</button></div>`:''}
+    <div class="val"><div>${o.val?'$ '+o.val:'<span style="color:var(--bad);font-size:13px">sin valor</span>'}<small>${o.val?'cargado por el proveedor':'esperando al proveedor'}</small></div>${role==='gerencia'&&o.st==='Completada'?'<button class="btn sm ghost" onclick="toast(\'Orden aprobada\')">Aprobar</button>':''}</div></div>`;
+}
+function renderOrdenes(){
+  const list = role==='proveedor' ? ORDENES.filter(o=>o.prov==='Taller El Pistón') : ORDENES;
+  document.getElementById('ordenes').innerHTML = list.map(ordenHtml).join('');
+}
+
+/* ---------- AGENDA ---------- */
+const DAYS=[['Lun','24'],['Mar','25'],['Mié','26'],['Jue','27'],['Vie','28'],['Sáb','29'],['Dom','30']];
+function renderWeek(){
+  document.getElementById('week').innerHTML = DAYS.map(([n,d])=>`<div class="day ${d===dayF?'on':''}" onclick="dayF='${d}';renderWeek();renderTasks()"><small>${n}</small><b>${d}</b><i>${(AGENDA[d]||[]).length} act.</i></div>`).join('');
+}
+const NOMD={'24':'Lunes 24','25':'Martes 25','26':'Miércoles 26','27':'Jueves 27','28':'Viernes 28','29':'Sábado 29','30':'Domingo 30'};
+function renderTasks(){
+  const ts = AGENDA[dayF]||[]; document.getElementById('agTitle').innerHTML = NOMD[dayF]+' <span>tocá el estado para avanzarlo</span>';
+  document.getElementById('tasks').innerHTML = ts.length? ts.map((t,i)=>`<div class="task ${t[3]==='d'?'done':''}"><span class="h">${t[0]}</span><div class="n">${t[1]}<small>${t[2]}</small></div><span class="st ${t[3]}" onclick="cycle('${dayF}',${i})">${{p:'Pendiente',c:'En curso',d:'Hecha'}[t[3]]}</span></div>`).join('') : '<p style="color:var(--muted);padding:12px 0">Sin actividades planificadas.</p>';
+}
+function cycle(d,i){ const t=AGENDA[d][i]; t[3]={p:'c',c:'d',d:'p'}[t[3]]; renderTasks(); renderWeek(); }
+function addTask(){ const i=document.getElementById('newTask'); if(!i.value.trim())return; AGENDA[dayF]=AGENDA[dayF]||[]; AGENDA[dayF].push(['—',i.value.trim(),ROLES[role][0],'p']); i.value=''; renderTasks(); renderWeek(); toast('Actividad agregada'); }
+
+/* ---------- PDF ---------- */
+function openPdf(){
+  const v=V.find(x=>x.id===fichaId); const c=v.cot||{mercado:'17.900.000',rep:'560.000',ofrecido:'16.400.000',por:ROLES[role][0],fecha:'28/08 10:42',obs:''};
+  const f=FALLAS[fichaId]||[];
+  document.getElementById('pdfBody').innerHTML = `<div class="ph-head"><div><b style="font-size:15px">AutoUsados</b><br><span style="color:var(--muted)">Av. Principal 1000 · Ciudad de ejemplo</span></div><div style="text-align:right"><b>COTIZACIÓN</b><br><span style="color:var(--muted)">${c.fecha}</span></div></div>
+    <h4>${v.mo} · ${v.dom}</h4><p style="color:var(--muted);margin:2px 0 12px">${v.anio} · ${v.km} km · ${v.color}<br>Titular: ${v.tit} (${v.dni})</p>
+    <table><tr><td>Valor de mercado de referencia</td><td style="text-align:right">$ ${c.mercado}</td></tr><tr><td>Reparaciones estimadas según checklist de 100 puntos (${f.length} obs.)</td><td style="text-align:right">− $ ${c.rep}</td></tr><tr><td>Ajustes por documentación y margen</td><td style="text-align:right">− $ ${fmt(parseInt(c.mercado.replace(/\./g,''))-parseInt(c.rep.replace(/\./g,''))-parseInt(c.ofrecido.replace(/\./g,'')))}</td></tr><tr class="tot"><td>Valor ofrecido por el vehículo</td><td style="text-align:right">$ ${c.ofrecido}</td></tr></table>
+    ${f.length?`<p style="margin-top:14px;font-weight:700;font-size:12px">Principales observaciones</p><ul style="margin:6px 0 0 18px;color:var(--muted)">${f.slice(0,5).map(x=>`<li>${x[0]}: ${x[1]}</li>`).join('')}</ul>`:''}
+    <p style="margin-top:14px;color:var(--muted);font-size:11px">Cotización válida por 7 días. Emitida por ${c.por}. Los valores en pesos quedan sujetos a variación del tipo de cambio.</p>
+    <div class="sign"><div>AutoUsados</div><div>Titular</div></div>`;
+  document.getElementById('pdfModal').classList.add('on');
+}
+
+/* ---------- INIT ---------- */
+renderPipe(); filtro(); renderSecs(); renderWeek(); renderTasks();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+order: 1
+featured: true
+category: platform
+kind: client
+status: production
+year: "2026"
+accent: "#ff5b2e"
+demo: "/demos/hub-mayorista/index.html"
+gallery: ["../../assets/shots/hub-mayorista-1.png", "../../assets/shots/hub-mayorista-2.png", "../../assets/shots/hub-mayorista-3.png", "../../assets/shots/hub-mayorista-4.png"]
+title: { es: "Hub omnicanal para mayorista de repuestos", en: "Omnichannel hub for a parts wholesaler" }
+tagline: { es: "Stock único para depósito, portal B2B y marketplaces, en producción con tablets de armado.", en: "Single stock for warehouse, B2B portal and marketplaces, in production on picking tablets." }
+summary: { es: "Monorepo con panel de armado de pedidos, portal mayorista B2B y worker de colas, integrado con dos ERPs y la API de Mercado Libre. Lo usa a diario el equipo de depósito.", en: "Monorepo with an order-picking panel, a B2B wholesale portal and a queue worker, integrated with two ERPs and the Mercado Libre API. Used daily by the warehouse team." }
+challenge: { es: "El cliente vendía por varios canales con stock separado en cada uno: sobreventa, pedidos armados a mano y facturación duplicada entre sistemas.", en: "The client sold through several channels with separate stock in each one: overselling, hand-picked orders and duplicated invoicing across systems." }
+solution: { es: "Diseñé un hub con stock único compartido entre canales, colas asíncronas para sincronizar ERPs y marketplace, y un panel táctil para armadores. Tres apps Next.js y un worker BullMQ comparten paquetes internos de integraciones, colas y observabilidad.", en: "I designed a hub with a single stock shared across channels, async queues to sync ERPs and the marketplace, and a touch panel for pickers. Three Next.js apps and a BullMQ worker share internal packages for integrations, queues and observability." }
+highlights:
+  es: ["Monorepo Turborepo + pnpm: 3 apps Next.js + worker", "Cola de trabajos con BullMQ y Redis para integraciones", "Integración con 2 ERPs de terceros y API de Mercado Libre", "Tests end-to-end con Playwright", "Más de 270 commits, en producción desde agosto 2026"]
+  en: ["Turborepo + pnpm monorepo: 3 Next.js apps + worker", "BullMQ + Redis job queue for integrations", "Integration with 2 third-party ERPs and the Mercado Libre API", "End-to-end tests with Playwright", "270+ commits, in production since August 2026"]
+role: { es: "Desarrollador full stack (arquitectura, backend, frontend, deploy)", en: "Full stack developer (architecture, backend, frontend, deploy)" }
+stack: ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Redis", "BullMQ", "NextAuth", "Playwright", "Turborepo", "Docker"]

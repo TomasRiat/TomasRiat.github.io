@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel del salón — Aurora</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body{background:#0C0B09}
+  .app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+  .side{background:var(--bg2);border-right:1px solid var(--line);padding:26px 18px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+  .side .brand{padding:0 10px 26px;border-bottom:1px solid var(--line);margin-bottom:18px}
+  .side .brand b{font-size:24px}
+  .side nav{display:grid;gap:4px}
+  .side nav a{display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:6px;font-size:13px;color:var(--muted);transition:.2s;position:relative}
+  .side nav a .ico{width:19px;height:19px}
+  .side nav a:hover{color:var(--ink);background:rgba(243,237,226,.04)}
+  .side nav a.on{color:var(--gold2);background:rgba(201,169,110,.1)}
+  .side nav a .bd{margin-left:auto;background:var(--warn);color:#17130C;font-size:10.5px;font-weight:600;border-radius:10px;padding:1px 8px}
+  .side .foot2{margin-top:auto;display:grid;gap:8px;font-size:11.5px;color:var(--dim)}
+  .side .foot2 a{color:var(--gold3)}
+  .side .foot2 button{font-size:11px;color:var(--muted);text-align:left;text-decoration:underline}
+  .main{padding:30px 38px 60px;min-width:0}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+  .top h1{font-family:var(--serif);font-weight:400;font-size:38px;line-height:1}
+  .top p{color:var(--muted);font-size:13px;margin-top:6px}
+  .top .user{display:flex;align-items:center;gap:12px;font-size:13px}
+  .top .user i{width:38px;height:38px;border-radius:50%;background:var(--gradGold);color:#17130C;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:600}
+  .view{display:none;animation:tin .35s}
+  .view.on{display:block}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px}
+  .kpi small{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .kpi small .ico{width:15px;height:15px;color:var(--gold)}
+  .kpi b{font-family:var(--serif);font-size:38px;font-weight:500;display:block;line-height:1.1;margin-top:8px}
+  .kpi span{font-size:12px;color:var(--muted)}
+  .kpi.warn{border-color:rgba(224,178,92,.45)} .kpi.warn b{color:var(--warn)}
+  .row2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:22px 24px;min-width:0}
+  .box h3{font-family:var(--serif);font-weight:400;font-size:24px;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+  .box .sub{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+  .ev{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .ev:last-child{border-bottom:0}
+  .ev .dt{text-align:center;border:1px solid var(--line);border-radius:6px;padding:6px 0;line-height:1.1}
+  .ev .dt b{font-family:var(--serif);font-size:24px;font-weight:500;display:block;color:var(--gold2)}
+  .ev .dt small{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .ev .nm{font-weight:500;font-size:14px}
+  .ev .ds{font-size:12px;color:var(--muted)}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:20px;font-weight:600;white-space:nowrap}
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .pill.confirmada{color:var(--ok);background:rgba(127,181,138,.1)}
+  .pill.pendiente{color:var(--warn);background:rgba(224,178,92,.1)}
+  .pill.completada{color:var(--muted);background:rgba(243,237,226,.06)}
+  .pill.cancelada{color:var(--bad);background:rgba(201,119,107,.1)}
+  .zl{border:1px solid rgba(224,178,92,.35);border-radius:6px;padding:14px 16px;margin-bottom:10px;background:rgba(224,178,92,.04)}
+  .zl .h{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
+  .zl .h b{font-weight:600}
+  .zl .m{font-size:12px;color:var(--muted);margin:4px 0 10px}
+  .zl .a{display:flex;gap:8px;flex-wrap:wrap}
+  .sbtn{font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:8px 13px;border-radius:4px;border:1px solid var(--line2);color:var(--gold2);font-weight:600;transition:.2s}
+  .sbtn:hover{background:rgba(201,169,110,.1)}
+  .sbtn.g{background:var(--gradGold);color:#17130C;border-color:transparent}
+  .sbtn.r{color:var(--bad);border-color:rgba(201,119,107,.4)}
+  .empty{font-size:13px;color:var(--dim);padding:14px 0}
+  .bars{display:grid;gap:10px;margin-top:6px}
+  .bar{display:grid;grid-template-columns:120px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:12.5px;color:var(--muted)}
+  .bar i{height:8px;border-radius:4px;background:var(--gradGold);display:block}
+  .bar em{font-style:normal;text-align:right;color:var(--ink)}
+
+  /* Calendario del panel */
+  .pcal-h{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+  .pcal-h b{font-family:var(--serif);font-size:28px;font-weight:500;text-transform:capitalize;min-width:220px}
+  .pcal-h button.nv{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;color:var(--gold2);display:flex;align-items:center;justify-content:center}
+  .pcal-h .ico{width:15px;height:15px}
+  .pcal-h .gs{margin-left:auto;font-size:12px;color:var(--ok);display:flex;align-items:center;gap:8px}
+  .pcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .pcal .dw{background:var(--panel2);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding:9px 10px}
+  .pd{background:var(--panel);min-height:112px;padding:8px;display:flex;flex-direction:column;gap:4px;cursor:pointer;transition:.15s;min-width:0}
+  .pd:hover{background:var(--panel2)}
+  .pd .n{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between}
+  .pd.hoy .n b{background:var(--gold);color:#17130C;border-radius:10px;padding:0 7px}
+  .pd.out{background:#0f0d0a;cursor:default}
+  .pd.blk{background:repeating-linear-gradient(135deg,rgba(243,237,226,.03) 0 6px,transparent 6px 12px),var(--panel)}
+  .pd .e{font-size:10.5px;padding:3px 6px;border-radius:3px;border-left:2px solid var(--ok);background:rgba(127,181,138,.08);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pd .e.pendiente{border-left-color:var(--warn);background:rgba(224,178,92,.08)}
+  .pd .e.completada{border-left-color:var(--dim);background:rgba(243,237,226,.04);color:var(--muted)}
+  .pd .bk{font-size:10px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+
+  /* Tabla */
+  .tools{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .tools .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .tools .seg button{white-space:nowrap}
+  .tools .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .tools .seg button{padding:10px 14px;font-size:12px;color:var(--muted);border-right:1px solid var(--line)}
+  .tools .seg button:last-child{border-right:0}
+  .tools .seg button.on{background:rgba(201,169,110,.12);color:var(--gold2)}
+  .tools .inp{max-width:280px;padding:10px 14px}
+  .tbl{width:100%;border-collapse:collapse;font-size:13px}
+  .tbl th{text-align:left;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:500;padding:0 12px 10px;border-bottom:1px solid var(--line2)}
+  .tbl td{padding:13px 12px;border-bottom:1px solid var(--line)}
+  .tbl tr.r{cursor:pointer;transition:.15s}
+  .tbl tr.r:hover td{background:rgba(201,169,110,.04)}
+  .tbl .id{font-family:Consolas,monospace;color:var(--gold3);font-size:12px}
+  .tbl .web{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#17130C;background:var(--gold);border-radius:3px;padding:1px 5px;margin-left:6px;font-family:var(--sans);font-weight:600}
+  .tbl small{display:block;color:var(--muted);font-size:11.5px}
+  .tblwrap{overflow-x:auto;scrollbar-width:none}
+
+  /* Detalle */
+  .det{position:fixed;top:0;right:0;bottom:0;width:440px;max-width:100%;background:var(--bg2);border-left:1px solid var(--line2);z-index:90;padding:28px;overflow-y:auto;transform:translateX(100%);transition:.35s;scrollbar-width:none}
+  .det.open{transform:none;box-shadow:-30px 0 80px rgba(0,0,0,.6)}
+  .det .x{position:absolute;top:18px;right:18px;color:var(--muted);width:36px;height:36px;display:flex;align-items:center;justify-content:center}
+  .det h3{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.1;margin:10px 0 4px}
+  .det dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px 14px;font-size:13px;margin:20px 0}
+  .det dt{color:var(--muted);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding-top:2px}
+  .det .ql{border-top:1px solid var(--line);padding-top:14px;font-size:13px}
+  .det .ql div{display:flex;justify-content:space-between;padding:6px 0;color:var(--muted)}
+  .det .ql div b{color:var(--ink);font-weight:500}
+  .det .ql .t{border-top:1px solid var(--line2);margin-top:6px;padding-top:12px}
+  .det .ql .t b{font-family:var(--serif);font-size:26px;color:var(--gold2)}
+  .det .a{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+  .shade{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:85;opacity:0;pointer-events:none;transition:.3s}
+  .shade.open{opacity:1;pointer-events:auto}
+
+  /* Tarifas */
+  .tf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  .tline{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .tline small{display:block;color:var(--muted);font-size:11.5px}
+  .tline .inp{padding:9px 12px;text-align:right}
+  .money{position:relative}
+  .money::before{content:attr(data-u);position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted)}
+  .savebar{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .savebar .btn{white-space:normal;text-align:center}
+
+  /* IA */
+  .kb{display:grid;gap:12px}
+  .kb label{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .kb textarea{width:100%;min-height:74px;resize:vertical;background:rgba(243,237,226,.04);border:1px solid var(--line);border-radius:5px;padding:11px 13px;font-size:13px;line-height:1.55;outline:none}
+  .kb textarea:focus{border-color:var(--gold)}
+  .qlist{display:grid;gap:8px;max-height:430px;overflow-y:auto;scrollbar-width:none}
+  .qi{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+  .qi span{color:var(--muted);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+
+  .mtop{display:none}
+  @media (max-width:1100px){.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row2,.tf{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:860px){
+    .app{grid-template-columns:minmax(0,1fr)}
+    .side{position:fixed;left:0;top:0;width:270px;z-index:95;transform:translateX(-100%);transition:.3s}
+    .side.open{transform:none;box-shadow:30px 0 80px rgba(0,0,0,.6)}
+    .mtop{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--bg2);position:sticky;top:0;z-index:60}
+    .mtop .brand b{font-size:22px}
+    .main{padding:22px 16px 90px}
+    .top h1{font-size:30px}
+    .top .user{display:none}
+    .pd{min-height:70px;padding:5px}
+    .pd .e{font-size:0;padding:0;height:5px;border-left:0;background:var(--ok)}
+    .pd .e.pendiente{background:var(--warn)}.pd .e.completada{background:var(--dim)}
+    .pd .bk{font-size:0}
+    .pcal .dw{padding:6px 4px;font-size:8.5px;letter-spacing:.08em}
+    .det{width:100%}
+  }
+  @media (max-width:560px){.tools .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.tools .seg button{border-bottom:1px solid var(--line)}.tools .seg button:nth-child(2n){border-right:0}.tools .seg button:nth-child(n+3){border-bottom:0}.savebar .btn{flex:1 1 100%}.tools .inp{max-width:none;flex:1 1 100%}.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.kpi{padding:14px}.kpi b{font-size:28px}.bar{grid-template-columns:90px minmax(0,1fr) 28px}.tline{grid-template-columns:minmax(0,1fr) 110px}}
+  @media (max-width:640px){
+    .tbl,.tbl tbody{display:block}
+    .tbl tr:first-child{display:none}
+    .tbl tr.r{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"cli est" "fec tot" "ev id";gap:6px 12px;padding:14px 2px;border-bottom:1px solid var(--line)}
+    .tbl tr.r td{border:0;padding:0;background:none!important}
+    .tbl tr.r td:nth-child(1){grid-area:id;text-align:right;align-self:end}
+    .tbl tr.r td:nth-child(2){grid-area:cli;font-weight:500}
+    .tbl tr.r td:nth-child(3){grid-area:fec}
+    .tbl tr.r td:nth-child(4){grid-area:ev}
+    .tbl tr.r td:nth-child(5){grid-area:tot;text-align:right}
+    .tbl tr.r td:nth-child(6){display:none}
+    .tbl tr.r td:nth-child(7){grid-area:est;text-align:right}
+    .tbl .empty{display:block}
+  }
+  @media (max-width:560px){
+    .ev{grid-template-columns:52px minmax(0,1fr)}
+    .ev .pill{grid-column:2;justify-self:start;margin-top:-4px}
+  }
+</style>
+</head>
+<body>
+<script src="common.js"></script>
+
+<div class="mtop"><span class="brand"><b>AURORA</b></span><button class="burger" style="display:flex" id="mburger" aria-label="Menú"><svg class="ico"><use href="#i-menu"/></svg></button></div>
+
+<div class="app">
+  <aside class="side" id="side">
+    <a href="index.html" class="brand"><b>AURORA</b><small>Panel del salón</small></a>
+    <nav id="menu">
+      <a href="#resumen" data-v="resumen"><svg class="ico"><use href="#i-home"/></svg>Resumen</a>
+      <a href="#calendario" data-v="calendario"><svg class="ico"><use href="#i-calendar"/></svg>Calendario</a>
+      <a href="#reservas" data-v="reservas"><svg class="ico"><use href="#i-list"/></svg>Reservas <span class="bd" id="bdz"></span></a>
+      <a href="#tarifas" data-v="tarifas"><svg class="ico"><use href="#i-tag"/></svg>Tarifas y servicios</a>
+      <a href="#ia" data-v="ia"><svg class="ico"><use href="#i-brain"/></svg>Concierge IA</a>
+    </nav>
+    <div class="foot2">
+      <a href="index.html">← Ver la web pública</a>
+      <button id="reset">Restablecer datos de la demo</button>
+      <span>Demo de portfolio · datos ficticios</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div><h1 id="vt">Resumen</h1><p id="vs"></p></div>
+      <div class="user"><div style="text-align:right"><b style="font-weight:500">Administración</b><br><small style="color:var(--muted)">Aurora · Centro</small></div><i>A</i></div>
+    </div>
+
+    <!-- RESUMEN -->
+    <section class="view" data-v="resumen">
+      <div class="kpis" id="kpis"></div>
+      <div class="row2">
+        <div class="box"><h3>Próximos eventos</h3><p class="sub">Los próximos 14 días.</p><div id="prox"></div></div>
+        <div>
+          <div class="box" style="margin-bottom:14px"><h3>Zelle por verificar</h3><p class="sub">Fechas retenidas a la espera del pago. Al confirmar, el cliente recibe el mail automáticamente.</p><div id="zlist"></div></div>
+          <div class="box"><h3>Reservas por tipo</h3><p class="sub">Próximos 90 días.</p><div class="bars" id="bars"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALENDARIO -->
+    <section class="view" data-v="calendario">
+      <div class="box">
+        <div class="pcal-h"><button class="nv" id="pp" aria-label="Mes anterior"><svg class="ico"><use href="#i-back"/></svg></button><b id="pm"></b><button class="nv" id="pn" aria-label="Mes siguiente"><svg class="ico"><use href="#i-arrow"/></svg></button><span class="gs"><svg class="ico"><use href="#i-check"/></svg>Sincronizado con Google Calendar</span></div>
+        <div class="pcal" id="pcal"></div>
+        <p class="sub" style="margin:14px 0 0">Tocá un día libre para bloquearlo (mantenimiento, evento propio) o para desbloquearlo. El cambio se refleja al instante en el calendario de la web.</p>
+      </div>
+    </section>
+
+    <!-- RESERVAS -->
+    <section class="view" data-v="reservas">
+      <div class="box">
+        <div class="tools">
+          <div class="seg" id="seg">
+            <button data-f="prox" class="on">Próximas</button><button data-f="pendiente">Zelle pendientes</button><button data-f="completada">Realizadas</button><button data-f="todas">Todas</button>
+          </div>
+          <input class="inp" id="q" placeholder="Buscar cliente o código…">
+        </div>
+        <div class="tblwrap"><table class="tbl" id="tbl"></table></div>
+      </div>
+    </section>
+
+    <!-- TARIFAS -->
+    <section class="view" data-v="tarifas">
+      <div class="tf">
+        <div class="box"><h3>Salón por tipo de evento</h3><p class="sub">Precio por hora. El cotizador de la web usa estos valores al instante.</p><div id="tf-tipos"></div></div>
+        <div>
+          <div class="box" style="margin-bottom:14px"><h3>Servicios extra</h3><p class="sub">Por invitado, por hora o tarifa fija.</p><div id="tf-extras"></div></div>
+          <div class="box"><h3>Reglas de reserva</h3><p class="sub">Depósito, recargos y horarios.</p><div id="tf-reglas"></div></div>
+        </div>
+      </div>
+      <div class="savebar"><button class="btn btn-line" id="tf-reset">Volver a los valores iniciales</button><button class="btn btn-gold" id="tf-save">Guardar cambios</button></div>
+    </section>
+
+    <!-- IA -->
+    <section class="view" data-v="ia">
+      <div class="row2">
+        <div class="box"><h3>Base de conocimiento</h3><p class="sub">Lo que sabe el concierge. Además consulta en vivo la disponibilidad y las tarifas, así que nunca da un precio desactualizado.</p>
+          <div class="kb">
+            <div><label>Sobre el salón</label><textarea>Salón de eventos íntimo en el centro de la ciudad para hasta 100 invitados (80 sentados). Ambientación cálida: luz baja, velas, madera y dorado. Valet parking para invitados.</textarea></div>
+            <div><label>Servicios</label><textarea>Chef y catering propio (opciones vegetarianas, veganas y sin gluten), barra libre premium con bartender, DJ con sonido e iluminación, seguridad, mozos, ambientación floral y fotografía. Se permite catering externo con cargo de cocina.</textarea></div>
+            <div><label>Políticas</label><textarea>Depósito del 30 % para reservar. Saldo hasta 7 días antes. Reprogramación sin costo una vez con 30 días de aviso. Cancelación con más de 60 días: se devuelve el 50 % del depósito. Música a volumen ambiente desde la 01:00.</textarea></div>
+            <div><label>Cuándo derivar a una persona</label><textarea>Pedidos de más de 100 invitados, eventos de varios días, pedidos de descuento, reclamos o cualquier consulta sin respuesta en esta base.</textarea></div>
+          </div>
+          <div class="savebar"><button class="btn btn-gold" id="kb-save">Guardar</button></div>
+        </div>
+        <div>
+          <div class="box" style="margin-bottom:14px"><h3>Lo que más preguntan</h3><p class="sub">Temas de las consultas al concierge.</p><div class="bars" id="temas"></div></div>
+          <div class="box"><h3>Últimas consultas</h3><p class="sub">Probá el chat en la web y volvé: aparecen acá.</p><div class="qlist" id="qlist"></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="shade" id="shade"></div>
+<aside class="det" id="det"></aside>
+
+<script>
+const { S, save, ico, iso, parse, hoy, addDays, fLarga, fCorta, hora, usd, MESES, DIAS, dia, cotizar, toast, tipo } = AUR;
+AUR.force('es'); // el panel es interno y queda en español
+const $ = id => document.getElementById(id);
+const H = hoy(), hISO = iso(H);
+const ESTADO = { confirmada: 'Confirmada', pendiente: 'Zelle a verificar', completada: 'Realizada', cancelada: 'Cancelada' };
+const VIEWS = { resumen: ['Resumen', 'Así viene el salón hoy, ' + fLarga(hISO) + '.'], calendario: ['Calendario', 'Todas las reservas en un solo lugar.'], reservas: ['Reservas', 'Las que entran por la web se marcan con «web».'], tarifas: ['Tarifas y servicios', 'Cambiá un precio y el cotizador de la web se actualiza.'], ia: ['Concierge IA', 'El asistente que responde las consultas de la web.'] };
+const activas = () => S.reservas.filter(r => r.estado !== 'cancelada');
+const byFecha = (a, b) => a.fecha.localeCompare(b.fecha) || a.inicio - b.inicio;
+
+/* ---------- Navegación ---------- */
+function show(v) {
+  if (!VIEWS[v]) v = 'resumen';
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.dataset.v === v));
+  document.querySelectorAll('#menu a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  $('vt').textContent = VIEWS[v][0]; $('vs').textContent = VIEWS[v][1];
+  ({ resumen: rResumen, calendario: rCal, reservas: rTabla, tarifas: rTarifas, ia: rIA })[v]();
+  $('side').classList.remove('open');
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+$('mburger').onclick = () => $('side').classList.add('open');
+$('reset').onclick = () => { if (confirm('¿Restablecer las reservas y tarifas de ejemplo?')) AUR.reset(); };
+function badge() { const n = S.reservas.filter(r => r.estado === 'pendiente').length; $('bdz').textContent = n || ''; $('bdz').style.display = n ? '' : 'none'; }
+
+/* ---------- Resumen ---------- */
+function rResumen() {
+  const a = activas(), fut = a.filter(r => r.fecha >= hISO);
+  const en30 = fut.filter(r => r.fecha <= iso(addDays(H, 30)));
+  const mes = a.filter(r => r.fecha.slice(0, 7) === hISO.slice(0, 7) && r.estado !== 'pendiente');
+  const dep = a.filter(r => r.estado !== 'pendiente' && r.creada >= iso(addDays(H, -30))).reduce((s, r) => s + r.deposito, 0);
+  const pend = S.reservas.filter(r => r.estado === 'pendiente');
+  $('kpis').innerHTML = [
+    ['calendar', 'Eventos próx. 30 días', en30.length, `${fut.length} confirmados en agenda`],
+    ['dollar', 'Facturación del mes', usd(mes.reduce((s, r) => s + r.total, 0)).replace('USD ', '$'), `${MESES[H.getMonth()]} · ${mes.length} eventos`],
+    ['card', 'Depósitos cobrados', usd(dep).replace('USD ', '$'), 'Últimos 30 días'],
+    ['zelle', 'Zelle por verificar', pend.length, pend.length ? usd(pend.reduce((s, r) => s + r.deposito, 0)) + ' retenidos' : 'Todo al día', pend.length ? 'warn' : '']
+  ].map(([i, k, v, s, c]) => `<div class="kpi ${c || ''}"><small>${ico(i)}${k}</small><b>${v}</b><span>${s}</span></div>`).join('');
+  const prox = fut.filter(r => r.fecha <= iso(addDays(H, 14))).sort(byFecha);
+  $('prox').innerHTML = prox.length ? prox.map(evRow).join('') : '<p class="empty">No hay eventos en los próximos 14 días.</p>';
+  bindRows($('prox'));
+  $('zlist').innerHTML = pend.length ? pend.sort(byFecha).map(r => `<div class="zl"><div class="h"><b>${r.nombre}</b><span>${usd(r.deposito)}</span></div><div class="m">${tipo(r.tipo).nombre} · ${fLarga(r.fecha)} · ref. ${r.ref || r.id}${r.comprobante ? ' · comprobante adjunto' : ''}</div><div class="a"><button class="sbtn g" data-ok="${r.id}">Confirmar pago</button><button class="sbtn r" data-free="${r.id}">Liberar fecha</button><button class="sbtn" data-ver="${r.id}">Ver</button></div></div>`).join('') : '<p class="empty">No hay pagos por verificar.</p>';
+  bindActs($('zlist'));
+  const cnt = {}; a.filter(r => r.fecha >= hISO && r.fecha <= iso(addDays(H, 90))).forEach(r => cnt[r.tipo] = (cnt[r.tipo] || 0) + 1);
+  const mx = Math.max(1, ...Object.values(cnt));
+  $('bars').innerHTML = S.tarifas.tipos.map(t => `<div class="bar"><span>${t.nombre}</span><i style="width:${(cnt[t.id] || 0) / mx * 100}%"></i><em>${cnt[t.id] || 0}</em></div>`).join('');
+}
+function evRow(r) {
+  const d = parse(r.fecha);
+  return `<div class="ev" data-ver="${r.id}"><div class="dt"><b>${d.getDate()}</b><small>${MESES[d.getMonth()].slice(0, 3)}</small></div><div><div class="nm">${r.nombre}</div><div class="ds">${tipo(r.tipo).nombre} · ${hora(r.inicio)}–${hora(r.inicio + r.dur)} · ${r.invitados} inv.</div></div><span class="pill ${r.estado}">${ESTADO[r.estado]}</span></div>`;
+}
+function bindRows(el) { el.querySelectorAll('[data-ver]').forEach(x => x.onclick = () => detalle(x.dataset.ver)); }
+function bindActs(el) {
+  el.querySelectorAll('[data-ok]').forEach(b => b.onclick = e => { e.stopPropagation(); setEstado(b.dataset.ok, 'confirmada'); toast('Pago confirmado · se envió el mail al cliente'); });
+  el.querySelectorAll('[data-free]').forEach(b => b.onclick = e => { e.stopPropagation(); if (confirm('¿Liberar la fecha? La reserva queda cancelada y la fecha vuelve a estar disponible en la web.')) { setEstado(b.dataset.free, 'cancelada'); toast('Fecha liberada', 'calendar'); } });
+  el.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => detalle(b.dataset.ver));
+}
+function setEstado(id, e) { const r = S.reservas.find(x => x.id === id); r.estado = e; save(); badge(); closeDet(); show(location.hash.slice(1) || 'resumen'); }
+
+/* ---------- Calendario ---------- */
+let pv = new Date(H.getFullYear(), H.getMonth(), 1);
+$('pp').onclick = () => { pv.setMonth(pv.getMonth() - 1); rCal(); };
+$('pn').onclick = () => { pv.setMonth(pv.getMonth() + 1); rCal(); };
+function rCal() {
+  const y = pv.getFullYear(), m = pv.getMonth();
+  $('pm').textContent = `${MESES[m]} ${y}`;
+  let h = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(d => `<div class="dw">${d}</div>`).join('');
+  const off = (new Date(y, m, 1).getDay() + 6) % 7;
+  for (let i = 0; i < off; i++) h += '<div class="pd out"></div>';
+  for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+    const f = iso(new Date(y, m, d)), evs = activas().filter(r => r.fecha === f).sort(byFecha), blk = S.bloqueos.includes(f);
+    h += `<div class="pd${f === hISO ? ' hoy' : ''}${blk ? ' blk' : ''}" data-f="${f}"><div class="n"><b>${d}</b></div>${blk ? '<span class="bk">Cerrado</span>' : ''}${evs.map(r => `<div class="e ${r.estado}" data-ver="${r.id}">${hora(r.inicio)} ${r.nombre}</div>`).join('')}</div>`;
+  }
+  $('pcal').innerHTML = h;
+  $('pcal').querySelectorAll('.e').forEach(e => e.onclick = ev => { ev.stopPropagation(); detalle(e.dataset.ver); });
+  $('pcal').querySelectorAll('.pd[data-f]').forEach(c => c.onclick = () => {
+    const f = c.dataset.f;
+    if (f < hISO) return;
+    if (activas().some(r => r.fecha === f)) return toast('Ese día tiene eventos: abrí la reserva para gestionarla', 'calendar');
+    if (S.bloqueos.includes(f)) { S.bloqueos = S.bloqueos.filter(x => x !== f); toast('Día desbloqueado · vuelve a estar disponible en la web', 'calendar'); }
+    else { S.bloqueos.push(f); toast('Día bloqueado · ya no se puede reservar desde la web', 'ban'); }
+    save(); rCal();
+  });
+}
+
+/* ---------- Tabla ---------- */
+let filtro = 'prox';
+document.querySelectorAll('#seg button').forEach(b => b.onclick = () => { filtro = b.dataset.f; document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b)); rTabla(); });
+$('q').oninput = rTabla;
+function rTabla() {
+  const q = $('q').value.toLowerCase();
+  let l = S.reservas.slice();
+  if (filtro === 'prox') l = l.filter(r => r.fecha >= hISO && r.estado !== 'cancelada');
+  else if (filtro !== 'todas') l = l.filter(r => r.estado === filtro);
+  if (q) l = l.filter(r => (r.nombre + r.id + r.email).toLowerCase().includes(q));
+  l.sort(filtro === 'completada' || filtro === 'todas' ? (a, b) => byFecha(b, a) : byFecha);
+  $('tbl').innerHTML = `<tr><th>Reserva</th><th>Cliente</th><th>Fecha</th><th>Evento</th><th>Total</th><th>Pago</th><th>Estado</th></tr>` +
+    (l.length ? l.map(r => `<tr class="r" data-ver="${r.id}"><td class="id">${r.id}${r.web ? '<span class="web">web</span>' : ''}</td><td>${r.nombre}<small>${r.tel}</small></td><td style="white-space:nowrap">${fCorta(r.fecha)}<small>${hora(r.inicio)}–${hora(r.inicio + r.dur)}</small></td><td>${tipo(r.tipo).nombre}<small>${r.invitados} invitados</small></td><td style="white-space:nowrap">${usd(r.total)}<small>Dep. ${usd(r.deposito)}</small></td><td>${r.metodo === 'zelle' ? 'Zelle' : 'Tarjeta'}</td><td><span class="pill ${r.estado}">${ESTADO[r.estado]}</span></td></tr>`).join('') : '<tr><td colspan="7" class="empty">No hay reservas con este filtro.</td></tr>');
+  bindRows($('tbl'));
+}
+
+/* ---------- Detalle ---------- */
+function detalle(id) {
+  const r = S.reservas.find(x => x.id === id); if (!r) return;
+  const q = cotizar(r, S.tarifas), ty = tipo(r.tipo);
+  $('det').innerHTML = `<button class="x" id="dx">${ico('close')}</button>
+    <span class="pill ${r.estado}">${ESTADO[r.estado]}</span>
+    <h3>${r.nombre}</h3><span class="id" style="font-family:Consolas,monospace;color:var(--gold3);font-size:12px">${r.id}${r.web ? ' · reservada desde la web' : ''}</span>
+    <dl>
+      <dt>Fecha</dt><dd>${AUR.fLargaC(r.fecha)}</dd>
+      <dt>Horario</dt><dd>${hora(r.inicio)} a ${hora(r.inicio + r.dur)} (${r.dur} h)</dd>
+      <dt>Evento</dt><dd>${ty.nombre} · ${r.invitados} invitados</dd>
+      <dt>Contacto</dt><dd>${r.email}<br>${r.tel}</dd>
+      <dt>Pago</dt><dd>${r.metodo === 'zelle' ? 'Zelle' + (r.ref ? ' · ref. ' + r.ref : '') : 'Tarjeta (Stripe)'}</dd>
+    </dl>
+    <div class="ql">${q.lineas.map(l => `<div><span>${l.t}</span><b>${usd(l.v)}</b></div>`).join('')}
+      <div class="t"><span>Total</span><b>${usd(r.total)}</b></div>
+      <div><span>Depósito ${r.estado === 'pendiente' ? '(a verificar)' : 'cobrado'}</span><b>${usd(r.deposito)}</b></div>
+      <div><span>Saldo</span><b>${usd(r.total - r.deposito)}</b></div></div>
+    <div class="a">
+      ${r.estado === 'pendiente' ? `<button class="sbtn g" data-ok="${r.id}">Confirmar pago Zelle</button><button class="sbtn r" data-free="${r.id}">Liberar fecha</button>` : ''}
+      ${r.estado === 'confirmada' ? `<button class="sbtn" id="mail">Reenviar confirmación</button><button class="sbtn" id="saldo">Pedir saldo</button><button class="sbtn r" data-free="${r.id}">Cancelar</button>` : ''}
+    </div>`;
+  bindActs($('det'));
+  $('dx').onclick = closeDet;
+  if ($('mail')) $('mail').onclick = () => toast('Confirmación reenviada a ' + r.email, 'mail');
+  if ($('saldo')) $('saldo').onclick = () => toast('Se envió el link de pago del saldo a ' + r.email, 'card');
+  $('det').classList.add('open'); $('shade').classList.add('open');
+}
+function closeDet() { $('det').classList.remove('open'); $('shade').classList.remove('open'); }
+$('shade').onclick = () => { closeDet(); $('side').classList.remove('open'); };
+
+/* ---------- Tarifas ---------- */
+function rTarifas() {
+  const T = S.tarifas;
+  const line = (label, sub, key, val, u = 'USD') => `<div class="tline"><div>${label}<small>${sub}</small></div><div class="money" data-u="${u}"><input class="inp" type="number" min="0" data-k="${key}" value="${val}"></div></div>`;
+  $('tf-tipos').innerHTML = T.tipos.map((t, i) => line(t.nombre, t.sub, `tipos.${i}.hora`, t.hora)).join('');
+  $('tf-extras').innerHTML = T.extras.map((e, i) => line(e.nombre, e.modo === 'persona' ? 'Por invitado' : e.modo === 'hora' ? 'Por hora' : 'Tarifa fija', `extras.${i}.precio`, e.precio)).join('');
+  $('tf-reglas').innerHTML = line('Depósito para reservar', 'Porcentaje del total', 'deposito', T.deposito, '%') + line('Recargo viernes y sábado', 'Sobre el precio del salón', 'recargoFinde', T.recargoFinde, '%') + line('Retención con Zelle', 'Horas que la fecha queda bloqueada', 'retencionZelle', T.retencionZelle, 'h') + line('Capacidad máxima', 'Invitados', 'capacidad', T.capacidad, 'pers');
+}
+$('tf-save').onclick = () => {
+  document.querySelectorAll('[data-k]').forEach(i => {
+    const p = i.dataset.k.split('.'); let o = S.tarifas;
+    while (p.length > 1) o = o[p.shift()];
+    o[p[0]] = Math.max(0, +i.value || 0);
+  });
+  save(); toast('Tarifas guardadas · el cotizador de la web ya usa los nuevos precios', 'tag');
+};
+$('tf-reset').onclick = () => { if (confirm('¿Volver a las tarifas de ejemplo?')) { S.tarifas = JSON.parse(JSON.stringify(AUR.DEF)); save(); rTarifas(); toast('Tarifas de ejemplo restablecidas', 'tag'); } };
+
+/* ---------- IA ---------- */
+function rIA() {
+  const c = {}; S.chats.forEach(x => c[x.tema] = (c[x.tema] || 0) + 1);
+  const base = { Disponibilidad: 41, Precios: 36, Capacidad: 18, Pagos: 15, Catering: 12, Horarios: 7 };
+  Object.keys(c).forEach(k => base[k] = (base[k] || 0) + c[k]);
+  const arr = Object.entries(base).sort((a, b) => b[1] - a[1]).slice(0, 7), mx = arr[0][1];
+  $('temas').innerHTML = arr.map(([k, v]) => `<div class="bar"><span>${k}</span><i style="width:${v / mx * 100}%"></i><em>${v}</em></div>`).join('');
+  const demo = [{ q: '¿Tienen libre el 14 de noviembre para 60 personas?', tema: 'Disponibilidad' }, { q: '¿Puedo llevar mi propio DJ?', tema: 'Música' }, { q: '¿Cuánto sale un baby shower de 4 horas?', tema: 'Precios' }, { q: '¿Tienen opciones sin gluten?', tema: 'Catering' }];
+  const l = S.chats.slice().reverse().concat(demo).slice(0, 14);
+  $('qlist').innerHTML = l.map(x => `<div class="qi"><div>${x.q.replace(/</g, '&lt;')}</div><span>${x.tema}</span></div>`).join('');
+}
+$('kb-save').onclick = () => toast('Base de conocimiento actualizada · el concierge ya responde con la nueva información', 'brain');
+
+badge();
+show(location.hash.slice(1) || 'resumen');
+</script>
+</body>
+</html>

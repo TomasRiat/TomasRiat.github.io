@@ -1,0 +1,18 @@
+order: 15
+category: web
+kind: client
+status: demo
+year: "2026"
+accent: "#ef4444"
+demo: "/demos/carniceria-precios/index.html"
+gallery: ["../../assets/shots/carniceria-precios-1.png", "../../assets/shots/carniceria-precios-2.png", "../../assets/shots/carniceria-precios-3.png", "../../assets/shots/carniceria-precios-desktop.png"]
+title: { es: "Motor de precios y pedidos para carnicería mayorista", en: "Pricing and order engine for a wholesale butcher" }
+tagline: { es: "Precios por coeficientes encadenados, pedidos, armado y salidas.", en: "Chained-coefficient pricing, orders, picking and dispatch." }
+summary: { es: "Prototipo funcional para una carnicería mayorista y minorista: calcula precios de cada corte con coeficientes encadenados a partir del costo de la media res, y gestiona pedidos, armado y salidas.", en: "Working prototype for a wholesale and retail butcher: it prices every cut with chained coefficients from the carcass cost, and manages orders, picking and dispatch." }
+challenge: { es: "Cada vez que cambiaba el costo de la hacienda había que recalcular a mano decenas de precios con fórmulas en cadena.", en: "Every time livestock cost changed, dozens of prices with chained formulas had to be recalculated by hand." }
+solution: { es: "Un motor de precios declarativo que recalcula toda la lista al cambiar un valor de entrada, con vistas de pedidos y armado. Todo corre en el navegador con estado persistido en localStorage para mostrarlo sin servidor.", en: "A declarative pricing engine that recalculates the whole list when an input changes, with order and picking views. Everything runs in the browser with state persisted in localStorage so it can be shown without a server." }
+highlights:
+  es: ["Motor de precios con coeficientes encadenados: un cambio de costo se propaga en cascada a todos los cortes y a las listas mayorista y minorista", "Vista previa de cambios pendientes, historial, ajuste masivo, lista para WhatsApp y pizarra imprimible", "Circuito de pedido completo: carga, armado con peso real de balanza, hoja de carga y control de salidas en el portón", "Permisos por usuario y módulo con plantillas por rol, selector «Ver como» y exportación CSV a facturación", "SPA en JavaScript sin dependencias, con rutas por hash y estado persistente"]
+  en: ["Chained-coefficient pricing engine: a cost change cascades through every dependent cut and both wholesale and retail lists", "Pending-changes preview, history, bulk adjustments, WhatsApp-ready list and printable price board", "End-to-end order flow: entry, picking with real scale weights, load sheets and gate-controlled exits", "Per-user, per-module permissions with role templates, a 'view as' switcher and CSV export to invoicing", "Dependency-free JavaScript SPA with hash routing and persistent state"]
+role: { es: "Análisis y desarrollo del prototipo", en: "Analysis and prototype development" }
+stack: ["JavaScript", "HTML", "CSS", "localStorage"]

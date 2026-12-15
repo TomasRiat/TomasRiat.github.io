@@ -1,0 +1,12 @@
+---
+import ProjectPage from '@/components/ProjectPage.astro';
+import { getProjects } from '@/lib/projects';
+
+export async function getStaticPaths() {
+  const ps = await getProjects();
+  return ps.map((project, i) => ({ params: { slug: project.id }, props: { project, next: ps[(i + 1) % ps.length] } }));
+}
+const { project, next } = Astro.props;
+---
+
+<ProjectPage lang="es" project={project} next={next} />

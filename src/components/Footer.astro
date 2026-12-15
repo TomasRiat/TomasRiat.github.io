@@ -1,0 +1,15 @@
+---
+import { profile, useTranslations, type Lang } from '@/i18n/ui';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<footer class="border-t border-line py-10">
+  <div class="container-x flex flex-col items-center justify-between gap-4 text-sm text-fog md:flex-row">
+    <p>© {new Date().getFullYear()} {profile.name}</p>
+    <p class="font-mono text-xs">{t('footer.built')}</p>
+  </div>
+</footer>

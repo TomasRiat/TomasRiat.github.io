@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-es-title="Aurora — Eventos privados en el centro">Aurora — Private Events Downtown</title>
+<meta name="description" content="Intimate venue for private events, corporate gatherings and experiences downtown. Check availability, get an instant quote and book your date online.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<script src="common.js"></script>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><b>AURORA</b><small data-es="Eventos privados · Centro">Private events · Downtown</small></a>
+    <ul>
+      <li><a href="#inicio" class="on" data-es="Inicio">Home</a></li>
+      <li><a href="#eventos" data-es="Eventos">Events</a></li>
+      <li><a href="#como-reservar" data-es="Reservas">Booking</a></li>
+      <li><a href="#servicios" data-es="Servicios">Services</a></li>
+      <li><a href="#galeria" data-es="Galería">Gallery</a></li>
+      <li><a href="#contacto" data-es="Contacto">Contact</a></li>
+    </ul>
+    <div class="nav-r">
+      <div class="lang"><button data-l="en">EN</button><button data-l="es">ES</button></div>
+      <a href="reservar.html" class="btn btn-gold" data-es="Reservar fecha">Book your date</a>
+    </div>
+    <button class="burger" data-open-drawer aria-label="Menu"><svg class="ico"><use href="#i-menu"/></svg></button>
+  </div>
+</nav>
+<div class="drawer">
+  <button class="close" aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button>
+  <a href="#inicio" data-es="Inicio">Home</a><a href="#eventos" data-es="Eventos">Events</a><a href="#como-reservar" data-es="Reservas">Booking</a><a href="#servicios" data-es="Servicios">Services</a><a href="#galeria" data-es="Galería">Gallery</a><a href="#contacto" data-es="Contacto">Contact</a>
+  <a href="reservar.html" class="btn btn-gold" data-es="Reservar fecha">Book your date</a>
+  <div class="lang"><button data-l="en">EN</button><button data-l="es">ES</button></div>
+</div>
+
+<!-- HERO -->
+<header class="hero" id="inicio">
+  <div class="bg"></div>
+  <div class="wrap">
+    <div>
+      <h1 class="h-display rv" data-es="Tu evento.<br><em>Tu experiencia.</em>">Your event.<br><em>Your experience.</em></h1>
+      <p class="tag rv" data-es="Eventos privados. Experiencias corporativas.<br>Momentos inolvidables.">Private events. Corporate experiences.<br>Unforgettable moments.</p>
+      <div class="ctas rv">
+        <a href="reservar.html" class="btn btn-gold"><svg class="ico"><use href="#i-calendar"/></svg><span data-es="Reservá tu evento">Book your event</span></a>
+        <a href="#" class="btn btn-line" data-chat><svg class="ico"><use href="#i-chat"/></svg><span data-es="Consultar al concierge">Ask our concierge</span></a>
+      </div>
+      <div class="feats rv">
+        <div class="feat"><svg class="ico"><use href="#i-diamond"/></svg><span data-es="Espacio<br>elegante">Elegant<br>space</span></div>
+        <div class="feat"><svg class="ico"><use href="#i-bell"/></svg><span data-es="Servicio<br>integral">Full-service<br>experience</span></div>
+        <div class="feat"><svg class="ico"><use href="#i-users"/></svg><span data-es="Hasta 100<br>invitados">Up to 100<br>guests</span></div>
+        <div class="feat"><svg class="ico"><use href="#i-pin"/></svg><span data-es="Ubicación<br>céntrica premium">Downtown<br>prime location</span></div>
+      </div>
+    </div>
+    <aside class="avail rv">
+      <span class="eyebrow" data-es="Disponibilidad en vivo">Live availability</span>
+      <h4 data-es="Próximos fines de semana libres">Upcoming open weekends</h4>
+      <div class="days" id="proximas"></div>
+      <a href="reservar.html" class="more" data-es="Ver calendario completo →">See full calendar →</a>
+    </aside>
+  </div>
+</header>
+
+<!-- OCASIONES -->
+<section class="sec cream" id="eventos">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow" data-es="Un espacio para cada ocasión">A space for every occasion</span>
+      <h2 class="h-display"><em data-es="Creá momentos inolvidables">Create unforgettable moments</em></h2>
+    </div>
+    <div class="occ rv" id="ocasiones"></div>
+  </div>
+</section>
+
+<!-- CÓMO RESERVAR -->
+<section class="sec" id="como-reservar">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow" data-es="Reservá online en minutos">Book online in minutes</span>
+      <h2 class="h-display" data-es="De la idea a la fecha <em>confirmada</em>">From idea to <em>confirmed</em> date</h2>
+    </div>
+    <div class="flow rv">
+      <div><span class="n">01</span><svg class="ico"><use href="#i-calendar"/></svg><h4 data-es="Elegí la fecha">Pick a date</h4><p data-es="Calendario con disponibilidad real, día por día.">Real-time availability, day by day.</p></div>
+      <div><span class="n">02</span><svg class="ico"><use href="#i-star"/></svg><h4 data-es="Tipo de evento">Event type</h4><p data-es="Corporativo, privado, wellness, cumpleaños y más.">Corporate, private, wellness, birthdays and more.</p></div>
+      <div><span class="n">03</span><svg class="ico"><use href="#i-clock"/></svg><h4 data-es="Duración">Duration</h4><p data-es="De 3 a 8 horas, con el horario que te quede libre.">From 3 to 8 hours, at any open time slot.</p></div>
+      <div><span class="n">04</span><svg class="ico"><use href="#i-cocktail"/></svg><h4 data-es="Servicios extra">Add-on services</h4><p data-es="Catering, barra, DJ, seguridad, flores, fotografía.">Catering, bar, DJ, security, flowers, photography.</p></div>
+      <div><span class="n">05</span><svg class="ico"><use href="#i-tag"/></svg><h4 data-es="Cotización">Instant quote</h4><p data-es="El total al instante, sin esperar un presupuesto.">Your total right away, no waiting for a proposal.</p></div>
+      <div><span class="n">06</span><svg class="ico"><use href="#i-lock"/></svg><h4 data-es="Depósito">Deposit</h4><p data-es="Tarjeta o Zelle, y tu fecha queda reservada.">Card or Zelle, and your date is secured.</p></div>
+    </div>
+    <div class="flow-cta rv">
+      <a href="reservar.html" class="btn btn-gold"><span data-es="Empezar mi reserva">Start my booking</span> <svg class="ico"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- MÁS QUE UN SALÓN -->
+<section class="sec" id="servicios" style="padding-top:20px">
+  <div class="wrap more">
+    <div class="rv">
+      <span class="eyebrow" data-es="Todo en un solo lugar">Everything in one place</span>
+      <h2 class="h-display" data-es="Más que un salón<br><em>una experiencia completa</em>">More than a venue<br><em>a complete experience</em></h2>
+      <p data-es="En Aurora nos ocupamos de cada detalle para que disfrutes un evento sin preocupaciones. Del catering al entretenimiento, nuestro equipo hace realidad tu idea.">At Aurora we take care of every detail so you can enjoy a seamless, memorable event. From catering to entertainment, our team is here to bring your vision to life.</p>
+      <a href="reservar.html" class="btn btn-gold" data-es="Armar mi evento">Plan my event</a>
+    </div>
+    <ul class="svc rv">
+      <li><svg class="ico"><use href="#i-chef"/></svg><span data-es="Chef & catering">Chef & catering</span></li>
+      <li><svg class="ico"><use href="#i-cocktail"/></svg><span data-es="Barra & bartender">Bar & bartender</span></li>
+      <li><svg class="ico"><use href="#i-headphones"/></svg><span data-es="DJ & entretenimiento">DJ & entertainment</span></li>
+      <li><svg class="ico"><use href="#i-shield"/></svg><span data-es="Seguridad">Security</span></li>
+      <li><svg class="ico"><use href="#i-tray"/></svg><span data-es="Mozos y atención">Waitstaff</span></li>
+      <li><svg class="ico"><use href="#i-clipboard"/></svg><span data-es="Coordinación del evento">Event coordination</span></li>
+      <li><svg class="ico"><use href="#i-sparkle"/></svg><span data-es="Montaje y limpieza">Cleaning & setup</span></li>
+    </ul>
+    <div class="photo rv">
+      <img src="img/salon.webp" alt="Aurora venue">
+      <div class="badge"><b data-es="Coordinador dedicado">Dedicated coordinator</b><span data-es="Una sola persona a cargo de tu evento, de la reserva al cierre.">One person in charge of your event, from booking to last dance.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- GALERÍA -->
+<section id="galeria" class="rv">
+  <div class="gal">
+    <figure class="t2"><img src="img/arana.webp" alt="Crystal chandelier"></figure>
+    <figure><img src="img/catering.webp" alt="Candlelit table"></figure>
+    <figure class="t2"><img src="img/gala.webp" alt="Gala setup"></figure>
+    <figure><img src="img/barman.webp" alt="Bartender"></figure>
+    <figure class="t2"><img src="img/flores.webp" alt="Floral design"></figure>
+    <figure><img src="img/cocteles.webp" alt="Signature cocktails"></figure>
+    <div class="quote"><p data-es="Buena gente.<br>Grandes momentos.">Good people.<br>Great moments.</p><span>Aurora · Downtown</span></div>
+  </div>
+</section>
+<div class="lightbox"><img alt=""></div>
+
+<!-- CONTACTO -->
+<section class="sec contact" id="contacto">
+  <div class="wrap grid">
+    <div class="rv">
+      <span class="brand"><b>AURORA</b><small data-es="Eventos privados · Centro">Private events · Downtown</small></span>
+    </div>
+    <div class="rv">
+      <h2 class="h-display" data-es="Planifiquemos tu evento">Let's plan your event</h2>
+      <p class="lead" data-es="Completá estos datos y te mostramos disponibilidad y precio al instante.">Fill in the details and see availability and pricing instantly.</p>
+      <form class="qform" id="qform">
+        <div class="field"><label data-es="Nombre">Full name</label><input class="inp" name="nombre" required></div>
+        <div class="field"><label>Email</label><input class="inp" type="email" name="email" required></div>
+        <div class="field"><label data-es="Tipo de evento">Event type</label><select class="inp" name="tipo" id="qtipo"></select></div>
+        <div class="field"><label data-es="Fecha">Event date</label><input class="inp" type="date" name="fecha" id="qfecha"></div>
+        <div class="field"><label data-es="Invitados">Guests</label><input class="inp" type="number" name="invitados" min="5" max="100" placeholder="50"></div>
+        <button class="btn btn-gold" data-es="Ver disponibilidad">Check availability</button>
+      </form>
+    </div>
+    <ul class="cinfo rv">
+      <li><svg class="ico"><use href="#i-pin"/></svg>Downtown · City Center</li>
+      <li><svg class="ico"><use href="#i-phone"/></svg>+1 (555) 010-0123</li>
+      <li><svg class="ico"><use href="#i-mail"/></svg>hello@aurora-events.demo</li>
+      <li><svg class="ico"><use href="#i-ig"/></svg>@aurora.events</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <p data-es="Eventos privados · Conexiones genuinas · Momentos inolvidables">Private events · Meaningful connections · Unforgettable moments</p>
+    <p class="by"><span data-es="Demo de portfolio · datos ficticios">Portfolio demo · sample data</span> · <a href="panel.html" data-es="Ver panel del salón">Venue dashboard (ES)</a></p>
+  </div>
+</footer>
+
+<script src="chat.js"></script>
+<script>
+  const { S, L, nom, sub, proximasLibres, fCorta, diaN, parse, iso, hoy, addDays, initNav } = AUR;
+
+  // Próximas fechas libres (salen del mismo calendario que usa el reservador)
+  document.getElementById('proximas').innerHTML = proximasLibres(3).map(x => {
+    const d = parse(x.fecha), dn = diaN(d.getDay());
+    return `<a class="day" href="reservar.html?fecha=${x.fecha}"><b>${dn[0].toUpperCase() + dn.slice(1)} ${fCorta(x.fecha)}</b><span class="${x.estado === 'parcial' ? 'p' : ''}">${x.estado === 'libre' ? L('Available', 'Libre') : L('Limited', 'Horarios libres')}</span></a>`;
+  }).join('');
+
+  document.getElementById('ocasiones').innerHTML = S.tarifas.tipos.filter(t => t.id !== 'privado').map(t =>
+    `<a href="reservar.html?tipo=${t.id}"><div class="ph" data-q="${L('Get a quote', 'Cotizar')}"><img src="${t.img}" alt="${nom(t)}"></div><h3>${nom(t)}</h3><p>${sub(t)}</p></a>`).join('');
+
+  const qt = document.getElementById('qtipo');
+  qt.innerHTML = S.tarifas.tipos.map(t => `<option value="${t.id}">${nom(t)}</option>`).join('');
+  document.getElementById('qfecha').min = iso(addDays(hoy(), 1));
+  document.getElementById('qform').onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(e.target), p = new URLSearchParams();
+    ['tipo', 'fecha', 'invitados', 'nombre', 'email'].forEach(k => f.get(k) && p.set(k, f.get(k)));
+    location.href = 'reservar.html?' + p;
+  };
+
+  // Galería con lightbox
+  const lb = document.querySelector('.lightbox');
+  document.querySelectorAll('.gal figure').forEach(f => f.onclick = () => { lb.querySelector('img').src = f.querySelector('img').src; lb.classList.add('open'); });
+  lb.onclick = () => lb.classList.remove('open');
+
+  // Enlace activo según la sección visible
+  const links = [...document.querySelectorAll('.nav ul a')];
+  const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  addEventListener('scroll', () => {
+    let i = 0; secs.forEach((s, k) => { if (s && s.getBoundingClientRect().top < 200) i = k; });
+    links.forEach((a, k) => a.classList.toggle('on', k === i));
+  }, { passive: true });
+
+  initNav();
+</script>
+</body>
+</html>

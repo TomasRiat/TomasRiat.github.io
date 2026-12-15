@@ -1,0 +1,18 @@
+order: 13
+category: web
+kind: partners
+status: production
+year: "2026"
+accent: "#38bdf8"
+demo: "/demos/portal-inmobiliario/index.html"
+gallery: ["../../assets/shots/portal-inmobiliario-1.png", "../../assets/shots/portal-inmobiliario-2.png", "../../assets/shots/portal-inmobiliario-3.png", "../../assets/shots/portal-inmobiliario-4.png"]
+title: { es: "Portal inmobiliario con CRM y pipeline", en: "Real estate portal with CRM and pipeline" }
+tagline: { es: "Portal público de propiedades + admin con kanban, contactos, revendedores y flyers en PDF.", en: "Public property portal + admin with kanban, contacts, resellers and PDF flyers." }
+summary: { es: "Portal de propiedades para una inmobiliaria del Caribe mexicano, con consulta directa por WhatsApp, y un panel interno con pipeline kanban, contactos, red de revendedores y difusiones con flyer generado.", en: "Property portal for a real estate agency in the Mexican Caribbean, with direct WhatsApp inquiries, and an internal panel with a kanban pipeline, contacts, a reseller network and broadcasts with generated flyers." }
+challenge: { es: "Cientos de fotos pesadas por propiedad y la necesidad de mandar fichas lindas a revendedores en segundos.", en: "Hundreds of heavy photos per property and the need to send good-looking listings to resellers in seconds." }
+solution: { es: "Pipeline de imágenes con sharp (WebP + miniaturas) y flyers en PDF generados con react-pdf. Auth propia con cookie firmada y deploy en Docker.", en: "Image pipeline with sharp (WebP + thumbnails) and PDF flyers generated with react-pdf. Custom auth with a signed cookie and Docker deploy." }
+highlights:
+  es: ["Pipeline de imágenes con sharp: WebP y miniaturas", "Flyers en PDF con react-pdf", "Pipeline kanban de oportunidades", "Auth propia con cookie firmada"]
+  en: ["sharp image pipeline: WebP and thumbnails", "PDF flyers with react-pdf", "Kanban opportunity pipeline", "Custom auth with a signed cookie"]
+role: { es: "Desarrollo completo", en: "Full development" }
+stack: ["Next.js 16", "React 19", "Prisma", "PostgreSQL", "sharp", "react-pdf", "Docker"]

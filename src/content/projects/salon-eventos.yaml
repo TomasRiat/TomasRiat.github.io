@@ -1,0 +1,18 @@
+order: 16
+category: web
+kind: client
+status: demo
+year: "2026"
+accent: "#d4a373"
+demo: "/demos/salon-eventos/index.html"
+gallery: ["../../assets/shots/salon-eventos-desktop.png", "../../assets/shots/salon-eventos-1.png", "../../assets/shots/salon-eventos-2.png", "../../assets/shots/salon-eventos-3.png"]
+title: { es: "Reservas online para salón de eventos", en: "Online booking for an event venue" }
+tagline: { es: "Sitio, reserva con depósito, panel y concierge con IA.", en: "Website, booking with deposit, admin panel and AI concierge." }
+summary: { es: "Propuesta funcional para un salón de eventos: sitio, flujo de reserva con depósito, panel para administrar fechas y un concierge conversacional que responde consultas.", en: "Working proposal for an event venue: website, booking flow with deposit, a panel to manage dates and a conversational concierge that answers inquiries." }
+challenge: { es: "Las consultas llegaban por chat a toda hora y las fechas se confirmaban a mano, con riesgo de doble reserva.", en: "Inquiries arrived by chat at all hours and dates were confirmed by hand, risking double bookings." }
+solution: { es: "Calendario de disponibilidad con reserva y seña, panel de gestión y un chat de concierge simulado que muestra cómo la IA califica la consulta antes de pasarla al equipo.", en: "Availability calendar with booking and deposit, a management panel and a simulated concierge chat showing how AI qualifies the inquiry before handing it to the team." }
+highlights:
+  es: ["Reservador en 6 pasos con disponibilidad real por franja, margen de limpieza y recargo de fin de semana", "Depósito con tarjeta (confirma al instante) o transferencia (retiene la fecha 48 h) y enlace a Google Calendar", "Panel con resumen, calendario con bloqueo de días y tarifas editables que recalculan la web en vivo", "Concierge IA bilingüe simulado: detecta intención e idioma, consulta disponibilidad y deriva a una persona", "Sitio bilingüe ES/EN, multipágina sin frameworks, estado compartido en localStorage"]
+  en: ["6-step booking wizard with real slot availability, cleanup buffers and weekend surcharge", "Deposit by card (instant) or bank transfer (48 h hold) and an add-to-Google-Calendar link", "Dashboard with KPIs, calendar with day blocking and live-editable pricing", "Simulated bilingual AI concierge: detects intent and language, checks availability and hands off to a human", "Bilingual ES/EN multi-page site, no frameworks, shared state in localStorage"]
+role: { es: "Diseño y desarrollo de la propuesta", en: "Proposal design and development" }
+stack: ["JavaScript", "HTML", "CSS"]

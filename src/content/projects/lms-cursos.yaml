@@ -1,0 +1,18 @@
+order: 12
+category: platform
+kind: client
+status: production
+year: "2026"
+accent: "#f472b6"
+demo: "/demos/lms-cursos/index.html"
+gallery: ["../../assets/shots/lms-cursos-1.png", "../../assets/shots/lms-cursos-2.png", "../../assets/shots/lms-cursos-3.png", "../../assets/shots/lms-cursos-4.png"]
+title: { es: "Plataforma de cursos online (LMS)", en: "Online course platform (LMS)" }
+tagline: { es: "Aula privada, admin de cursos y alta automática del alumno al comprar.", en: "Private classroom, course admin and automatic student enrollment on purchase." }
+summary: { es: "LMS para una escuela de desarrollo personal: landing, aula privada con videos y PDFs, admin de cursos, alumnos y calendario. Integrado con la plataforma de pagos donde se venden los cursos.", en: "LMS for a personal-development school: landing page, private classroom with videos and PDFs, admin for courses, students and calendar. Integrated with the checkout platform where courses are sold." }
+challenge: { es: "Dar acceso al instante cuando alguien compra, revocarlo si pide reembolso y proteger el contenido pago.", en: "Granting access instantly on purchase, revoking it on refund, and protecting paid content." }
+solution: { es: "Webhook firmado con HMAC que crea al alumno, abre el curso según el producto y lo revoca en un reembolso. PDFs servidos con control de acceso por inscripción, videos con hash de privacidad y bloqueo automático de accesos mensuales por cron.", en: "HMAC-signed webhook that creates the student, unlocks the course by product and revokes it on refund. PDFs served with per-enrollment access control, privacy-hashed video embeds and a cron that locks expired monthly access." }
+highlights:
+  es: ["Webhook con firma HMAC: alta, acceso y revocación", "Control de acceso al contenido por inscripción", "Emails transaccionales con React Email + Resend", "Deploy con Docker en VPS"]
+  en: ["HMAC-signed webhook: enroll, grant and revoke", "Per-enrollment content access control", "Transactional emails with React Email + Resend", "Docker deploy on a VPS"]
+role: { es: "Desarrollador full stack", en: "Full stack developer" }
+stack: ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "NextAuth", "React Email", "Resend", "Docker", "Turborepo"]

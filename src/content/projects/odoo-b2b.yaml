@@ -1,0 +1,16 @@
+order: 21
+category: web
+kind: client
+status: production
+year: "2026"
+accent: "#a78bfa"
+title: { es: "Rediseño de tienda B2B sobre Odoo 19", en: "B2B storefront redesign on Odoo 19" }
+tagline: { es: "Tema, catálogo y SEO para un mayorista, trabajando dentro de Odoo Online.", en: "Theme, catalog and SEO for a wholesaler, working inside Odoo Online." }
+summary: { es: "Rediseño del sitio y la tienda B2B de un mayorista sobre Odoo 19 Online, con vistas XML, SCSS y JavaScript inyectados sin acceso al servidor.", en: "Redesign of a wholesaler's website and B2B shop on Odoo 19 Online, with injected XML views, SCSS and JavaScript without server access." }
+challenge: { es: "Odoo Online no permite módulos propios: todo el cambio visual tenía que hacerse desde el editor y herencias de vistas.", en: "Odoo Online doesn't allow custom modules: every visual change had to go through the editor and view inheritance." }
+solution: { es: "Herencias de vistas QWeb, estilos SCSS y scripts acotados, documentados para pegar y mantener desde el panel.", en: "QWeb view inheritance, SCSS styles and scoped scripts, documented to paste and maintain from the panel." }
+highlights:
+  es: ["Herencia de vistas QWeb", "Tema SCSS a medida", "SEO técnico de la tienda"]
+  en: ["QWeb view inheritance", "Custom SCSS theme", "Technical SEO for the store"]
+role: { es: "Desarrollador front-end Odoo", en: "Odoo front-end developer" }
+stack: ["Odoo 19", "QWeb/XML", "SCSS", "JavaScript"]

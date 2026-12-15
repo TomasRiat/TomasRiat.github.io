@@ -1,0 +1,18 @@
+order: 17
+category: mobile
+kind: client
+status: demo
+year: "2026"
+accent: "#60a5fa"
+demo: "/demos/toma-usados/index.html"
+gallery: ["../../assets/shots/toma-usados-1.png", "../../assets/shots/toma-usados-2.png", "../../assets/shots/toma-usados-3.png", "../../assets/shots/toma-usados-mobile.png"]
+title: { es: "App de peritaje y toma de autos usados", en: "Used-car inspection and trade-in app" }
+tagline: { es: "Checklist de 100 puntos desde el celular, con roles y resultado de la inspección.", en: "100-point checklist from the phone, with roles and an inspection result." }
+summary: { es: "App móvil para una agencia de autos: el perito recorre un checklist de 100 puntos desde el celular y el resultado llega a quien decide la toma del usado.", en: "Mobile app for a car dealership: the inspector goes through a 100-point checklist on the phone and the result reaches whoever approves the trade-in." }
+challenge: { es: "Las inspecciones se hacían en papel y la información se perdía entre el perito, el vendedor y el dueño.", en: "Inspections were done on paper and information got lost between the inspector, the salesperson and the owner." }
+solution: { es: "Una app mobile-first con roles, checklist por secciones y resumen automático, pensada para usarse con una mano en el taller.", en: "A mobile-first app with roles, a sectioned checklist and an automatic summary, designed for one-handed use in the shop." }
+highlights:
+  es: ["Checklist de 100 puntos por sección con OK/falla, foto y observación, progreso en vivo y autoguardado", "Cuatro roles (recepción, gerencia, negociador, proveedor externo) con menú y permisos propios", "Cotización calculada (mercado − reparaciones − ajustes) con PDF para compartir", "Seguimiento por etapas, órdenes a talleres, agenda semanal y métricas", "Mobile-first: barra inferior, hojas deslizables y sprite SVG, sin librerías"]
+  en: ["100-point checklist by section with pass/fail, photo and notes, live progress and autosave", "Four roles (reception, management, negotiator, external supplier) with their own menu and permissions", "Calculated trade-in quote (market − repairs − adjustments) with a shareable PDF", "Stage tracking, workshop orders, weekly agenda and metrics", "Mobile-first: bottom tab bar, bottom sheets and SVG sprite, no libraries"]
+role: { es: "Diseño y desarrollo de la propuesta", en: "Proposal design and development" }
+stack: ["JavaScript", "HTML", "CSS", "Mobile-first"]

@@ -1,0 +1,18 @@
+order: 20
+category: ai
+kind: client
+status: mvp
+year: "2026"
+accent: "#ea4b71"
+demo: "/demos/automatizaciones/index.html"
+gallery: ["../../assets/shots/automatizaciones-1.png", "../../assets/shots/automatizaciones-2.png", "../../assets/shots/automatizaciones-3.png", "../../assets/shots/automatizaciones-4.png"]
+title: { es: "Automatizaciones e integraciones con n8n", en: "Automations and integrations with n8n" }
+tagline: { es: "Agentes de WhatsApp, sincronización marketplace ↔ ERP ↔ tienda y respuestas automáticas.", en: "WhatsApp agents, marketplace ↔ ERP ↔ store sync and automatic replies." }
+summary: { es: "Flujos para distintos clientes: un agente de WhatsApp para una inmobiliaria que agenda visitas, la sincronización de productos y pedidos entre Mercado Libre, un ERP y Tiendanube, respuestas automáticas a preguntas y post-venta.", en: "Workflows for several clients: a WhatsApp agent for a real estate agency that books visits, product and order sync between Mercado Libre, an ERP and Tiendanube, automatic answers to buyer questions and after-sales." }
+challenge: { es: "Equipos chicos perdían horas copiando datos entre sistemas y respondiendo las mismas consultas una y otra vez.", en: "Small teams were losing hours copying data between systems and answering the same questions over and over." }
+solution: { es: "Workflows de n8n con subflujos reutilizables, agentes con LLM y herramientas (calendario, Airtable), y un panel en Next.js para supervisar la sincronización.", en: "n8n workflows with reusable sub-flows, LLM agents with tools (calendar, Airtable), and a Next.js dashboard to monitor the sync." }
+highlights:
+  es: ["Agente de WhatsApp con calendario y base de datos", "Sync Mercado Libre → ERP → Tiendanube", "Respuestas automáticas a preguntas con LLM", "Panel de control en Next.js"]
+  en: ["WhatsApp agent with calendar and database", "Mercado Libre → ERP → Tiendanube sync", "Automatic LLM answers to buyer questions", "Next.js control dashboard"]
+role: { es: "Diseño e implementación", en: "Design and implementation" }
+stack: ["n8n", "OpenAI API", "Next.js", "Prisma", "Airtable", "WhatsApp API"]

@@ -1,0 +1,18 @@
+order: 10
+category: saas
+kind: own
+status: mvp
+year: "2026"
+accent: "#a3e635"
+demo: "/demos/almastock/index.html"
+gallery: ["../../assets/shots/almastock-1.webp", "../../assets/shots/almastock-2.webp", "../../assets/shots/almastock-3.webp", "../../assets/shots/almastock-4.webp", "../../assets/shots/almastock-5.webp", "../../assets/shots/almastock-6.webp"]
+title: { es: "almastock — gestor de precios y etiquetas electrónicas", en: "almastock — price manager with electronic shelf labels" }
+tagline: { es: "Importa listas de proveedores, aplica aumentos masivos y manda precios a la góndola.", en: "Imports supplier lists, applies bulk price increases and pushes prices to the shelf." }
+summary: { es: "Gestor de precios para comercios sin ERP: importa listas de proveedores en Excel o PDF, aplica aumentos masivos y ofertas, escanea códigos de barras con la cámara y exporta a la caja y a etiquetas electrónicas de góndola (ESL).", en: "Price manager for stores without an ERP: imports supplier lists from Excel or PDF, applies bulk increases and offers, scans barcodes with the camera and exports to the POS and to electronic shelf labels (ESL)." }
+challenge: { es: "Con inflación alta, un comercio cambia cientos de precios por semana a mano, y las etiquetas en góndola nunca coinciden con la caja.", en: "With high inflation, a store changes hundreds of prices a week by hand, and shelf labels never match the register." }
+solution: { es: "Next.js 16 con cacheComponents y node:sqlite embebido, lectura de PDF y Excel en el servidor y escaneo de códigos con ZXing en el navegador. Login, backups y Dockerfile listos para deploy.", en: "Next.js 16 with cacheComponents and embedded node:sqlite, server-side PDF and Excel parsing, and in-browser barcode scanning with ZXing. Login, backups and a Dockerfile ready to deploy." }
+highlights:
+  es: ["Importa listas de proveedores con cualquier formato de columnas, las cruza por código de barras y muestra solo lo que cambió", "Aumentos masivos por rubro, proveedor o marca con simulación previa, margen, IVA, redondeo e historial con deshacer", "Simulador de etiquetas electrónicas con un adaptador por fabricante y precio por unidad según la normativa", "Mapa del local editable, exportación a la caja y multi-sucursal con roles", "Next.js 16 con cacheComponents, node:sqlite y escaneo de códigos con ZXing"]
+  en: ["Imports supplier price lists in any column layout, matches them by barcode and shows only what changed", "Bulk price increases by category, supplier or brand with dry-run, margin, VAT, rounding and batch undo", "Electronic shelf label simulator with a per-vendor adapter and unit pricing per local regulation", "Editable store floor map, POS export and multi-branch with roles", "Next.js 16 with cacheComponents, node:sqlite and ZXing barcode scanning"]
+role: { es: "Producto y desarrollo completo", en: "Product and full development" }
+stack: ["Next.js 16", "React 19", "node:sqlite", "ExcelJS", "ZXing", "unpdf", "Docker"]

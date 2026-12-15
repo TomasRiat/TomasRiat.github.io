@@ -1,0 +1,20 @@
+order: 6
+featured: true
+category: mobile
+kind: own
+status: production
+year: "2026"
+accent: "#f2c14e"
+demo: "/demos/presulisto/index.html"
+live: "https://play.google.com/store/apps/details?id=com.tomasriat.presulisto"
+gallery: ["../../assets/shots/presulisto-1.png", "../../assets/shots/presulisto-2.png", "../../assets/shots/presulisto-3.png", "../../assets/shots/presulisto-4.png"]
+title: { es: "PresuListo — presupuestos por voz con IA", en: "PresuListo — voice-to-quote app with AI" }
+tagline: { es: "App publicada en Google Play: dictás el trabajo y la IA arma el presupuesto con tus precios.", en: "App on Google Play: dictate the job and AI builds the quote with your own prices." }
+summary: { es: "App móvil para gente de oficios: arma presupuestos dictando por voz, genera el PDF, controla cobros y caja, y tiene un asesor IA que responde con los números del negocio.", en: "Mobile app for tradespeople: build quotes by voice, generate the PDF, track payments and cash flow, and ask an AI advisor that answers with the business's own numbers." }
+challenge: { es: "Que un plomero o electricista pueda presupuestar en segundos desde la obra, con precios correctos, y que el costo de la IA no se coma la suscripción.", en: "Letting a plumber or electrician quote in seconds from the job site with correct prices, without AI costs eating the subscription." }
+solution: { es: "Expo + React Native con backend en Cloud Functions que elige proveedor y modelo de LLM por tarea. Las cuotas y el plan PRO se validan del lado del servidor, y una suite de evaluación con 25 casos mide la calidad de cada modelo antes de cambiarlo.", en: "Expo + React Native with a Cloud Functions backend that picks the LLM provider and model per task. Quotas and the PRO plan are validated server-side, and a 25-case eval suite measures each model's quality before switching." }
+highlights:
+  es: ["Backend multi-proveedor de LLM con modelo elegido por tarea", "Suite de evals de LLM con 25 casos", "Suscripciones con RevenueCat validadas en el servidor", "Reglas de seguridad de Firestore y borrado de cuenta", "CI con tipos, lint y tests"]
+  en: ["Multi-provider LLM backend with a model chosen per task", "25-case LLM eval suite", "RevenueCat subscriptions validated server-side", "Firestore security rules and account deletion", "CI with types, lint and tests"]
+role: { es: "Fundador · desarrollo completo", en: "Founder · full development" }
+stack: ["Expo", "React Native", "TypeScript", "NativeWind", "Zustand", "Firebase", "Cloud Functions", "LLM API", "RevenueCat"]

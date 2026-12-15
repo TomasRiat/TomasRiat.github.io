@@ -1,0 +1,87 @@
+---
+/** Secciones Sobre mí + Stack + marquesina */
+import { useTranslations, type Lang } from '@/i18n/ui';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const groups = [
+  { key: 'stack.front', color: 'var(--color-signal)', items: ['TypeScript', 'React 19', 'Next.js 16', 'Astro', 'Tailwind CSS 4', 'Vite', 'TanStack Query', 'Motion / GSAP', 'shadcn/ui'] },
+  { key: 'stack.back', color: 'var(--color-volt)', items: ['Node.js', 'Hono', 'Python', 'FastAPI', 'PostgreSQL', 'Prisma', 'SQLAlchemy', 'Redis', 'BullMQ', 'SQLite', 'Firebase'] },
+  { key: 'stack.infra', color: 'var(--color-iris)', items: ['Docker', 'Turborepo', 'GitHub Actions', 'Easypanel', 'Railway', 'VPS + Caddy', 'Sentry', 'Playwright', 'Vitest'] },
+  { key: 'stack.ai', color: '#f472b6', items: ['LLM APIs', 'OpenAI API', 'Structured outputs', 'LLM evals', 'MCP', 'n8n', 'Whisper', 'RAG'] },
+  { key: 'stack.other', color: '#fde68a', items: ['Expo / React Native', 'Capacitor', 'Chrome Extensions', 'CustomTkinter', 'PyInstaller', 'Odoo'] },
+] as const;
+
+const marquee = ['TypeScript', 'React', 'Next.js', 'Node.js', 'PostgreSQL', 'Python', 'Prisma', 'Docker', 'Redis', 'Hono', 'FastAPI', 'Expo', 'LLMs', 'n8n'];
+const how = [
+  { n: '01', title: t('about.h1'), d: t('about.h1d') },
+  { n: '02', title: t('about.h2'), d: t('about.h2d') },
+  { n: '03', title: t('about.h3'), d: t('about.h3d') },
+];
+---
+
+<!-- Marquesina -->
+<div class="marquee relative overflow-hidden border-y border-line bg-ink-2 py-5" aria-hidden="true">
+  <div class="marquee-track flex w-max gap-12 font-display text-2xl font-medium text-paper/30 md:text-3xl">
+    {[...marquee, ...marquee].map((m) => <span class="flex items-center gap-12">{m}<span class="text-signal">✦</span></span>)}
+  </div>
+</div>
+
+<!-- Sobre mí -->
+<section id="sobre-mi" class="scroll-mt-24 py-28 md:py-36" aria-labelledby="about-title">
+  <div class="container-x grid gap-16 lg:grid-cols-[1fr_1.1fr]">
+    <div class="reveal">
+      <p class="eyebrow mb-5">{t('about.eyebrow')}</p>
+      <h2 id="about-title" class="text-4xl leading-[1.05] font-semibold md:text-5xl">{t('about.title')}</h2>
+    </div>
+    <div class="reveal space-y-5 text-lg leading-relaxed text-paper/70">
+      <p>{t('about.p1')}</p>
+      <p>{t('about.p2')}</p>
+      <p>{t('about.p3')}</p>
+    </div>
+  </div>
+  <div class="container-x mt-20">
+    <p class="eyebrow mb-6">{t('about.how')}</p>
+    <ol class="grid gap-5 md:grid-cols-3">
+      {
+        how.map((h) => (
+          <li class="reveal-scale rounded-[var(--radius)] border border-line bg-ink-2 p-7">
+            <span class="font-mono text-sm text-signal">{h.n}</span>
+            <h3 class="mt-4 text-xl font-semibold">{h.title}</h3>
+            <p class="mt-2 leading-relaxed text-paper/65">{h.d}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<!-- Stack -->
+<section id="stack" class="scroll-mt-24 border-t border-line py-28 md:py-36" aria-labelledby="stack-title">
+  <div class="container-x">
+    <div class="reveal mb-14 max-w-2xl">
+      <p class="eyebrow mb-5">{t('stack.eyebrow')}</p>
+      <h2 id="stack-title" class="text-4xl font-semibold md:text-5xl">{t('stack.title')}</h2>
+    </div>
+    <div class="grid gap-x-10 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+      {
+        groups.map((g) => (
+          <div class="reveal">
+            <h3 class="mb-5 flex items-center gap-3 font-mono text-sm tracking-wide text-paper/80 uppercase">
+              <span class="h-px w-8" style={`background:${g.color}`} />
+              {t(g.key)}
+            </h3>
+            <ul class="flex flex-wrap gap-2">
+              {g.items.map((i) => (
+                <li class="chip !px-3 !py-1.5 !text-[0.78rem] transition-colors hover:!border-paper/40 hover:!text-paper">{i}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

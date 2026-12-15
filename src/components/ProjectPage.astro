@@ -1,0 +1,234 @@
+---
+import { Image } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import ProjectArt from '@/components/ProjectArt';
+import { routes, useTranslations, type Lang } from '@/i18n/ui';
+import { coverOf, type Project } from '@/lib/projects';
+
+interface Props {
+  lang: Lang;
+  project: Project;
+  next: Project;
+}
+const { lang, project, next } = Astro.props;
+const t = useTranslations(lang);
+const d = project.data;
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const kinds = { client: t('work.client'), own: t('work.own'), partners: t('work.partners') };
+const cover = coverOf(project);
+const meta = [
+  { k: t('case.role'), v: d.role[lang] },
+  { k: t('case.type'), v: `${t(`cat.${d.category}`)} · ${kinds[d.kind]}` },
+  { k: t('case.status'), v: t(`status.${d.status}`) },
+  { k: t('case.year'), v: d.year },
+];
+const poster = d.gallery.find((g) => g.width > g.height) ?? cover;
+const demoSrc = d.demo ? (lang === 'en' ? `${d.demo}?lang=en` : d.demo) : undefined;
+---
+
+<Base lang={lang} title={d.title[lang]} description={d.summary[lang]} alternate={routes.project[other](project.id)}>
+  <article style={`--accent:${d.accent}`}>
+    <!-- Encabezado -->
+    <header class="relative overflow-hidden pt-36 pb-16 md:pt-44">
+      <div class="grid-bg pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+      <div
+        class="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[520px] w-[820px] -translate-x-1/2 rounded-full opacity-25 blur-[100px]"
+        style="background: var(--accent)"
+        aria-hidden="true"
+      >
+      </div>
+      <div class="container-x">
+        <a href={`${routes.home[lang]}#proyectos`} class="chip mb-10 !py-2 transition-colors hover:!border-paper/40">← {t('case.back')}</a>
+        <p class="eyebrow mb-5 flex items-center gap-3">
+          <span class="h-px w-8" style="background: var(--accent)"></span>
+          {t(`cat.${d.category}`)} · {kinds[d.kind]}
+        </p>
+        <h1 class="max-w-5xl text-[clamp(2.3rem,5.6vw,4.8rem)] leading-[1] font-semibold" transition:name={`title-${project.id}`}>
+          {d.title[lang]}
+        </h1>
+        <p class="mt-7 max-w-3xl text-xl leading-relaxed text-paper/70">{d.summary[lang]}</p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          {
+            d.demo && (
+              <a href="#demo" class="btn btn-primary">
+                ▶ {t('work.demo')}
+              </a>
+            )
+          }
+          {
+            d.live && (
+              <a href={d.live} target="_blank" rel="noopener" class="btn btn-ghost">
+                {t('work.live')} ↗
+              </a>
+            )
+          }
+        </div>
+
+        <dl class="mt-14 grid grid-cols-2 gap-6 border-t border-line pt-8 md:grid-cols-4">
+          {
+            meta.map((m) => (
+              <div>
+                <dt class="eyebrow mb-2">{m.k}</dt>
+                <dd class="text-[0.95rem] text-paper/85">{m.v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </header>
+
+    <!-- Demo o imagen principal -->
+    <section id="demo" class="scroll-mt-24" aria-label={t('case.demo')}>
+      <div class="container-x">
+        {
+          d.demo ? (
+            <div class="reveal-scale overflow-hidden rounded-[var(--radius)] border border-line bg-ink-2 shadow-2xl shadow-black/50">
+              <div class="flex items-center gap-2 border-b border-line px-4 py-3">
+                <span class="size-2.5 rounded-full bg-[#ff5f57]" />
+                <span class="size-2.5 rounded-full bg-[#febc2e]" />
+                <span class="size-2.5 rounded-full bg-[#28c840]" />
+                <span class="ml-2 truncate rounded-md bg-ink px-3 py-1 font-mono text-[0.7rem] text-fog">{d.demo}</span>
+                <a href={demoSrc} target="_blank" rel="noopener" class="ml-auto font-mono text-xs text-fog hover:text-paper">
+                  {t('demo.newtab')} ↗
+                </a>
+              </div>
+              <div class="demo-slot relative h-[min(82vh,780px)] w-full" data-src={demoSrc} data-title={d.title[lang]}>
+                {poster ? (
+                  <Image src={poster} alt="" quality={88} widths={[800, 1440, 2400]} sizes="(min-width: 1280px) 1240px, 100vw" class="absolute inset-0 size-full object-cover object-top opacity-40" loading="eager" />
+                ) : null}
+                <div class="absolute inset-0 grid place-items-center bg-gradient-to-t from-ink via-ink/40 to-transparent">
+                  <div class="text-center">
+                    <button type="button" class="demo-load btn btn-primary !px-7 !py-4 !text-base">
+                      <svg viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                      {t('work.demo')}
+                    </button>
+                    <p class="mt-4 font-mono text-xs text-fog">{t('demo.note')}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : cover ? (
+            <div class="reveal-scale overflow-hidden rounded-[var(--radius)] border border-line bg-ink-2">
+              <Image src={cover} alt={d.title[lang]} quality={90} widths={[800, 1440, 2400]} sizes="(min-width: 1280px) 1240px, 100vw" class="max-h-[78vh] w-full object-contain" loading="eager" />
+            </div>
+          ) : (
+            <div class="reveal-scale group aspect-[21/9] overflow-hidden rounded-[var(--radius)] border border-line">
+              <ProjectArt title={d.title.es} category={d.category} accent={d.accent} stack={d.stack} />
+            </div>
+          )
+        }
+        {!d.demo && d.gallery.length === 0 && d.kind !== 'own' && <p class="mt-4 font-mono text-xs text-fog">{t('case.nodemo')}</p>}
+      </div>
+    </section>
+
+    <!-- Caso -->
+    <section class="py-24 md:py-32">
+      <div class="container-x grid gap-16 lg:grid-cols-[1fr_1.35fr]">
+        <div class="space-y-12">
+          <div class="reveal">
+            <h2 class="eyebrow mb-4">{t('case.challenge')}</h2>
+            <p class="text-xl leading-relaxed text-paper/85">{d.challenge[lang]}</p>
+          </div>
+          <div class="reveal">
+            <h2 class="eyebrow mb-4">{t('case.stack')}</h2>
+            <ul class="flex flex-wrap gap-2">
+              {d.stack.map((s) => <li class="chip !px-3 !py-1.5 !text-[0.78rem]">{s}</li>)}
+            </ul>
+          </div>
+        </div>
+        <div class="space-y-12">
+          <div class="reveal">
+            <h2 class="eyebrow mb-4">{t('case.solution')}</h2>
+            <p class="text-lg leading-relaxed text-paper/75">{d.solution[lang]}</p>
+          </div>
+          <div class="reveal">
+            <h2 class="eyebrow mb-5">{t('case.highlights')}</h2>
+            <ul class="divide-y divide-line border-y border-line">
+              {
+                d.highlights[lang].map((h, i) => (
+                  <li class="flex gap-5 py-4">
+                    <span class="font-mono text-sm" style="color: var(--accent)">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span class="leading-relaxed text-paper/85">{h}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Galería -->
+    {
+      d.gallery.length > 0 && (
+        <section class="pb-24 md:pb-32" aria-labelledby="gallery-title">
+          <div class="container-x">
+            <h2 id="gallery-title" class="eyebrow mb-6">
+              {t('case.gallery')}
+            </h2>
+            <div class="gallery flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">
+              {d.gallery.map((g, i) => (
+                <figure class="reveal shrink-0 snap-start overflow-hidden rounded-[14px] border border-line bg-ink-2">
+                  <Image
+                    src={g}
+                    alt={`${d.title[lang]} — ${i + 1}`}
+                    quality={90}
+                    widths={g.width > g.height ? [900, 1400, 2000] : [320, 640, 960]}
+                    sizes={g.width > g.height ? '(min-width: 768px) 900px, 90vw' : '(min-width: 768px) 320px, 70vw'}
+                    class="h-[360px] w-auto object-cover object-top md:h-[540px]"
+                  />
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Siguiente -->
+    <a href={routes.project[lang](next.id)} class="group block border-t border-line py-20 transition-colors hover:bg-ink-2">
+      <div class="container-x flex items-center justify-between gap-6">
+        <div>
+          <p class="eyebrow mb-3">{t('case.next')}</p>
+          <p class="font-display text-3xl font-semibold md:text-5xl">{next.data.title[lang]}</p>
+        </div>
+        <span class="grid size-16 shrink-0 place-items-center rounded-full border border-line text-2xl transition-transform duration-500 group-hover:translate-x-2 group-hover:bg-signal group-hover:text-ink">→</span>
+      </div>
+    </a>
+  </article>
+</Base>
+
+<style>
+  .gallery { scrollbar-width: thin; }
+</style>
+
+<script>
+  // La demo se embebe sola cuando el visitante llega a ella (o al tocar el botón).
+  function mount(slot: HTMLElement) {
+    if (slot.dataset.mounted) return;
+    slot.dataset.mounted = '1';
+    const f = document.createElement('iframe');
+    f.src = slot.dataset.src!;
+    f.title = slot.dataset.title ?? 'Demo';
+    f.className = 'absolute inset-0 size-full bg-white opacity-0 transition-opacity duration-500';
+    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads');
+    f.addEventListener('load', () => {
+      f.classList.remove('opacity-0');
+      slot.querySelectorAll(':scope > :not(iframe)').forEach((n) => n.remove());
+    });
+    slot.append(f);
+  }
+  function bindDemo() {
+    document.querySelectorAll<HTMLElement>('.demo-slot').forEach((slot) => {
+      slot.querySelector<HTMLButtonElement>('.demo-load')?.addEventListener('click', () => mount(slot));
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => e.isIntersecting && (mount(slot), io.disconnect())),
+        { rootMargin: '200px' },
+      );
+      io.observe(slot);
+    });
+  }
+  document.addEventListener('astro:page-load', bindDemo);
+</script>
