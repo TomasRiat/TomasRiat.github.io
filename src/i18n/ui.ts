@@ -16,7 +16,7 @@ export const ui = {
   es: {
     'meta.title': 'Tomás Riat — Desarrollador Full Stack',
     'meta.description':
-      'Portfolio de Tomás Riat: desarrollador full stack. SaaS, plataformas multi-tenant, apps móviles y de escritorio y automatizaciones con IA, con demos interactivas.',
+      'Portfolio de Tomás Riat: desarrollador full stack, programando desde 2021. SaaS, plataformas multi-tenant, apps móviles y de escritorio y automatizaciones con IA, con demos interactivas.',
     'nav.work': 'Proyectos',
     'nav.about': 'Sobre mí',
     'nav.stack': 'Stack',
@@ -30,6 +30,7 @@ export const ui = {
     'hero.cta': 'Ver proyectos',
     'hero.cta2': 'Contactarme',
     'hero.status': 'Disponible para nuevas posiciones',
+    'stats.since': 'programando desde',
     'stats.projects': 'proyectos en este portfolio',
     'stats.demos': 'demos interactivas',
     'stats.prod': 'en producción',
@@ -63,7 +64,7 @@ export const ui = {
     'about.eyebrow': 'Sobre mí',
     'about.title': 'Del problema del negocio al código que lo resuelve.',
     'about.p1':
-      'Soy desarrollador full stack. Trabajo de punta a punta: hablo con el cliente, diseño el modelo de datos, construyo el frontend y el backend, lo despliego y lo mantengo.',
+      'Soy desarrollador full stack y programo desde 2021. Trabajo de punta a punta: hablo con el cliente, diseño el modelo de datos, construyo el frontend y el backend, lo despliego y lo mantengo.',
     'about.p2':
       'Gran parte de mi trabajo es para PyMEs: sistemas de gestión, plataformas multi-tenant, integraciones con facturación y pagos, y automatizaciones con IA. También desarrollo y lanzo productos propios.',
     'about.p3':
@@ -114,7 +115,7 @@ export const ui = {
   en: {
     'meta.title': 'Tomás Riat — Full Stack Developer',
     'meta.description':
-      'Portfolio of Tomás Riat, full stack developer. SaaS, multi-tenant platforms, mobile and desktop apps and AI automations, with interactive demos.',
+      'Portfolio of Tomás Riat, full stack developer coding since 2021. SaaS, multi-tenant platforms, mobile and desktop apps and AI automations, with interactive demos.',
     'nav.work': 'Work',
     'nav.about': 'About',
     'nav.stack': 'Stack',
@@ -128,6 +129,7 @@ export const ui = {
     'hero.cta': 'See projects',
     'hero.cta2': 'Get in touch',
     'hero.status': 'Open to new roles',
+    'stats.since': 'coding since',
     'stats.projects': 'projects in this portfolio',
     'stats.demos': 'interactive demos',
     'stats.prod': 'in production',
@@ -160,7 +162,7 @@ export const ui = {
     'about.eyebrow': 'About',
     'about.title': 'From the business problem to the code that solves it.',
     'about.p1':
-      'I am a full stack developer. I work end to end: I talk to the client, design the data model, build frontend and backend, deploy it and maintain it.',
+      'I am a full stack developer and have been coding since 2021. I work end to end: I talk to the client, design the data model, build frontend and backend, deploy it and maintain it.',
     'about.p2':
       'Much of my work is for small and medium businesses: management systems, multi-tenant platforms, invoicing and payment integrations, and AI automations. I also build and launch my own products.',
     'about.p3':

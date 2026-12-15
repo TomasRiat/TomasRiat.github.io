@@ -20,12 +20,12 @@ const contact = {
 const data = {
   es: {
     role: 'Desarrollador Full Stack',
-    location: 'Argentina · Remoto',
+    location: 'Argentina · Remoto · Programando desde 2021',
     webPath: '',
     h: { profile: 'Perfil', skills: 'Habilidades técnicas', exp: 'Experiencia', products: 'Productos propios', oss: 'Código abierto', more: 'Otros proyectos', langs: 'Idiomas' },
     langs: 'Español: nativo · Inglés: intermedio',
     profile:
-      'Desarrollador full stack que trabaja de punta a punta: relevamiento con el cliente, modelo de datos, backend, frontend, deploy y mantenimiento. Construyo SaaS multi-tenant, sistemas de gestión para PyMEs, integraciones de pagos y facturación, y productos con IA aplicada (salidas estructuradas, agentes y evaluaciones de modelos). Trabajo con tipado estricto, tests donde importan y deploys reproducibles. Mi portfolio reúne 21 proyectos con casos de estudio y 20 demos interactivas.',
+      'Desarrollador full stack, programando desde 2021. Trabajo de punta a punta: relevamiento con el cliente, modelo de datos, backend, frontend, deploy y mantenimiento. Construyo SaaS multi-tenant, sistemas de gestión para PyMEs, integraciones de pagos y facturación, y productos con IA aplicada (salidas estructuradas, agentes y evaluaciones de modelos). Trabajo con tipado estricto, tests donde importan y deploys reproducibles. Mi portfolio reúne 21 proyectos con casos de estudio y 20 demos interactivas.',
     skills: [
       ['Lenguajes', 'TypeScript, JavaScript, Python, SQL'],
       ['Frontend', 'React 19, Next.js 16, Astro, Tailwind CSS 4, Vite, TanStack Query'],
@@ -37,6 +37,7 @@ const data = {
     ],
     job: {
       title: 'Desarrollador Full Stack',
+      since: '2021 – actualidad',
       org: 'Freelance, proyectos con socios y productos propios',
       note: 'Clientes de Argentina y del exterior. Por confidencialidad, los proyectos de clientes se describen por rubro.',
     },
@@ -64,12 +65,12 @@ const data = {
   },
   en: {
     role: 'Full Stack Developer',
-    location: 'Argentina · Remote',
+    location: 'Argentina · Remote · Coding since 2021',
     webPath: '/en/',
     h: { profile: 'Profile', skills: 'Technical skills', exp: 'Experience', products: 'Own products', oss: 'Open source', more: 'Other projects', langs: 'Languages' },
     langs: 'Spanish: native · English: intermediate',
     profile:
-      'Full stack developer who works end to end: requirements with the client, data model, backend, frontend, deploy and maintenance. I build multi-tenant SaaS, management systems for small and medium businesses, payment and invoicing integrations, and products with applied AI (structured outputs, agents and model evaluations). I work with strict typing, tests where they matter and reproducible deploys. My portfolio covers 21 projects with case studies and 20 interactive demos.',
+      'Full stack developer, coding since 2021. I work end to end: requirements with the client, data model, backend, frontend, deploy and maintenance. I build multi-tenant SaaS, management systems for small and medium businesses, payment and invoicing integrations, and products with applied AI (structured outputs, agents and model evaluations). I work with strict typing, tests where they matter and reproducible deploys. My portfolio covers 21 projects with case studies and 20 interactive demos.',
     skills: [
       ['Languages', 'TypeScript, JavaScript, Python, SQL'],
       ['Frontend', 'React 19, Next.js 16, Astro, Tailwind CSS 4, Vite, TanStack Query'],
@@ -81,6 +82,7 @@ const data = {
     ],
     job: {
       title: 'Full Stack Developer',
+      since: '2021 – present',
       org: 'Freelance, partner projects and own products',
       note: 'Clients in Argentina and abroad. Client projects are described by industry for confidentiality.',
     },
@@ -162,7 +164,7 @@ p.lead { color: #2b2e35; }
 <dl class="skills">${d.skills.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
 
 <h2>${d.h.exp}</h2>
-<div class="job"><h3>${d.job.title} · ${d.job.org}</h3></div>
+<div class="job"><h3>${d.job.title} · ${d.job.org}</h3><span>${d.job.since}</span></div>
 <p class="note">${d.job.note}</p>
 ${d.exp.map(([t, tag, p]) => `<div class="item"><span class="t">${esc(t)}</span><span class="tag">${tag}</span><p>${esc(p)}</p></div>`).join('')}
 <p class="more"><b>${d.h.more}:</b> ${esc(d.more)}</p>
