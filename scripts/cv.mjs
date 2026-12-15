@@ -22,7 +22,8 @@ const data = {
     role: 'Desarrollador Full Stack',
     location: 'Argentina · Remoto',
     webPath: '',
-    h: { profile: 'Perfil', skills: 'Habilidades técnicas', exp: 'Experiencia', products: 'Productos propios', oss: 'Código abierto', more: 'Otros proyectos' },
+    h: { profile: 'Perfil', skills: 'Habilidades técnicas', exp: 'Experiencia', products: 'Productos propios', oss: 'Código abierto', more: 'Otros proyectos', langs: 'Idiomas' },
+    langs: 'Español: nativo · Inglés: intermedio',
     profile:
       'Desarrollador full stack que trabaja de punta a punta: relevamiento con el cliente, modelo de datos, backend, frontend, deploy y mantenimiento. Construyo SaaS multi-tenant, sistemas de gestión para PyMEs, integraciones de pagos y facturación, y productos con IA aplicada (salidas estructuradas, agentes y evaluaciones de modelos). Trabajo con tipado estricto, tests donde importan y deploys reproducibles. Mi portfolio reúne 21 proyectos con casos de estudio y 20 demos interactivas.',
     skills: [
@@ -65,7 +66,8 @@ const data = {
     role: 'Full Stack Developer',
     location: 'Argentina · Remote',
     webPath: '/en/',
-    h: { profile: 'Profile', skills: 'Technical skills', exp: 'Experience', products: 'Own products', oss: 'Open source', more: 'Other projects' },
+    h: { profile: 'Profile', skills: 'Technical skills', exp: 'Experience', products: 'Own products', oss: 'Open source', more: 'Other projects', langs: 'Languages' },
+    langs: 'Spanish: native · English: intermediate',
     profile:
       'Full stack developer who works end to end: requirements with the client, data model, backend, frontend, deploy and maintenance. I build multi-tenant SaaS, management systems for small and medium businesses, payment and invoicing integrations, and products with applied AI (structured outputs, agents and model evaluations). I work with strict typing, tests where they matter and reproducible deploys. My portfolio covers 21 projects with case studies and 20 interactive demos.',
     skills: [
@@ -170,6 +172,9 @@ ${d.products.map(([t, tag, p]) => `<div class="item"><span class="t">${esc(t)}</
 
 <h2>${d.h.oss} · <span class="mono" style="text-transform:none;letter-spacing:0">github.com/TomasRiat</span></h2>
 ${d.oss.map(([t, p]) => `<div class="item"><span class="mono">${t}</span><p>${esc(p)}</p></div>`).join('')}
+
+<h2>${d.h.langs}</h2>
+<p class="lead">${d.langs}</p>
 </body></html>`;
 }
 
