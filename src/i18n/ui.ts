@@ -4,7 +4,7 @@ export const defaultLang: Lang = 'es';
 
 /** Datos personales. */
 export const profile = {
-  name: 'Tomás Riat',
+  name: 'Tomas Riat',
   github: 'https://github.com/TomasRiat',
   githubUser: 'TomasRiat',
   linkedin: 'https://www.linkedin.com/in/tomasriat/',
@@ -14,9 +14,9 @@ export const profile = {
 
 export const ui = {
   es: {
-    'meta.title': 'Tomás Riat — Desarrollador Full Stack',
+    'meta.title': 'Tomas Riat — Desarrollador Full Stack',
     'meta.description':
-      'Portfolio de Tomás Riat: desarrollador full stack, programando desde 2021. SaaS, plataformas multi-tenant, apps móviles y de escritorio y automatizaciones con IA, con demos interactivas.',
+      'Portfolio de Tomas Riat: desarrollador full stack, programando desde 2021. SaaS, plataformas multi-tenant, apps móviles y de escritorio y automatizaciones con IA, con demos interactivas.',
     'nav.work': 'Proyectos',
     'nav.about': 'Sobre mí',
     'nav.stack': 'Stack',
@@ -113,9 +113,9 @@ export const ui = {
     'lang.switch': 'English',
   },
   en: {
-    'meta.title': 'Tomás Riat — Full Stack Developer',
+    'meta.title': 'Tomas Riat — Full Stack Developer',
     'meta.description':
-      'Portfolio of Tomás Riat, full stack developer coding since 2021. SaaS, multi-tenant platforms, mobile and desktop apps and AI automations, with interactive demos.',
+      'Portfolio of Tomas Riat, full stack developer coding since 2021. SaaS, multi-tenant platforms, mobile and desktop apps and AI automations, with interactive demos.',
     'nav.work': 'Work',
     'nav.about': 'About',
     'nav.stack': 'Stack',

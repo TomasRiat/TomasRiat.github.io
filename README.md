@@ -1,4 +1,4 @@
-# Tomás Riat — Portfolio
+# Tomas Riat — Portfolio
 
 Full stack developer portfolio, in Spanish and English: **https://tomasriat.github.io**
 

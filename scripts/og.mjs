@@ -16,7 +16,7 @@ p{font-size:30px;color:#b6bcc7;margin-top:30px}
 .tr{position:absolute;top:0;right:0;width:76px;height:76px;border-radius:18px;background:#ff5b2e;color:#0a0b0d;font:700 30px Consolas,monospace;display:grid;place-items:center}
 </style></head><body><div class="g"></div><div class="b1"></div><div class="b2"></div>
 <div class="c"><div class="tr">TR</div><div class="e"><span class="d"></span>Full Stack Developer · Portfolio</div>
-<h1>Tomás Riat<span>.</span></h1><p>SaaS · Plataformas multi-tenant · IA aplicada · Mobile</p>
+<h1>Tomas Riat<span>.</span></h1><p>SaaS · Plataformas multi-tenant · IA aplicada · Mobile</p>
 <div class="l"><i>TypeScript</i><i>React</i><i>Next.js</i><i>Node</i><i>PostgreSQL</i><i>Python</i></div></div></body></html>`;
 const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
 const p = await b.newPage({ viewport: { width: 1200, height: 630 } });

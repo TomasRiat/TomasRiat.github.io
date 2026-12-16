@@ -116,7 +116,7 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 function html(lang) {
   const d = data[lang];
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>Tomás Riat — CV</title>
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>Tomas Riat — CV</title>
 <style>
 @font-face { font-family: Inter; src: url('${fonts}/inter/files/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
 @font-face { font-family: Grotesk; src: url('${fonts}/space-grotesk/files/space-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 300 700; }
@@ -150,7 +150,7 @@ p.lead { color: #2b2e35; }
 .cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
 </style></head><body>
 <header>
-  <div><h1>Tomás Riat</h1><div class="role">${d.role}</div></div>
+  <div><h1>Tomas Riat</h1><div class="role">${d.role}</div></div>
   <div class="contact">
     ${d.location}<br>
     <a href="mailto:${contact.email}"><b>${contact.email}</b></a><br>
