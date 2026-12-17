@@ -174,8 +174,8 @@ ${d.exp.map(([t, tag, p]) => `<div class="item"><span class="t">${esc(t)}</span>
 <h2>${d.h.products}</h2>
 ${d.products.map(([t, tag, p]) => `<div class="item"><span class="t">${esc(t)}</span><span class="tag">${tag}</span><p>${esc(p)}</p></div>`).join('')}
 
-<h2>${d.h.oss} · <span class="mono" style="text-transform:none;letter-spacing:0">github.com/TomasRiat</span></h2>
-${d.oss.map(([t, p]) => `<div class="item"><span class="mono">${t}</span><p>${esc(p)}</p></div>`).join('')}
+<h2>${d.h.oss} · <a href="https://${contact.github}" class="mono" style="text-transform:none;letter-spacing:0">${contact.github}</a></h2>
+${d.oss.map(([t, p]) => `<div class="item"><a href="https://${contact.github}/${t}" class="mono">${t}</a><p>${esc(p)}</p></div>`).join('')}
 
 <h2>${d.h.edu}</h2>
 <div class="job"><h3>${d.edu.org} · ${d.edu.title}</h3><span>${d.edu.when}</span></div>
